@@ -1,6 +1,7 @@
 package com.thebugbusters.noriweatherapp.feature.home
 
 import androidx.compose.runtime.Immutable
+import java.time.DayOfWeek
 
 enum class DayPeriod { MORNING, AFTERNOON, NIGHT }
 
@@ -18,8 +19,9 @@ data class CurrentConditions(
     val feelsLike: Int,
     val max: Int,
     val min: Int,
-    val highlight: String,
-    val highlightCondition: SkyCondition,
+    val condition: SkyCondition,
+    /** Hora (0–23) em que a chuva começa nas próximas horas; `null` se não houver chuva prevista. */
+    val rainStartHour: Int?,
 )
 
 @Immutable
@@ -52,15 +54,20 @@ data class DryWindow(
 )
 
 @Immutable
-data class HourlyForecast(
-    val label: String,
+data class HourlyItem(
+    /** Hora local (0–23). */
+    val hour: Int,
+    /** Primeiro item: exibido como «Agora». */
+    val isNow: Boolean,
     val temperature: Int,
     val condition: SkyCondition,
 )
 
 @Immutable
-data class DailyForecast(
-    val dayLabel: String,
+data class DailyItem(
+    /** 0 = hoje, 1 = amanhã… Define o rótulo exibido. */
+    val dayOffset: Int,
+    val dayOfWeek: DayOfWeek,
     val condition: SkyCondition,
     val rainChance: Int,
     val min: Int,
@@ -76,11 +83,13 @@ data class HomeUiState(
     val conditionsByPeriod: Map<DayPeriod, CurrentConditions>,
     val adviceByCategory: Map<AdviceCategory, Advice>,
     val dryWindow: DryWindow,
-    val hourly: List<HourlyForecast>,
-    val daily: List<DailyForecast>,
+    val hourly: List<HourlyItem>,
+    val daily: List<DailyItem>,
 )
 
-/** Dados fixos até a integração com a API de clima. */
+/**
+ * Dados fixos para previews e para as partes ainda sem regra (dicas e janela seca, fase 2).
+ */
 object HomeSampleData {
     val state = HomeUiState(
         city = "São Paulo",
@@ -91,24 +100,24 @@ object HomeSampleData {
                 feelsLike = 14,
                 max = 22,
                 min = 16,
-                highlight = "Céu limpo até 11h",
-                highlightCondition = SkyCondition.SUNNY,
+                condition = SkyCondition.SUNNY,
+                rainStartHour = null,
             ),
             DayPeriod.AFTERNOON to CurrentConditions(
                 temperature = 18,
                 feelsLike = 17,
                 max = 22,
                 min = 16,
-                highlight = "Chuva às 17h",
-                highlightCondition = SkyCondition.RAIN,
+                condition = SkyCondition.CLOUDY,
+                rainStartHour = 17,
             ),
             DayPeriod.NIGHT to CurrentConditions(
                 temperature = 16,
                 feelsLike = 15,
                 max = 22,
                 min = 16,
-                highlight = "Garoa até 21h",
-                highlightCondition = SkyCondition.RAIN,
+                condition = SkyCondition.RAIN,
+                rainStartHour = null,
             ),
         ),
         adviceByCategory = mapOf(
@@ -144,20 +153,20 @@ object HomeSampleData {
             bestUntilFraction = 0.22f,
         ),
         hourly = listOf(
-            HourlyForecast("Agora", 18, SkyCondition.CLOUDY),
-            HourlyForecast("15h", 19, SkyCondition.CLOUDY),
-            HourlyForecast("16h", 18, SkyCondition.CLOUDY),
-            HourlyForecast("17h", 17, SkyCondition.RAIN),
-            HourlyForecast("18h", 16, SkyCondition.RAIN),
-            HourlyForecast("19h", 16, SkyCondition.RAIN),
+            HourlyItem(14, isNow = true, 18, SkyCondition.CLOUDY),
+            HourlyItem(15, isNow = false, 19, SkyCondition.CLOUDY),
+            HourlyItem(16, isNow = false, 18, SkyCondition.CLOUDY),
+            HourlyItem(17, isNow = false, 17, SkyCondition.RAIN),
+            HourlyItem(18, isNow = false, 16, SkyCondition.RAIN),
+            HourlyItem(19, isNow = false, 16, SkyCondition.RAIN),
         ),
         daily = listOf(
-            DailyForecast("Hoje", SkyCondition.RAIN, 80, 16, 22, current = 18),
-            DailyForecast("Amanhã", SkyCondition.PARTLY_CLOUDY, 15, 15, 25),
-            DailyForecast("Quinta", SkyCondition.SUNNY, 0, 17, 28),
-            DailyForecast("Sexta", SkyCondition.SUNNY, 0, 18, 29),
-            DailyForecast("Sábado", SkyCondition.RAIN, 70, 17, 23),
-            DailyForecast("Domingo", SkyCondition.CLOUDY, 25, 15, 22),
+            DailyItem(0, DayOfWeek.TUESDAY, SkyCondition.RAIN, 80, 16, 22, current = 18),
+            DailyItem(1, DayOfWeek.WEDNESDAY, SkyCondition.PARTLY_CLOUDY, 15, 15, 25),
+            DailyItem(2, DayOfWeek.THURSDAY, SkyCondition.SUNNY, 0, 17, 28),
+            DailyItem(3, DayOfWeek.FRIDAY, SkyCondition.SUNNY, 0, 18, 29),
+            DailyItem(4, DayOfWeek.SATURDAY, SkyCondition.RAIN, 70, 17, 23),
+            DailyItem(5, DayOfWeek.SUNDAY, SkyCondition.CLOUDY, 25, 15, 22),
         ),
     )
 }

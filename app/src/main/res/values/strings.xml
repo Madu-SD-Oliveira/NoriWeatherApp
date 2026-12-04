@@ -49,4 +49,48 @@
     <string name="condition_cloudy">Nublado</string>
     <string name="condition_rain">Chuva</string>
     <string name="condition_storm">Tempestade</string>
+
+    <!-- Estados gerais -->
+    <string name="loading">Carregando</string>
+    <string name="action_retry">Tentar de novo</string>
+    <string name="error_no_internet">Sem conexão. Confira a internet e tente de novo.</string>
+    <string name="error_timeout">A resposta demorou demais. Tente de novo.</string>
+    <string name="error_not_found">Não encontramos esse dado.</string>
+    <string name="error_server">O serviço de clima está com problemas. Tente em alguns minutos.</string>
+    <string name="error_unknown">Algo deu errado. Tente de novo.</string>
+
+    <!-- Home: rótulos montados a partir dos dados -->
+    <string name="home_rain_at">Chuva às %1$dh</string>
+    <string name="hourly_now">Agora</string>
+    <string name="hour_short">%1$dh</string>
+    <string name="day_today">Hoje</string>
+    <string name="day_tomorrow">Amanhã</string>
+    <string-array name="weekday_names">
+        <item>Segunda</item>
+        <item>Terça</item>
+        <item>Quarta</item>
+        <item>Quinta</item>
+        <item>Sexta</item>
+        <item>Sábado</item>
+        <item>Domingo</item>
+    </string-array>
+
+    <!-- Busca -->
+    <string name="search_hint">Buscar cidade</string>
+    <string name="search_empty_query">Digite o nome de uma cidade para ver o clima.</string>
+    <string name="search_no_results">Nenhuma cidade encontrada com esse nome.</string>
+    <string name="favorite_add">Salvar %1$s nas favoritas</string>
+    <string name="favorite_remove">Remover %1$s das favoritas</string>
+
+    <!-- Favoritas -->
+    <string name="favorites_empty">Você ainda não salvou nenhuma cidade.</string>
+    <string name="favorites_empty_action">Buscar cidade</string>
+
+    <!-- Chat -->
+    <string name="chat_empty">Pergunte sobre o clima: o que vestir, se leva guarda-chuva, a melhor hora para sair.</string>
+    <string name="chat_input_hint">Escreva sua pergunta</string>
+    <string name="chat_send">Enviar</string>
+
+    <!-- Configurações -->
+    <string name="settings_title">Configurações</string>
 </resources>
