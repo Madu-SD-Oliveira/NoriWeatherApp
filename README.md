@@ -214,6 +214,34 @@ O relatório fica em `app/build/reports/tests/testDebugUnitTest/index.html`.
 - **Antes de abrir o PR:** rode `./gradlew :app:testDebugUnitTest :app:assembleDebug` e confira a tela nos temas claro e escuro.
 - **README:** quando uma funcionalidade ficar pronta, atualize a tabela de [Funcionalidades](#funcionalidades) e, se mudar o visual, os prints.
 
+### Como organizar uma tela
+
+Cada tela fica numa pasta própria em `feature/`. O arquivo `*Screen.kt` só **monta** a tela; cada parte visual vira um componente na subpasta `components/`. Assim fica mais fácil reutilizar, revisar e mudar uma parte sem mexer no resto.
+
+```
+feature/home/
+├── HomeScreen.kt          monta a tela e trata os estados (carregando, sucesso, vazio, erro)
+├── HomeViewModel.kt       expõe o StateFlow<UiState> e recebe os eventos da tela
+├── HomeUiState.kt         dados que a tela mostra
+├── HomeMapper.kt          converte o modelo de domínio para o estado da tela
+└── components/            uma parte da tela por arquivo
+    ├── HomeHeader.kt
+    ├── AdviceCard.kt
+    ├── DryWindowCard.kt
+    ├── HourlyForecastSection.kt
+    ├── WeeklyForecastSection.kt
+    └── HomeSkeleton.kt
+```
+
+- **Usado só nessa tela:** vai em `feature/<tela>/components/`.
+- **Usado em mais de uma tela** (cards, controle segmentado, shimmer, telas de erro e vazio): vai em `core/designsystem/component/`.
+- **Cores, fontes, espaçamentos e formas:** use sempre os tokens do tema (`MaterialTheme` e `NoriTheme`), nunca valores soltos no componente.
+- **Componentes sem estado:** recebem os dados e os eventos por parâmetro (por exemplo `onRetry: () -> Unit`). Só o `*Screen.kt` conhece o ViewModel.
+- **Preview:** o `*Screen.kt` tem `@Preview` nos temas claro e escuro, com dados de exemplo. Componentes maiores podem ganhar um preview próprio.
+- **Textos:** sempre em `res/values/strings.xml`, nunca escritos direto no código.
+
+A Home é o exemplo de referência para as outras telas.
+
 ---
 
 ## Roadmap
