@@ -1,0 +1,138 @@
+# Nori Weather — Plano de implementação
+
+Equipe The Bug Busters · Hackathon 2026 · Escola Nova Era
+Base: *Requisitos Técnicos e Arquitetura v1.0 (03/12/2026)* · Última atualização: 04/12/2026
+
+Este plano compara o requisito técnico com o estado atual do repositório e divide o trabalho em
+fases alinhadas ao cronograma de 10 dias. Atualize os checkboxes conforme as tarefas forem
+concluídas.
+
+---
+
+## 1. Divergências entre o requisito e o código
+
+| # | O requisito pede | Situação | Decisão / ação |
+|---|---|---|---|
+| 1 | Pacotes `core/`, `data/`, `domain/`, `feature/`, `navigation/`, `di/` (seção 8) | ✅ Fase 0: `core/designsystem`, `feature/home` e `navigation/` criados | `data/`, `domain/`, `ai/`, `auth/` e `di/` nascem na fase 1 |
+| 2 | `NoriApp.kt` como `Application` que inicia o Koin | ✅ Fase 0: `NoriApp : Application` registrado no manifest; a raiz da UI virou `navigation/AppNavHost.kt` | `startKoin` entra na fase 1 |
+| 3 | Não usar Material Icons Extended (seção 6) | ✅ Fase 0: dependência removida; 16 ícones do Material Symbols (Apache 2.0) em `res/drawable/ic_*.xml` | Ícones de clima animados via Lottie no dia 8 |
+| 4 | Embutir só 3 pesos de fonte (seção 10.1) | ⚠️ São 4 pesos: Light foi adicionado para a temperatura grande do Figma | **Decidir:** manter Light (+~160 KB) ou usar Regular |
+| 5 | Gradientes da seção 10.1 (`#FFB347 → #FF7E5F`…) | O código segue o design system (`#F2BA85 → #EE7B46`…), que bate com o Figma | ✅ Decidido: **cada clima tem uma paleta e cada período do dia uma tonalidade**. O design system é a fonte das cores. `WeatherGradients.brushFor(condition, period)` já modela isso, mas o `AtmosphereBackground` da Home ainda usa uma paleta fixa: ligar os dois na fase 2 |
+| 6 | Home com métricas (vento, UV), chips de dica, «Ver dicas do dia» e ilustração animada | O Figma tem abas Roupa/Saída/Vento & UV, Janela seca e seletor Manhã/Tarde/Noite | Seguir o Figma: cartão de dicas = RF-10, Janela seca = RF-09. O seletor Manhã/Tarde/Noite troca a tonalidade do período (ver item 5); falta definir quais dados ele mostra |
+| 7 | RF-03: previsão das próximas 24 h | 6 horas fixas | Rolagem horizontal com a curva acompanhando (fase 2) |
+| 8 | R8 e shrink de recursos em release | ✅ Fase 0: `isMinifyEnabled` e `isShrinkResources` ativos; release testado no emulador (APK de 1,5 MB) | Revalidar a cada nova biblioteca |
+| 9 | Somente HTTPS | ✅ Fase 0: `usesCleartextTraffic="false"` + `network_security_config.xml` | — |
+| 10 | `targetSdk` = `compileSdk` = estável mais recente | target 36, compile 37 | Confirmar se a API 37 é estável e alinhar os dois |
+| 11 | Room com KSP | — | **Risco do dia 1:** confirmar a versão do KSP compatível com Kotlin 2.2.10 e AGP 9 |
+| 12 | Tema e tamanho da fonte salvos (DataStore) | `Typography.scale()` e `LocalFontSizeScale` existem sem uso; tema só em memória | Ligar ao DataStore no dia 5 |
+| 13 | Testes com Turbine (seção 14) | — | Avaliar o artigo citado no requisito. `StateFlow` de ViewModel pode ser testado sem Turbine (`backgroundScope` + `UnconfinedTestDispatcher`). Decidir no dia 1 |
+| 14 | Branches `feature/<nome>` | Branch atual: `feat/home-screen-weather` | Padronizar o prefixo (`feature/` ou `feat/`) |
+
+---
+
+## 2. Fases
+
+### Fase 0 — Consolidar o que existe (dia 0–1 · Tech Lead)
+
+- [x] Commit da Home e do tema (`feat(home): …`)
+- [x] Reorganizar pacotes: `ui/theme` e `ui/components` → `core/designsystem/{theme,component}`, `ui/home` → `feature/home`, `ui/nav` → `navigation/` (`Routes.kt`, `BottomBar.kt`, `AppNavHost.kt`)
+- [x] Trocar Material Icons Extended por vector drawables e remover a dependência
+- [x] `NoriApp : Application`, `usesCleartextTraffic="false"` e Network Security Config
+- [x] Release com R8 + shrink de recursos e `proguard-rules.pro` documentado
+- [x] `gradlew` com permissão de execução no Git
+
+**Pronto quando:** o app compila em debug e release, a Home aparece igual e as abas navegam no build de release.
+
+### Fase 1 — Esqueleto (dia 1 · Tech Lead)
+
+- [ ] `libs.versions.toml` com versões fixas: lifecycle-viewmodel-compose, lifecycle-runtime-compose, Retrofit, OkHttp + logging-interceptor, converter kotlinx-serialization, Room + KSP, DataStore Preferences, Koin (BOM, android, compose), play-services-location, core-splashscreen, lottie-compose
+- [ ] Bibliotecas de teste: JUnit, MockK, coroutines-test, MockWebServer, Compose UI Test (+ Turbine, se aprovado)
+- [ ] `core/common`: `UiState`, `ErrorType`, `AppDispatchers`, mapeamento de exceção para `ErrorType`
+- [ ] `core/network`: OkHttp (timeout 10 s, 1 nova tentativa, log só em debug), Retrofit com `Json { ignoreUnknownKeys = true }`
+- [ ] `domain/model` (seção 9.3) e interfaces `WeatherRepository`, `GeocodingRepository`, `FavoritesRepository`, `SettingsRepository`
+- [ ] `data/fake`: repositórios fake (reaproveitando `HomeSampleData`) para destravar os outros devs
+- [ ] Room v1: `favorite_city`, `weather_cache`, `chat_message` com `ownerId`; `exportSchema` em `app/schemas`
+- [ ] `SettingsDataSource` (DataStore)
+- [ ] `auth`: `Session`, `AuthRepository`, `GuestAuthRepository`
+- [ ] `ai`: interface `AiAssistant` e esqueleto do `RuleBasedAssistant`
+- [ ] `di`: módulos Koin e `startKoin` no `NoriApp`
+- [ ] `core/designsystem`: `Modifier.shimmer()` e detecção de «reduzir animações»
+
+**Pronto quando:** as 4 abas têm ViewModel e `UiState` e funcionam com os repositórios fake.
+
+### Fase 2 — Home com dados reais e Busca (dias 2–3 · em dupla)
+
+**Home (Tech Lead + Dev UI)**
+- [ ] `WeatherApi` e `AirQualityApi` (Open-Meteo), DTOs e mapper `weather_code` → `WeatherCondition` (tabela WMO)
+- [ ] `WeatherRepositoryImpl` offline-first: emite o `weather_cache` (com `isStale` acima de 30 min), atualiza pela rede, salva e emite o dado novo; mantém o cache se a rede falhar
+- [ ] `domain/rules`: `BestWindow`, `TipRules`, `UnitConverter`, com testes unitários
+- [ ] `HomeViewModel` com `StateFlow<UiState>`, `SavedStateHandle` (período, aba, hora selecionada) e refresh
+- [ ] `HomeScreen` ligada ao ViewModel: `HomeSkeleton`, erro com «Tentar de novo», aviso «Atualizado há X min», `PullToRefreshBox`
+- [ ] Próximas horas com 24 h em rolagem horizontal
+- [ ] Fundo da Home: paleta pela condição do tempo e tonalidade pelo período (Manhã/Tarde/Noite), via `WeatherGradients`
+
+**Busca (Dev Funcionalidades)**
+- [ ] `GeocodingApi`, `SearchViewModel` com `debounce(300)` + `flatMapLatest`
+- [ ] Lista de resultados com botão de salvar
+
+### Fase 3 — Favoritas (dia 4 · Dev Funcionalidades)
+
+- [ ] CRUD no Room com `position`
+- [ ] Previsão de todas as favoritas em uma única requisição (várias coordenadas) — RF-07
+- [ ] Pull to refresh e estado vazio com ação
+
+### Fase 4 — Detalhes, localização e Configurações (dia 5)
+
+- [ ] Detalhes: cards de umidade, vento e rajadas, pressão, visibilidade, IQA (com classificação) e sol
+- [ ] Localização: `ACCESS_COARSE_LOCATION`, pedida ao tocar em «Localização atual»; `FusedLocationProvider.getCurrentLocation`; sem permissão, cidade padrão e orientação ao usuário
+- [ ] Configurações no DataStore: unidade, tamanho da fonte, idioma, `aiPreferences`, `themeMode`, ligados ao tema
+- [ ] Atribuição ao Open-Meteo em Configurações
+
+**Dia 6 — congelar o MVP.** Checklist manual (seção 14): sem internet, permissão negada, rotação, tema escuro, fonte grande, tela pequena.
+
+### Fase 5 — IA e polimento (dias 7–8)
+
+**Dia 7 — IA**
+- [ ] `WeatherContextBuilder` (sem coordenadas exatas)
+- [ ] `RuleBasedAssistant` completo, `GeminiAssistant` e `FallbackAssistant`
+- [ ] Cache das dicas por hash do contexto e limite de mensagens no cliente
+- [ ] Respostas em streaming
+- [ ] Tela de Chat com chips rápidos e histórico em `chat_message`
+
+**Dia 8 — polimento**
+- [ ] Gradiente por condição e período (`AtmosphereBackground` já foi feito para receber isso)
+- [ ] Ícones Lottie, com autor e licença registrados
+- [ ] Microanimações e estados vazio e erro em todas as telas
+
+### Fase 6 — Qualidade e entrega (dias 9–10)
+
+- [ ] Testes unitários: regras, mappers, ViewModels
+- [ ] MockWebServer: sucesso, 500, timeout, JSON inesperado
+- [ ] Um teste de Compose UI por tela principal
+- [ ] Acessibilidade (contraste AA, `contentDescription`, fonte grande, reduzir animações)
+- [ ] R8 e medição do APK de release (meta abaixo de 15 MB)
+- [ ] Splash, ícone do app e README com prints, política de privacidade e créditos
+
+---
+
+## 3. Divisão por papel
+
+| Papel | Responsabilidades |
+|---|---|
+| Tech Lead | Fases 0 e 1, camada de dados, `AiAssistant`, preparação de auth, revisão de PRs |
+| Dev UI | Home, componentes visuais, skeleton, animações, tema |
+| Dev Funcionalidades | Busca, Favoritas, Detalhes, Configurações, Room e DataStore |
+
+Dev UI e Dev Funcionalidades começam com as interfaces e os `UiState` prontos da fase 1, usando os repositórios fake.
+
+---
+
+## 4. Decisões em aberto
+
+1. **Pacote:** manter `com.thebugbusters.noriweatherapp` (recomendado) ou mudar para `noriweather`?
+2. **Fonte Light:** manter 4 pesos ou ficar só nos 3 do requisito?
+3. **Seletor Manhã/Tarde/Noite:** ✅ troca a tonalidade do fundo. Falta definir os dados exibidos. Sugestão: a hora representativa do período (por exemplo 9h, 15h e 21h) no lugar do «agora».
+4. **Cidade padrão** quando a localização for negada (sugestão: São Paulo).
+5. **Gemini:** Firebase AI Logic (permite App Check) ou REST direto com a chave em `local.properties`?
+6. **Turbine:** usar ou testar `StateFlow` sem ele?
+7. **Prefixo de branches:** `feature/` (requisito) ou `feat/` (atual)?
