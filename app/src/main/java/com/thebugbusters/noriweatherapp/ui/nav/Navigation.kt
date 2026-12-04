@@ -1,11 +1,13 @@
 package com.thebugbusters.noriweatherapp.ui.nav
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.ChatBubbleOutline
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.FilterDrama
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.thebugbusters.noriweatherapp.R
 import kotlinx.serialization.Serializable
 
 sealed interface WeatherRoute {
@@ -32,29 +34,29 @@ sealed interface WeatherRoute {
 
 data class TopLevelDestination(
     val route: WeatherRoute,
-    val label: String,
+    @param:StringRes val labelRes: Int,
     val icon: ImageVector,
 )
 
 val topLevelDestinations = listOf(
     TopLevelDestination(
         route = WeatherRoute.Home,
-        label = "Home",
-        icon = Icons.Default.WbSunny,
+        labelRes = R.string.nav_weather,
+        icon = Icons.Filled.FilterDrama,
     ),
     TopLevelDestination(
         route = WeatherRoute.Search,
-        label = "Search",
-        icon = Icons.Default.Search,
+        labelRes = R.string.nav_search,
+        icon = Icons.Outlined.Search,
     ),
     TopLevelDestination(
         route = WeatherRoute.Favorites,
-        label = "Favorites",
-        icon = Icons.Default.Bookmark,
+        labelRes = R.string.nav_favorites,
+        icon = Icons.Outlined.BookmarkBorder,
     ),
     TopLevelDestination(
         route = WeatherRoute.AiChat,
-        label = "Chat IA",
-        icon = Icons.Default.ChatBubbleOutline,
+        labelRes = R.string.nav_ai_chat,
+        icon = Icons.Outlined.Forum,
     ),
 )

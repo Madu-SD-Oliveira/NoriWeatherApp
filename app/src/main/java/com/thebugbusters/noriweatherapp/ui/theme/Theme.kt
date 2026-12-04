@@ -8,6 +8,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -19,6 +20,14 @@ enum class ThemeMode {
     DARK
 }
 
+/** Resolve o modo escolhido pelo usuário em claro/escuro efetivo. */
+@Composable
+fun ThemeMode.isDarkTheme(): Boolean = when (this) {
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
+}
+
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 fun NoriWeatherAppTheme(
@@ -26,11 +35,7 @@ fun NoriWeatherAppTheme(
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val darkTheme = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
+    val darkTheme = themeMode.isDarkTheme()
 
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
@@ -41,6 +46,7 @@ fun NoriWeatherAppTheme(
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
+    val noriColors = if (darkTheme) DarkNoriColors else LightNoriColors
     val gradientContentColors = remember(darkTheme) {
         createGradientContentColors(isDark = darkTheme)
     }
@@ -58,6 +64,7 @@ fun NoriWeatherAppTheme(
         LocalWeatherGradients provides gradients,
         LocalGradientContentColors provides gradientContentColors,
         LocalWeatherSpacing provides spacing,
+        LocalNoriColors provides noriColors,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
@@ -66,4 +73,16 @@ fun NoriWeatherAppTheme(
             content = content,
         )
     }
+}
+
+/** Atalho para os tokens próprios do Nori, ao lado de MaterialTheme. */
+object NoriTheme {
+    val colors: NoriColors
+        @Composable @ReadOnlyComposable get() = LocalNoriColors.current
+
+    val spacing: WeatherSpacing
+        @Composable @ReadOnlyComposable get() = LocalWeatherSpacing.current
+
+    val gradientContent: GradientContentColors
+        @Composable @ReadOnlyComposable get() = LocalGradientContentColors.current
 }
