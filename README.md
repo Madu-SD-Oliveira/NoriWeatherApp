@@ -2,7 +2,7 @@
 
 **Previsão do tempo que vira decisão.** O Nori Weather é um app Android nativo, feito em Kotlin e Jetpack Compose, que mostra o clima e diz o que fazer com ele: o que vestir, se é para levar guarda-chuva, qual a melhor hora para sair, correr ou pedalar.
 
-Projeto da equipe **The Bug Busters** 👻 para o **Hackathon 2026 da Escola Nova Era Tech**.
+Projeto da equipe **The Bug Busters** 👻 para o **Hackathon 2026** da [Escola Nova Era Tech](https://github.com/Escola-Nova-Era).
 
 <p align="center">
   <img src="docs/screenshots/home-light.png" alt="Tela Clima no tema claro" width="280">
@@ -278,4 +278,4 @@ A Home é o exemplo de referência para as outras telas.
 - Ícones: [Material Symbols](https://fonts.google.com/icons), do Google, licença Apache 2.0
 - Fonte: [Poppins](https://fonts.google.com/specimen/Poppins), licença SIL Open Font License 1.1
 
-Projeto desenvolvido para o Hackathon 2026 da Escola Nova Era Tech.
+Projeto desenvolvido para o Hackathon 2026 da [Escola Nova Era Tech](https://github.com/Escola-Nova-Era).
