@@ -1,0 +1,163 @@
+package com.thebugbusters.noriweatherapp.ui.home
+
+import androidx.compose.runtime.Immutable
+
+enum class DayPeriod { MORNING, AFTERNOON, NIGHT }
+
+enum class SkyCondition { SUNNY, PARTLY_CLOUDY, CLOUDY, RAIN, STORM }
+
+enum class AdviceCategory { CLOTHING, OUTING, WIND_UV }
+
+enum class AdviceIcon { UMBRELLA, WALK, SUN }
+
+enum class TimelineSegmentKind { DRY, RAIN, LATER }
+
+@Immutable
+data class CurrentConditions(
+    val temperature: Int,
+    val feelsLike: Int,
+    val max: Int,
+    val min: Int,
+    val highlight: String,
+    val highlightCondition: SkyCondition,
+)
+
+@Immutable
+data class Advice(
+    val title: String,
+    val description: String,
+    val icon: AdviceIcon,
+)
+
+@Immutable
+data class TimelineSegment(
+    val kind: TimelineSegmentKind,
+    val weight: Float,
+)
+
+@Immutable
+data class TimelineMarker(
+    val fraction: Float,
+    val label: String,
+    val highlighted: Boolean = false,
+)
+
+@Immutable
+data class DryWindow(
+    val badge: String,
+    val segments: List<TimelineSegment>,
+    val markers: List<TimelineMarker>,
+    /** Posição (0–1) do indicador "melhor até". */
+    val bestUntilFraction: Float,
+)
+
+@Immutable
+data class HourlyForecast(
+    val label: String,
+    val temperature: Int,
+    val condition: SkyCondition,
+)
+
+@Immutable
+data class DailyForecast(
+    val dayLabel: String,
+    val condition: SkyCondition,
+    val rainChance: Int,
+    val min: Int,
+    val max: Int,
+    /** Temperatura atual, só para o dia de hoje. */
+    val current: Int? = null,
+)
+
+@Immutable
+data class HomeUiState(
+    val city: String,
+    val localTime: String,
+    val conditionsByPeriod: Map<DayPeriod, CurrentConditions>,
+    val adviceByCategory: Map<AdviceCategory, Advice>,
+    val dryWindow: DryWindow,
+    val hourly: List<HourlyForecast>,
+    val daily: List<DailyForecast>,
+)
+
+/** Dados fixos até a integração com a API de clima. */
+object HomeSampleData {
+    val state = HomeUiState(
+        city = "São Paulo",
+        localTime = "14:20",
+        conditionsByPeriod = mapOf(
+            DayPeriod.MORNING to CurrentConditions(
+                temperature = 15,
+                feelsLike = 14,
+                max = 22,
+                min = 16,
+                highlight = "Céu limpo até 11h",
+                highlightCondition = SkyCondition.SUNNY,
+            ),
+            DayPeriod.AFTERNOON to CurrentConditions(
+                temperature = 18,
+                feelsLike = 17,
+                max = 22,
+                min = 16,
+                highlight = "Chuva às 17h",
+                highlightCondition = SkyCondition.RAIN,
+            ),
+            DayPeriod.NIGHT to CurrentConditions(
+                temperature = 16,
+                feelsLike = 15,
+                max = 22,
+                min = 16,
+                highlight = "Garoa até 21h",
+                highlightCondition = SkyCondition.RAIN,
+            ),
+        ),
+        adviceByCategory = mapOf(
+            AdviceCategory.CLOTHING to Advice(
+                title = "Leve guarda-chuva e jaqueta leve",
+                description = "Chuva de 80% começa às 17h. Até lá, tempo seco.",
+                icon = AdviceIcon.UMBRELLA,
+            ),
+            AdviceCategory.OUTING to Advice(
+                title = "Saia antes das 15h",
+                description = "Melhor janela para resolver compromissos a pé: agora até 15h.",
+                icon = AdviceIcon.WALK,
+            ),
+            AdviceCategory.WIND_UV to Advice(
+                title = "UV moderado, vento fraco",
+                description = "Índice UV 5 até 15h. Vento de 12 km/h, sem rajadas.",
+                icon = AdviceIcon.SUN,
+            ),
+        ),
+        dryWindow = DryWindow(
+            badge = "Melhor até 15h",
+            segments = listOf(
+                TimelineSegment(TimelineSegmentKind.DRY, 0.42f),
+                TimelineSegment(TimelineSegmentKind.RAIN, 0.33f),
+                TimelineSegment(TimelineSegmentKind.LATER, 0.25f),
+            ),
+            markers = listOf(
+                TimelineMarker(0f, "Agora"),
+                TimelineMarker(0.42f, "17h Chuva 80%", highlighted = true),
+                TimelineMarker(0.75f, "21h"),
+                TimelineMarker(1f, "00h"),
+            ),
+            bestUntilFraction = 0.22f,
+        ),
+        hourly = listOf(
+            HourlyForecast("Agora", 18, SkyCondition.CLOUDY),
+            HourlyForecast("15h", 19, SkyCondition.CLOUDY),
+            HourlyForecast("16h", 18, SkyCondition.CLOUDY),
+            HourlyForecast("17h", 17, SkyCondition.RAIN),
+            HourlyForecast("18h", 16, SkyCondition.RAIN),
+            HourlyForecast("19h", 16, SkyCondition.RAIN),
+        ),
+        daily = listOf(
+            DailyForecast("Hoje", SkyCondition.RAIN, 80, 16, 22, current = 18),
+            DailyForecast("Amanhã", SkyCondition.PARTLY_CLOUDY, 15, 15, 25),
+            DailyForecast("Quinta", SkyCondition.SUNNY, 0, 17, 28),
+            DailyForecast("Sexta", SkyCondition.SUNNY, 0, 18, 29),
+            DailyForecast("Sábado", SkyCondition.RAIN, 70, 17, 23),
+            DailyForecast("Domingo", SkyCondition.CLOUDY, 25, 15, 22),
+        ),
+    )
+}

@@ -1,0 +1,199 @@
+package com.thebugbusters.noriweatherapp.ui.home.components
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
+import com.thebugbusters.noriweatherapp.R
+import com.thebugbusters.noriweatherapp.ui.components.NoriCard
+import com.thebugbusters.noriweatherapp.ui.components.SectionHeader
+import com.thebugbusters.noriweatherapp.ui.home.HourlyForecast
+import com.thebugbusters.noriweatherapp.ui.theme.NoriMotion
+import com.thebugbusters.noriweatherapp.ui.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.ui.theme.tabular
+
+@Composable
+fun HourlyForecastSection(
+    hours: List<HourlyForecast>,
+    selectedIndex: Int,
+    onSelectHour: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val selected = hours[selectedIndex]
+    Column(modifier = modifier) {
+        SectionHeader(
+            title = stringResource(R.string.hourly_title),
+            trailing = {
+                Text(
+                    text = stringResource(
+                        R.string.hourly_summary,
+                        selected.label,
+                        selected.temperature,
+                        stringResource(selected.condition.labelRes),
+                    ),
+                    style = MaterialTheme.typography.labelLarge.tabular(),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
+        )
+        Spacer(Modifier.height(NoriTheme.spacing.gutterMd))
+        NoriCard {
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp)) {
+                TemperatureCurve(
+                    temperatures = hours.map { it.temperature },
+                    highlightedIndex = selectedIndex,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(72.dp)
+                        .clearAndSetSemantics { },
+                )
+                Spacer(Modifier.height(NoriTheme.spacing.gutterSm))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectableGroup(),
+                ) {
+                    hours.forEachIndexed { index, hour ->
+                        HourItem(
+                            hour = hour,
+                            selected = index == selectedIndex,
+                            onClick = { onSelectHour(index) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HourItem(
+    hour: HourlyForecast,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val container by animateColorAsState(
+        targetValue = if (selected) NoriTheme.colors.selectedItemContainer else Color.Transparent,
+        animationSpec = NoriMotion.stateChange(),
+        label = "hourContainer",
+    )
+    Column(
+        modifier = modifier
+            .clip(MaterialTheme.shapes.medium)
+            .background(container)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = hour.label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        )
+        Text(
+            text = stringResource(R.string.temperature_value, hour.temperature),
+            style = MaterialTheme.typography.titleMedium.tabular(),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+/**
+ * Curva suave de temperatura. Cada ponto fica no centro da coluna correspondente,
+ * alinhado aos itens de hora abaixo.
+ */
+@Composable
+private fun TemperatureCurve(
+    temperatures: List<Int>,
+    highlightedIndex: Int,
+    modifier: Modifier = Modifier,
+) {
+    val colors = NoriTheme.colors
+    Canvas(modifier = modifier) {
+        if (temperatures.size < 2) return@Canvas
+        val step = size.width / temperatures.size
+        val minTemp = temperatures.min()
+        val range = (temperatures.max() - minTemp).coerceAtLeast(1)
+        val topPadding = 8.dp.toPx()
+        val bottomPadding = 20.dp.toPx()
+        val usableHeight = size.height - topPadding - bottomPadding
+
+        val points = temperatures.mapIndexed { index, temperature ->
+            Offset(
+                x = step * (index + 0.5f),
+                y = topPadding + (1f - (temperature - minTemp).toFloat() / range) * usableHeight,
+            )
+        }
+
+        val line = Path().apply {
+            moveTo(points.first().x, points.first().y)
+            for (i in 1 until points.size) {
+                val previous = points[i - 1]
+                val current = points[i]
+                val midX = (previous.x + current.x) / 2f
+                cubicTo(midX, previous.y, midX, current.y, current.x, current.y)
+            }
+        }
+        val area = Path().apply {
+            addPath(line)
+            lineTo(points.last().x, size.height)
+            lineTo(points.first().x, size.height)
+            close()
+        }
+
+        drawPath(
+            path = area,
+            brush = Brush.verticalGradient(
+                listOf(colors.chartLineStart.copy(alpha = 0.16f), Color.Transparent),
+            ),
+        )
+        drawPath(
+            path = line,
+            brush = Brush.horizontalGradient(
+                listOf(colors.chartLineStart, colors.chartLineEnd),
+                startX = points.first().x,
+                endX = points.last().x,
+            ),
+            style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round),
+        )
+
+        points.forEachIndexed { index, point ->
+            if (index == highlightedIndex) {
+                drawCircle(colors.cardContainer, radius = 6.dp.toPx(), center = point)
+                drawCircle(colors.liveIndicator, radius = 4.dp.toPx(), center = point)
+            } else {
+                drawCircle(colors.chartPoint, radius = 3.dp.toPx(), center = point)
+            }
+        }
+    }
+}

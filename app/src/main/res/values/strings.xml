@@ -1,3 +1,52 @@
 <resources>
-    <string name="app_name">NoriWeatherApp</string>
+    <string name="app_name">Nori Weather</string>
+
+    <!-- Navegação -->
+    <string name="nav_weather">Clima</string>
+    <string name="nav_search">Buscar</string>
+    <string name="nav_favorites">Favoritas</string>
+    <string name="nav_ai_chat">Chat IA</string>
+    <string name="coming_soon">Em breve</string>
+
+    <!-- Home: topo -->
+    <string name="home_location_description">Localização atual: %1$s, %2$s</string>
+    <string name="home_switch_to_dark">Ativar tema escuro</string>
+    <string name="home_switch_to_light">Ativar tema claro</string>
+    <string name="home_open_settings">Abrir configurações</string>
+
+    <string name="period_morning">Manhã</string>
+    <string name="period_afternoon">Tarde</string>
+    <string name="period_night">Noite</string>
+
+    <string name="temperature_value">%1$d°</string>
+    <string name="home_current_temperature_description">Temperatura atual: %1$d graus</string>
+    <string name="home_feels_like">Sensação %1$d°</string>
+    <string name="home_max">Máx %1$d°</string>
+    <string name="home_min">Min %1$d°</string>
+
+    <!-- Home: dicas -->
+    <string name="advice_clothing">Roupa</string>
+    <string name="advice_outing">Saída</string>
+    <string name="advice_wind_uv">Vento &amp; UV</string>
+    <string name="advice_ai_label">IA</string>
+
+    <!-- Home: janela seca -->
+    <string name="dry_window_title">Janela seca</string>
+
+    <!-- Home: próximas horas -->
+    <string name="hourly_title">Próximas horas</string>
+    <string name="hourly_summary">%1$s · %2$d° · %3$s</string>
+
+    <!-- Home: semana -->
+    <string name="weekly_title">Semana</string>
+    <string name="weekly_see_details">Ver detalhes</string>
+    <string name="rain_chance">%1$d%%</string>
+    <string name="weekly_row_description">%1$s: %2$s, chuva %3$d%%, mínima %4$d°, máxima %5$d°</string>
+
+    <!-- Condições -->
+    <string name="condition_sunny">Ensolarado</string>
+    <string name="condition_partly_cloudy">Parcialmente nublado</string>
+    <string name="condition_cloudy">Nublado</string>
+    <string name="condition_rain">Chuva</string>
+    <string name="condition_storm">Tempestade</string>
 </resources>

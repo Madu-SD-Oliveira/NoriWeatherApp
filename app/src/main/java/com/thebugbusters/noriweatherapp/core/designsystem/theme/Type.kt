@@ -3,12 +3,38 @@ package com.thebugbusters.noriweatherapp.ui.theme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.thebugbusters.noriweatherapp.R
 
-// Família de fontes Poppins / SansSerif
-val PoppinsFontFamily = FontFamily.SansSerif
+val PoppinsFontFamily = FontFamily(
+    Font(R.font.poppins_light, FontWeight.Light),
+    Font(R.font.poppins_regular, FontWeight.Normal),
+    Font(R.font.poppins_medium, FontWeight.Medium),
+    Font(R.font.poppins_semibold, FontWeight.SemiBold),
+)
+
+/** Algarismos de largura fixa para temperaturas, horários e porcentagens. */
+fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")
+
+/** Temperatura de destaque da Home. */
+val HeroTemperatureStyle = TextStyle(
+    fontFamily = PoppinsFontFamily,
+    fontWeight = FontWeight.Light,
+    fontSize = 96.sp,
+    lineHeight = 100.sp,
+    letterSpacing = (-2).sp,
+    fontFeatureSettings = "tnum",
+)
+
+val HeroDegreeStyle = TextStyle(
+    fontFamily = PoppinsFontFamily,
+    fontWeight = FontWeight.Light,
+    fontSize = 40.sp,
+    lineHeight = 44.sp,
+)
 
 enum class FontSizeScale(val scaleFactor: Float, val label: String) {
     SMALL(0.85f, "Pequeno"),

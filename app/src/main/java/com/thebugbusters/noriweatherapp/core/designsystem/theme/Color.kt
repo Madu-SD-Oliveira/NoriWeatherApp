@@ -8,21 +8,29 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
+// Paleta atmosférica do design system
+val SkyPeriwinkle = Color(0xFF8EA7D6)
+val SkyLavender = Color(0xFFB9B2D8)
+val SkyApricot = Color(0xFFF2BA85)
+val SunsetOrange = Color(0xFFEE7B46)
+val SkyBlue = Color(0xFF93B9F0)
+val DeepBlue = Color(0xFF14557C)
+
 // Cores base dos gradientes climáticos
-val WeatherSunStart = Color(0xFF94BAF0)
-val WeatherSunEnd = Color(0xFFF3F3F1)
+val WeatherSunStart = Color(0xFFF2BA85)
+val WeatherSunEnd = Color(0xFFEE7B46)
 
-val WeatherCloudyStart = Color(0xFF8FA8D6)
-val WeatherCloudyEnd = Color(0xFF607497)
+val WeatherCloudyStart = Color(0xFF8EA7D6)
+val WeatherCloudyEnd = Color(0xFF5F7396)
 
-val WeatherRainStart = Color(0xFF4B6CB7)
-val WeatherRainEnd = Color(0xFF182848)
+val WeatherRainStart = Color(0xFF14557C)
+val WeatherRainEnd = Color(0xFF4B6A9E)
 
-val WeatherNightStart = Color(0xFF0F2027)
-val WeatherNightEnd = Color(0xFF2C5364)
+val WeatherNightStart = Color(0xFF16181D)
+val WeatherNightEnd = Color(0xFF2B3548)
 
-val WeatherStormStart = Color(0xFF2C3E50)
-val WeatherStormEnd = Color(0xFF4B3F72)
+val WeatherStormStart = Color(0xFF1A2336)
+val WeatherStormEnd = Color(0xFF49466E)
 
 //referencia visual cores atardecer
 val DuskTopTarget = Color(0xFFBDCAE1)
@@ -194,16 +202,145 @@ val DarkColorScheme = darkColorScheme(
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF363941),
+    background = Color(0xFF343740),
     onBackground = Color(0xFFF1F2F5),
-    surface = Color(0xFF16181D),
-    surfaceContainerLowest = Color(0xFF1C1F26),
-    surfaceContainerLow = Color(0xFF222630),
-    surfaceContainer = Color(0xFF282D39),
-    surfaceContainerHigh = Color(0xFF323847),
-    surfaceContainerHighest = Color(0xFF3E4557),
+    surface = Color(0xFF343740),
+    surfaceContainerLowest = Color(0xFF24272E),
+    surfaceContainerLow = Color(0xFF2B2E37),
+    surfaceContainer = Color(0xFF2A2D35),
+    surfaceContainerHigh = Color(0xFF3D404B),
+    surfaceContainerHighest = Color(0xFF474B57),
     onSurface = Color(0xFFF1F2F5),
     onSurfaceVariant = Color(0xFFC9CDD8),
     outline = Color(0xFF94A0C2),
     outlineVariant = Color(0xFF4A4E5A),
 )
+
+/**
+ * Tokens de cor que o Material 3 não cobre: superfícies translúcidas sobre o gradiente,
+ * controles segmentados, cartões, linha do tempo e escala de temperatura da Home.
+ */
+@Immutable
+data class NoriColors(
+    val isDark: Boolean,
+    val cardContainer: Color,
+    val cardBorder: Color,
+    val glassContainer: Color,
+    val glassBorder: Color,
+    val heroSegmentTrack: Color,
+    val heroSegmentSelected: Color,
+    val onHeroSegmentSelected: Color,
+    val cardSegmentTrack: Color,
+    val cardSegmentSelected: Color,
+    val atmosphereWarm: Color,
+    val atmosphereCool: Color,
+    val liveIndicator: Color,
+    val accentContainer: Color,
+    val onAccentContainer: Color,
+    val selectedItemContainer: Color,
+    val badgeContainer: Color,
+    val onBadgeContainer: Color,
+    val rangeTrack: Color,
+    val rangeMarker: Color,
+    val rangeMarkerBorder: Color,
+    val temperatureCool: Color,
+    val temperatureMild: Color,
+    val temperatureWarm: Color,
+    val sunAccent: Color,
+    val chartLineStart: Color,
+    val chartLineEnd: Color,
+    val chartPoint: Color,
+    val dryStart: Color,
+    val dryEnd: Color,
+    val wetStart: Color,
+    val wetEnd: Color,
+    val laterTrack: Color,
+)
+
+val LightNoriColors = NoriColors(
+    isDark = false,
+    cardContainer = Color(0xFFFFFFFF),
+    cardBorder = Color(0xFFE4E4E0),
+    glassContainer = Color(0xFFFFFFFF).copy(alpha = 0.55f),
+    glassBorder = Color(0xFFFFFFFF).copy(alpha = 0.75f),
+    heroSegmentTrack = Color(0xFFFFFFFF).copy(alpha = 0.45f),
+    heroSegmentSelected = Color(0xFF141517),
+    onHeroSegmentSelected = Color(0xFFFFFFFF),
+    cardSegmentTrack = Color(0xFFF3F3F1),
+    cardSegmentSelected = Color(0xFFFFFFFF),
+    atmosphereWarm = SkyApricot.copy(alpha = 0.9f),
+    atmosphereCool = SkyLavender.copy(alpha = 0.7f),
+    liveIndicator = SunsetOrange,
+    accentContainer = Color(0xFFDCE6F7),
+    onAccentContainer = DeepBlue,
+    selectedItemContainer = Color(0xFFDCE6F7),
+    badgeContainer = Color(0xFFFDE6D8),
+    onBadgeContainer = Color(0xFFB85322),
+    rangeTrack = Color(0xFFECECE9),
+    rangeMarker = Color(0xFFFFFFFF),
+    rangeMarkerBorder = Color(0xFF141517),
+    temperatureCool = SkyPeriwinkle,
+    temperatureMild = SkyApricot,
+    temperatureWarm = SunsetOrange,
+    sunAccent = SunsetOrange,
+    chartLineStart = SunsetOrange,
+    chartLineEnd = WeatherRainEnd,
+    chartPoint = Color(0xFFB4BCC8),
+    dryStart = SkyApricot,
+    dryEnd = SunsetOrange,
+    wetStart = SkyBlue,
+    wetEnd = DeepBlue,
+    laterTrack = Color(0xFFB4BCC8),
+)
+
+val DarkNoriColors = NoriColors(
+    isDark = true,
+    cardContainer = Color(0xFF2A2D35),
+    cardBorder = Color(0xFFFFFFFF).copy(alpha = 0.06f),
+    glassContainer = Color(0xFF24272E).copy(alpha = 0.75f),
+    glassBorder = Color(0xFFFFFFFF).copy(alpha = 0.10f),
+    heroSegmentTrack = Color(0xFF24272E).copy(alpha = 0.6f),
+    heroSegmentSelected = Color(0xFFF1F2F5),
+    onHeroSegmentSelected = Color(0xFF141517),
+    cardSegmentTrack = Color.Transparent,
+    cardSegmentSelected = Color(0xFF3D404B),
+    atmosphereWarm = SunsetOrange.copy(alpha = 0.16f),
+    atmosphereCool = SkyPeriwinkle.copy(alpha = 0.24f),
+    liveIndicator = SunsetOrange,
+    accentContainer = DeepBlue,
+    onAccentContainer = Color(0xFFDCE6F7),
+    selectedItemContainer = Color(0xFF1D3B55),
+    badgeContainer = Color(0xFF3D404B),
+    onBadgeContainer = Color(0xFFC9CDD8),
+    rangeTrack = Color(0xFF3D404B),
+    rangeMarker = Color(0xFFFFFFFF),
+    rangeMarkerBorder = Color(0xFF141517),
+    temperatureCool = SkyPeriwinkle,
+    temperatureMild = SkyApricot,
+    temperatureWarm = SunsetOrange,
+    sunAccent = SkyApricot,
+    chartLineStart = SkyApricot,
+    chartLineEnd = SkyBlue,
+    chartPoint = Color(0xFF8E96A8),
+    dryStart = SkyApricot,
+    dryEnd = Color(0xFFC8693A),
+    wetStart = SkyBlue,
+    wetEnd = Color(0xFF2E5E8C),
+    laterTrack = Color(0xFF4A4E5A),
+)
+
+val LocalNoriColors = staticCompositionLocalOf { LightNoriColors }
+
+/** Cor da escala de temperatura: frio (azul) → ameno (pêssego) → quente (laranja). */
+fun NoriColors.temperatureColor(
+    celsius: Int,
+    coldest: Int = 10,
+    hottest: Int = 32,
+): Color {
+    val fraction = ((celsius - coldest).toFloat() / (hottest - coldest)).coerceIn(0f, 1f)
+    return if (fraction < 0.5f) {
+        lerp(temperatureCool, temperatureMild, fraction * 2f)
+    } else {
+        lerp(temperatureMild, temperatureWarm, (fraction - 0.5f) * 2f)
+    }
+}
