@@ -1,6 +1,6 @@
 # Nori Weather — Plano de implementação
 
-Equipe The Bug Busters · Hackathon 2026 · Escola Nova Era
+Equipe The Bug Busters · Hackathon 2026 · Escola Nova Era Tech
 Base: *Requisitos Técnicos e Arquitetura v1.0 (03/12/2026)* · Última atualização: 04/12/2026
 
 Este plano compara o requisito técnico com o estado atual do repositório e divide o trabalho em
