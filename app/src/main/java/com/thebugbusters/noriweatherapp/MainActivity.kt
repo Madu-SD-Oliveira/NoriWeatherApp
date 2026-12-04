@@ -11,9 +11,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.thebugbusters.noriweatherapp.ui.theme.NoriWeatherAppTheme
-import com.thebugbusters.noriweatherapp.ui.theme.ThemeMode
-import com.thebugbusters.noriweatherapp.ui.theme.isDarkTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.ThemeMode
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.isDarkTheme
+import com.thebugbusters.noriweatherapp.navigation.AppNavHost
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,7 +35,7 @@ class MainActivity : ComponentActivity() {
             }
 
             NoriWeatherAppTheme(themeMode = themeMode) {
-                NoriApp(
+                AppNavHost(
                     isDarkTheme = isDark,
                     onToggleTheme = {
                         themeMode = if (isDark) ThemeMode.LIGHT else ThemeMode.DARK

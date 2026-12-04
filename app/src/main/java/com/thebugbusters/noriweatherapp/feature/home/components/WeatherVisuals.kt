@@ -1,33 +1,27 @@
-package com.thebugbusters.noriweatherapp.ui.home.components
+package com.thebugbusters.noriweatherapp.feature.home.components
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.FilterDrama
-import androidx.compose.material.icons.outlined.Thunderstorm
-import androidx.compose.material.icons.outlined.Umbrella
-import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import com.thebugbusters.noriweatherapp.R
-import com.thebugbusters.noriweatherapp.ui.home.AdviceIcon
-import com.thebugbusters.noriweatherapp.ui.home.SkyCondition
-import com.thebugbusters.noriweatherapp.ui.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.feature.home.AdviceIcon
+import com.thebugbusters.noriweatherapp.feature.home.SkyCondition
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 
-val SkyCondition.icon: ImageVector
+@get:DrawableRes
+val SkyCondition.iconRes: Int
     get() = when (this) {
-        SkyCondition.SUNNY -> Icons.Outlined.WbSunny
-        SkyCondition.PARTLY_CLOUDY -> Icons.Outlined.FilterDrama
-        SkyCondition.CLOUDY -> Icons.Outlined.Cloud
-        SkyCondition.RAIN -> Icons.Outlined.Umbrella
-        SkyCondition.STORM -> Icons.Outlined.Thunderstorm
+        SkyCondition.SUNNY -> R.drawable.ic_sunny
+        SkyCondition.PARTLY_CLOUDY -> R.drawable.ic_partly_cloudy_day
+        SkyCondition.CLOUDY -> R.drawable.ic_cloud
+        SkyCondition.RAIN -> R.drawable.ic_rainy
+        SkyCondition.STORM -> R.drawable.ic_thunderstorm
     }
 
 @get:StringRes
@@ -47,11 +41,12 @@ fun SkyCondition.tint(): Color = when (this) {
     SkyCondition.PARTLY_CLOUDY, SkyCondition.CLOUDY -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
-val AdviceIcon.icon: ImageVector
+@get:DrawableRes
+val AdviceIcon.iconRes: Int
     get() = when (this) {
-        AdviceIcon.UMBRELLA -> Icons.Outlined.Umbrella
-        AdviceIcon.WALK -> Icons.AutoMirrored.Outlined.DirectionsWalk
-        AdviceIcon.SUN -> Icons.Outlined.WbSunny
+        AdviceIcon.UMBRELLA -> R.drawable.ic_umbrella
+        AdviceIcon.WALK -> R.drawable.ic_directions_walk
+        AdviceIcon.SUN -> R.drawable.ic_sunny
     }
 
 /**

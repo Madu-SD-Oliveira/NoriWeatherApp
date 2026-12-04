@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp
+package com.thebugbusters.noriweatherapp.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,14 +21,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.thebugbusters.noriweatherapp.ui.home.HomeScreen
-import com.thebugbusters.noriweatherapp.ui.nav.NoriBottomBar
-import com.thebugbusters.noriweatherapp.ui.nav.TopLevelDestination
-import com.thebugbusters.noriweatherapp.ui.nav.WeatherRoute
-import com.thebugbusters.noriweatherapp.ui.nav.topLevelDestinations
+import com.thebugbusters.noriweatherapp.R
+import com.thebugbusters.noriweatherapp.feature.home.HomeScreen
 
+/** Raiz da UI: Scaffold com a barra inferior e o grafo de navegação. */
 @Composable
-fun NoriApp(
+fun AppNavHost(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
 ) {

@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp.ui.nav
+package com.thebugbusters.noriweatherapp.navigation
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
@@ -25,11 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.thebugbusters.noriweatherapp.ui.theme.NoriMotion
-import com.thebugbusters.noriweatherapp.ui.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriMotion
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 
 /** Barra de navegação flutuante, em pílula, sobre o conteúdo. */
 @Composable
@@ -95,7 +96,7 @@ private fun BottomBarItem(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            imageVector = destination.icon,
+            painter = painterResource(destination.iconRes),
             contentDescription = null,
             tint = content,
             modifier = Modifier.size(22.dp),

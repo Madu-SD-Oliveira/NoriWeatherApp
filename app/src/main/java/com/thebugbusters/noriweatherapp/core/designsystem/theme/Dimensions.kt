@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp.ui.theme
+package com.thebugbusters.noriweatherapp.core.designsystem.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
