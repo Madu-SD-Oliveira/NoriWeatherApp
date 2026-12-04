@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp.ui.components
+package com.thebugbusters.noriweatherapp.core.designsystem.component
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -21,7 +21,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import com.thebugbusters.noriweatherapp.ui.theme.NoriMotion
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriMotion
 
 @Immutable
 data class SegmentedColors(

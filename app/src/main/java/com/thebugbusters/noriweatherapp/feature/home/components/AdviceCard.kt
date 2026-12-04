@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp.ui.home.components
+package com.thebugbusters.noriweatherapp.feature.home.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,17 +22,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
-import com.thebugbusters.noriweatherapp.ui.components.NoriCard
-import com.thebugbusters.noriweatherapp.ui.components.NoriSegmentedControl
-import com.thebugbusters.noriweatherapp.ui.components.SegmentedColors
-import com.thebugbusters.noriweatherapp.ui.home.Advice
-import com.thebugbusters.noriweatherapp.ui.home.AdviceCategory
-import com.thebugbusters.noriweatherapp.ui.theme.NoriMotion
-import com.thebugbusters.noriweatherapp.ui.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriCard
+import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriSegmentedControl
+import com.thebugbusters.noriweatherapp.core.designsystem.component.SegmentedColors
+import com.thebugbusters.noriweatherapp.feature.home.Advice
+import com.thebugbusters.noriweatherapp.feature.home.AdviceCategory
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriMotion
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 
 @Composable
 fun AdviceCard(
@@ -76,7 +75,7 @@ fun AdviceCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.AutoAwesome,
+                        painter = painterResource(R.drawable.ic_auto_awesome),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp),
@@ -122,7 +121,7 @@ private fun AdviceContent(advice: Advice) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = advice.icon.icon,
+                painter = painterResource(advice.icon.iconRes),
                 contentDescription = null,
                 tint = colors.onAccentContainer,
                 modifier = Modifier.size(24.dp),

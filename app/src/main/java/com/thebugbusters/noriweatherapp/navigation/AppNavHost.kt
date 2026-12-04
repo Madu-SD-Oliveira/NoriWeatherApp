@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp
+package com.thebugbusters.noriweatherapp.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,14 +21,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.thebugbusters.noriweatherapp.ui.home.HomeScreen
-import com.thebugbusters.noriweatherapp.ui.nav.NoriBottomBar
-import com.thebugbusters.noriweatherapp.ui.nav.TopLevelDestination
-import com.thebugbusters.noriweatherapp.ui.nav.WeatherRoute
-import com.thebugbusters.noriweatherapp.ui.nav.topLevelDestinations
+import com.thebugbusters.noriweatherapp.R
+import com.thebugbusters.noriweatherapp.feature.chat.ChatScreen
+import com.thebugbusters.noriweatherapp.feature.favorites.FavoritesScreen
+import com.thebugbusters.noriweatherapp.feature.home.HomeScreen
+import com.thebugbusters.noriweatherapp.feature.search.SearchScreen
 
+/** Raiz da UI: Scaffold com a barra inferior e o grafo de navegação. */
 @Composable
-fun NoriApp(
+fun AppNavHost(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
 ) {
@@ -41,6 +42,16 @@ fun NoriApp(
 
     val showBottomBar = topLevelDestinations.any { currentDestination.isOn(it) }
 
+    fun navigateToTopLevel(route: WeatherRoute) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
@@ -48,15 +59,7 @@ fun NoriApp(
                 NoriBottomBar(
                     destinations = topLevelDestinations,
                     isSelected = { currentDestination.isOn(it) },
-                    onNavigate = { destination ->
-                        navController.navigate(destination.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onNavigate = { destination -> navigateToTopLevel(destination.route) },
                 )
             }
         },
@@ -76,10 +79,15 @@ fun NoriApp(
                     contentPadding = innerPadding,
                 )
             }
-            composable<WeatherRoute.Search> { ComingSoon(stringResource(R.string.nav_search)) }
-            composable<WeatherRoute.Favorites> { ComingSoon(stringResource(R.string.nav_favorites)) }
-            composable<WeatherRoute.AiChat> { ComingSoon(stringResource(R.string.nav_ai_chat)) }
-            composable<WeatherRoute.Settings> { ComingSoon("Configurações") }
+            composable<WeatherRoute.Search> { SearchScreen(contentPadding = innerPadding) }
+            composable<WeatherRoute.Favorites> {
+                FavoritesScreen(
+                    contentPadding = innerPadding,
+                    onSearchCities = { navigateToTopLevel(WeatherRoute.Search) },
+                )
+            }
+            composable<WeatherRoute.AiChat> { ChatScreen(contentPadding = innerPadding) }
+            composable<WeatherRoute.Settings> { ComingSoon(stringResource(R.string.settings_title)) }
             composable<WeatherRoute.WeatherDetails> { entry ->
                 ComingSoon(entry.toRoute<WeatherRoute.WeatherDetails>().locationName)
             }

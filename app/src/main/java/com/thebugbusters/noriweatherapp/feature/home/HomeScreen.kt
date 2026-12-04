@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp.ui.home
+package com.thebugbusters.noriweatherapp.feature.home
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
@@ -18,27 +18,28 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.thebugbusters.noriweatherapp.ui.home.components.AdviceCard
-import com.thebugbusters.noriweatherapp.ui.home.components.AtmosphereBackground
-import com.thebugbusters.noriweatherapp.ui.home.components.CurrentWeatherHero
-import com.thebugbusters.noriweatherapp.ui.home.components.DryWindowCard
-import com.thebugbusters.noriweatherapp.ui.home.components.HomeTopBar
-import com.thebugbusters.noriweatherapp.ui.home.components.HourlyForecastSection
-import com.thebugbusters.noriweatherapp.ui.home.components.WeeklyForecastSection
-import com.thebugbusters.noriweatherapp.ui.theme.NoriTheme
-import com.thebugbusters.noriweatherapp.ui.theme.NoriWeatherAppTheme
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.thebugbusters.noriweatherapp.core.common.ErrorType
+import com.thebugbusters.noriweatherapp.core.common.UiState
+import com.thebugbusters.noriweatherapp.core.designsystem.component.ErrorState
+import com.thebugbusters.noriweatherapp.feature.home.components.AdviceCard
+import com.thebugbusters.noriweatherapp.feature.home.components.AtmosphereBackground
+import com.thebugbusters.noriweatherapp.feature.home.components.CurrentWeatherHero
+import com.thebugbusters.noriweatherapp.feature.home.components.DryWindowCard
+import com.thebugbusters.noriweatherapp.feature.home.components.HomeSkeleton
+import com.thebugbusters.noriweatherapp.feature.home.components.HomeTopBar
+import com.thebugbusters.noriweatherapp.feature.home.components.HourlyForecastSection
+import com.thebugbusters.noriweatherapp.feature.home.components.WeeklyForecastSection
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
+import org.koin.compose.viewmodel.koinViewModel
 
-/** Home ("Clima"). Por enquanto usa [HomeSampleData]; a API entra num passo seguinte. */
+/** Home ("Clima"). Observa o [HomeViewModel] e escolhe o que exibir para cada estado. */
 @Composable
 fun HomeScreen(
     isDarkTheme: Boolean,
@@ -47,27 +48,42 @@ fun HomeScreen(
     onOpenWeekDetails: (city: String) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    viewModel: HomeViewModel = koinViewModel(),
 ) {
-    val state = remember { HomeSampleData.state }
-    var period by rememberSaveable { mutableStateOf(DayPeriod.AFTERNOON) }
-    var adviceCategory by rememberSaveable { mutableStateOf(AdviceCategory.CLOTHING) }
-    var selectedHour by rememberSaveable { mutableIntStateOf(0) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val period by viewModel.selectedPeriod.collectAsStateWithLifecycle()
+    val advice by viewModel.selectedAdvice.collectAsStateWithLifecycle()
+    val hour by viewModel.selectedHour.collectAsStateWithLifecycle()
 
-    HomeContent(
-        state = state,
-        isDarkTheme = isDarkTheme,
-        selectedPeriod = period,
-        onSelectPeriod = { period = it },
-        selectedAdvice = adviceCategory,
-        onSelectAdvice = { adviceCategory = it },
-        selectedHour = selectedHour,
-        onSelectHour = { selectedHour = it },
-        onToggleTheme = onToggleTheme,
-        onOpenSettings = onOpenSettings,
-        onOpenWeekDetails = { onOpenWeekDetails(state.city) },
-        contentPadding = contentPadding,
-        modifier = modifier,
-    )
+    when (val state = uiState) {
+        UiState.Loading -> HomeSkeleton(contentPadding = contentPadding, modifier = modifier)
+        is UiState.Error -> ErrorState(
+            type = state.type,
+            onRetry = viewModel::refresh,
+            modifier = modifier.padding(contentPadding),
+        )
+        // A Home sempre tem conteúdo quando há previsão; vazio só por erro de dados.
+        UiState.Empty -> ErrorState(
+            type = ErrorType.Unknown,
+            onRetry = viewModel::refresh,
+            modifier = modifier.padding(contentPadding),
+        )
+        is UiState.Success -> HomeContent(
+            state = state.data,
+            isDarkTheme = isDarkTheme,
+            selectedPeriod = period,
+            onSelectPeriod = viewModel::selectPeriod,
+            selectedAdvice = advice,
+            onSelectAdvice = viewModel::selectAdvice,
+            selectedHour = hour.coerceIn(0, (state.data.hourly.size - 1).coerceAtLeast(0)),
+            onSelectHour = viewModel::selectHour,
+            onToggleTheme = onToggleTheme,
+            onOpenSettings = onOpenSettings,
+            onOpenWeekDetails = { onOpenWeekDetails(state.data.city) },
+            contentPadding = contentPadding,
+            modifier = modifier,
+        )
+    }
 }
 
 @Composable

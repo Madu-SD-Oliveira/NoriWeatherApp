@@ -1,0 +1,46 @@
+package com.thebugbusters.noriweatherapp.data.local.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Upsert
+import com.thebugbusters.noriweatherapp.data.local.entity.ChatMessageEntity
+import com.thebugbusters.noriweatherapp.data.local.entity.FavoriteCityEntity
+import com.thebugbusters.noriweatherapp.data.local.entity.WeatherCacheEntity
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface FavoriteCityDao {
+    @Query("SELECT * FROM favorite_city WHERE ownerId = :ownerId ORDER BY position")
+    fun observeAll(ownerId: String): Flow<List<FavoriteCityEntity>>
+
+    @Query("SELECT COALESCE(MAX(position), -1) FROM favorite_city WHERE ownerId = :ownerId")
+    suspend fun maxPosition(ownerId: String): Int
+
+    @Upsert
+    suspend fun upsert(entity: FavoriteCityEntity)
+
+    @Query("DELETE FROM favorite_city WHERE ownerId = :ownerId AND cityId = :cityId")
+    suspend fun delete(ownerId: String, cityId: Long)
+}
+
+@Dao
+interface WeatherCacheDao {
+    @Query("SELECT * FROM weather_cache WHERE cityKey = :cityKey")
+    suspend fun get(cityKey: String): WeatherCacheEntity?
+
+    @Upsert
+    suspend fun upsert(entity: WeatherCacheEntity)
+}
+
+@Dao
+interface ChatMessageDao {
+    @Query("SELECT * FROM chat_message WHERE ownerId = :ownerId ORDER BY createdAt")
+    fun observeAll(ownerId: String): Flow<List<ChatMessageEntity>>
+
+    @Insert
+    suspend fun insert(entity: ChatMessageEntity): Long
+
+    @Query("DELETE FROM chat_message WHERE ownerId = :ownerId")
+    suspend fun clear(ownerId: String)
+}

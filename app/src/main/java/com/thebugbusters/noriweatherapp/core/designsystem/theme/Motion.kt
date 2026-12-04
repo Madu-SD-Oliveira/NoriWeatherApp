@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp.ui.theme
+package com.thebugbusters.noriweatherapp.core.designsystem.theme
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec

@@ -1,0 +1,65 @@
+package com.thebugbusters.noriweatherapp.domain.model
+
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+/**
+ * Condição do tempo, mapeada a partir do `weather_code` (WMO) da Open-Meteo.
+ * Temperaturas no domínio são sempre em Celsius; a conversão para °F é feita na exibição.
+ */
+enum class WeatherCondition {
+    CLEAR,
+    PARTLY_CLOUDY,
+    CLOUDY,
+    FOG,
+    DRIZZLE,
+    RAIN,
+    THUNDERSTORM,
+    SNOW,
+}
+
+data class Weather(
+    val city: City,
+    val current: CurrentWeather,
+    val hourly: List<HourlyForecast>,
+    val daily: List<DailyForecast>,
+    val airQuality: AirQuality?,
+    val fetchedAt: Instant,
+)
+
+data class CurrentWeather(
+    val temperature: Double,
+    val feelsLike: Double,
+    val condition: WeatherCondition,
+    val isDay: Boolean,
+    val humidity: Int,
+    val windSpeed: Double,
+    val windGusts: Double,
+    val pressure: Double,
+    val visibility: Double?,
+)
+
+/** [time] está no fuso da cidade (a API responde com `timezone=auto`). */
+data class HourlyForecast(
+    val time: LocalDateTime,
+    val temperature: Double,
+    val rainProbability: Int,
+    val condition: WeatherCondition,
+    val uvIndex: Double,
+)
+
+data class DailyForecast(
+    val date: LocalDate,
+    val condition: WeatherCondition,
+    val tempMin: Double,
+    val tempMax: Double,
+    val rainProbability: Int,
+    val sunrise: LocalDateTime?,
+    val sunset: LocalDateTime?,
+)
+
+data class AirQuality(
+    val usAqi: Int,
+    val pm25: Double?,
+)
