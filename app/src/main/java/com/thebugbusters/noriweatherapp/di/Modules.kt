@@ -1,0 +1,103 @@
+package com.thebugbusters.noriweatherapp.di
+
+import androidx.room.Room
+import com.thebugbusters.noriweatherapp.AppViewModel
+import com.thebugbusters.noriweatherapp.BuildConfig
+import com.thebugbusters.noriweatherapp.ai.AiAssistant
+import com.thebugbusters.noriweatherapp.ai.RuleBasedAssistant
+import com.thebugbusters.noriweatherapp.ai.WeatherContextBuilder
+import com.thebugbusters.noriweatherapp.auth.AuthRepository
+import com.thebugbusters.noriweatherapp.auth.GuestAuthRepository
+import com.thebugbusters.noriweatherapp.auth.SessionManager
+import com.thebugbusters.noriweatherapp.core.common.AppDispatchers
+import com.thebugbusters.noriweatherapp.core.network.NetworkJson
+import com.thebugbusters.noriweatherapp.core.network.OpenMeteo
+import com.thebugbusters.noriweatherapp.core.network.createOkHttpClient
+import com.thebugbusters.noriweatherapp.core.network.createRetrofit
+import com.thebugbusters.noriweatherapp.data.fake.FakeFavoritesRepository
+import com.thebugbusters.noriweatherapp.data.fake.FakeGeocodingRepository
+import com.thebugbusters.noriweatherapp.data.fake.FakeWeatherRepository
+import com.thebugbusters.noriweatherapp.data.local.AppDatabase
+import com.thebugbusters.noriweatherapp.data.repository.DataStoreSettingsRepository
+import com.thebugbusters.noriweatherapp.data.repository.settingsDataStore
+import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
+import com.thebugbusters.noriweatherapp.domain.repository.GeocodingRepository
+import com.thebugbusters.noriweatherapp.domain.repository.SettingsRepository
+import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
+import com.thebugbusters.noriweatherapp.feature.chat.ChatViewModel
+import com.thebugbusters.noriweatherapp.feature.favorites.FavoritesViewModel
+import com.thebugbusters.noriweatherapp.feature.home.HomeViewModel
+import com.thebugbusters.noriweatherapp.feature.search.SearchViewModel
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.qualifier.named
+import org.koin.dsl.module
+
+/** Nomes dos clientes Retrofit, um por host da Open-Meteo. */
+object RetrofitQualifiers {
+    val Forecast = named("forecast")
+    val AirQuality = named("airQuality")
+    val Geocoding = named("geocoding")
+}
+
+val coreModule = module {
+    single { AppDispatchers() }
+    single { NetworkJson }
+}
+
+val networkModule = module {
+    single { createOkHttpClient(enableLogging = BuildConfig.DEBUG) }
+    single(RetrofitQualifiers.Forecast) { createRetrofit(OpenMeteo.FORECAST_BASE_URL, get(), get()) }
+    single(RetrofitQualifiers.AirQuality) { createRetrofit(OpenMeteo.AIR_QUALITY_BASE_URL, get(), get()) }
+    single(RetrofitQualifiers.Geocoding) { createRetrofit(OpenMeteo.GEOCODING_BASE_URL, get(), get()) }
+}
+
+val databaseModule = module {
+    single {
+        Room.databaseBuilder(androidContext(), AppDatabase::class.java, AppDatabase.NAME).build()
+    }
+    single { get<AppDatabase>().favoriteCityDao() }
+    single { get<AppDatabase>().weatherCacheDao() }
+    single { get<AppDatabase>().chatMessageDao() }
+}
+
+val authModule = module {
+    single<AuthRepository> { GuestAuthRepository() }
+    singleOf(::SessionManager)
+}
+
+/**
+ * Repositórios. Os fakes saem daqui conforme as implementações reais chegam:
+ * Weather e Geocoding na fase 2, Favorites (Room) na fase 3.
+ */
+val dataModule = module {
+    single<WeatherRepository> { FakeWeatherRepository() }
+    single<GeocodingRepository> { FakeGeocodingRepository() }
+    single<FavoritesRepository> { FakeFavoritesRepository() }
+    single<SettingsRepository> { DataStoreSettingsRepository(androidContext().settingsDataStore, get()) }
+}
+
+/** Trocar por `FallbackAssistant(GeminiAssistant(...), RuleBasedAssistant())` na fase 5. */
+val aiModule = module {
+    single<AiAssistant> { RuleBasedAssistant() }
+    singleOf(::WeatherContextBuilder)
+}
+
+val viewModelModule = module {
+    viewModelOf(::AppViewModel)
+    viewModelOf(::HomeViewModel)
+    viewModelOf(::SearchViewModel)
+    viewModelOf(::FavoritesViewModel)
+    viewModelOf(::ChatViewModel)
+}
+
+val appModules = listOf(
+    coreModule,
+    networkModule,
+    databaseModule,
+    authModule,
+    dataModule,
+    aiModule,
+    viewModelModule,
+)

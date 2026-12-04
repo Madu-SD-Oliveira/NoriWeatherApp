@@ -32,6 +32,7 @@ import com.thebugbusters.noriweatherapp.core.designsystem.component.SegmentedCol
 import com.thebugbusters.noriweatherapp.core.designsystem.component.glassSurface
 import com.thebugbusters.noriweatherapp.feature.home.CurrentConditions
 import com.thebugbusters.noriweatherapp.feature.home.DayPeriod
+import com.thebugbusters.noriweatherapp.feature.home.SkyCondition
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.HeroDegreeStyle
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.HeroTemperatureStyle
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
@@ -163,14 +164,21 @@ fun CurrentWeatherHero(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            val showsRain = conditions.rainStartHour != null
             Icon(
-                painter = painterResource(conditions.highlightCondition.iconRes),
+                painter = painterResource(
+                    if (showsRain) SkyCondition.RAIN.iconRes else conditions.condition.iconRes,
+                ),
                 contentDescription = null,
                 tint = content.onGradient,
                 modifier = Modifier.size(16.dp),
             )
             Text(
-                text = conditions.highlight,
+                text = if (conditions.rainStartHour != null) {
+                    stringResource(R.string.home_rain_at, conditions.rainStartHour)
+                } else {
+                    stringResource(conditions.condition.labelRes)
+                },
                 style = MaterialTheme.typography.labelLarge,
                 color = content.onGradient,
             )

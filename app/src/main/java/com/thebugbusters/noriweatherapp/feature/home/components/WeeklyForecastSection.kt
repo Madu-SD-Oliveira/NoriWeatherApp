@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -35,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriCard
 import com.thebugbusters.noriweatherapp.core.designsystem.component.SectionHeader
-import com.thebugbusters.noriweatherapp.feature.home.DailyForecast
+import com.thebugbusters.noriweatherapp.feature.home.DailyItem
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.tabular
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.temperatureColor
@@ -44,7 +45,7 @@ private const val HIGH_RAIN_CHANCE = 50
 
 @Composable
 fun WeeklyForecastSection(
-    days: List<DailyForecast>,
+    days: List<DailyItem>,
     onSeeDetails: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -81,7 +82,7 @@ fun WeeklyForecastSection(
                 days.forEachIndexed { index, day ->
                     DayRow(
                         day = day,
-                        isToday = index == 0,
+                        isToday = day.dayOffset == 0,
                         weekMin = weekMin,
                         weekMax = weekMax,
                     )
@@ -96,14 +97,14 @@ fun WeeklyForecastSection(
 
 @Composable
 private fun DayRow(
-    day: DailyForecast,
+    day: DailyItem,
     isToday: Boolean,
     weekMin: Int,
     weekMax: Int,
 ) {
     val description = stringResource(
         R.string.weekly_row_description,
-        day.dayLabel,
+        dayLabel(day),
         stringResource(day.condition.labelRes),
         day.rainChance,
         day.min,
@@ -117,7 +118,7 @@ private fun DayRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = day.dayLabel,
+            text = dayLabel(day),
             style = MaterialTheme.typography.bodyLarge.copy(
                 fontWeight = if (isToday) FontWeight.Medium else FontWeight.Normal,
             ),
@@ -216,4 +217,11 @@ private fun TemperatureRangeBar(
             drawCircle(colors.rangeMarkerBorder, markerRadius, center, style = Stroke(1.5.dp.toPx()))
         }
     }
+}
+
+@Composable
+private fun dayLabel(day: DailyItem): String = when (day.dayOffset) {
+    0 -> stringResource(R.string.day_today)
+    1 -> stringResource(R.string.day_tomorrow)
+    else -> stringArrayResource(R.array.weekday_names)[day.dayOfWeek.value - 1]
 }
