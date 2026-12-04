@@ -13,10 +13,11 @@ concluídas.
 
 | # | O requisito pede | Situação | Decisão / ação |
 |---|---|---|---|
+| 0 | Pacote `com.thebugbusters.noriweather` (seção 8) | O projeto usa `com.thebugbusters.noriweatherapp` | ✅ Decidido: manter `noriweatherapp` |
 | 1 | Pacotes `core/`, `data/`, `domain/`, `feature/`, `navigation/`, `di/` (seção 8) | ✅ Fase 0: `core/designsystem`, `feature/home` e `navigation/` criados | `data/`, `domain/`, `ai/`, `auth/` e `di/` nascem na fase 1 |
 | 2 | `NoriApp.kt` como `Application` que inicia o Koin | ✅ Fase 0: `NoriApp : Application` registrado no manifest; a raiz da UI virou `navigation/AppNavHost.kt` | `startKoin` entra na fase 1 |
 | 3 | Não usar Material Icons Extended (seção 6) | ✅ Fase 0: dependência removida; 16 ícones do Material Symbols (Apache 2.0) em `res/drawable/ic_*.xml` | Ícones de clima animados via Lottie no dia 8 |
-| 4 | Embutir só 3 pesos de fonte (seção 10.1) | ⚠️ São 4 pesos: Light foi adicionado para a temperatura grande do Figma | **Decidir:** manter Light (+~160 KB) ou usar Regular |
+| 4 | Embutir só 3 pesos de fonte (seção 10.1) | São 4 pesos: Light foi adicionado para a temperatura grande do Figma | ✅ Decidido: manter os 4 pesos. Light (~160 KB) só na temperatura de destaque, para ficar fiel ao Figma; a meta de 15 MB tem folga (release atual: 1,5 MB) |
 | 5 | Gradientes da seção 10.1 (`#FFB347 → #FF7E5F`…) | O código segue o design system (`#F2BA85 → #EE7B46`…), que bate com o Figma | ✅ Decidido: **cada clima tem uma paleta e cada período do dia uma tonalidade**. O design system é a fonte das cores. `WeatherGradients.brushFor(condition, period)` já modela isso, mas o `AtmosphereBackground` da Home ainda usa uma paleta fixa: ligar os dois na fase 2 |
 | 6 | Home com métricas (vento, UV), chips de dica, «Ver dicas do dia» e ilustração animada | O Figma tem abas Roupa/Saída/Vento & UV, Janela seca e seletor Manhã/Tarde/Noite | Seguir o Figma: cartão de dicas = RF-10, Janela seca = RF-09. O seletor Manhã/Tarde/Noite troca a tonalidade do período (ver item 5); falta definir quais dados ele mostra |
 | 7 | RF-03: previsão das próximas 24 h | 6 horas fixas | Rolagem horizontal com a curva acompanhando (fase 2) |
@@ -45,20 +46,26 @@ concluídas.
 
 ### Fase 1 — Esqueleto (dia 1 · Tech Lead)
 
-- [ ] `libs.versions.toml` com versões fixas: lifecycle-viewmodel-compose, lifecycle-runtime-compose, Retrofit, OkHttp + logging-interceptor, converter kotlinx-serialization, Room + KSP, DataStore Preferences, Koin (BOM, android, compose), play-services-location, core-splashscreen, lottie-compose
-- [ ] Bibliotecas de teste: JUnit, MockK, coroutines-test, MockWebServer, Compose UI Test (+ Turbine, se aprovado)
-- [ ] `core/common`: `UiState`, `ErrorType`, `AppDispatchers`, mapeamento de exceção para `ErrorType`
-- [ ] `core/network`: OkHttp (timeout 10 s, 1 nova tentativa, log só em debug), Retrofit com `Json { ignoreUnknownKeys = true }`
-- [ ] `domain/model` (seção 9.3) e interfaces `WeatherRepository`, `GeocodingRepository`, `FavoritesRepository`, `SettingsRepository`
-- [ ] `data/fake`: repositórios fake (reaproveitando `HomeSampleData`) para destravar os outros devs
-- [ ] Room v1: `favorite_city`, `weather_cache`, `chat_message` com `ownerId`; `exportSchema` em `app/schemas`
-- [ ] `SettingsDataSource` (DataStore)
-- [ ] `auth`: `Session`, `AuthRepository`, `GuestAuthRepository`
-- [ ] `ai`: interface `AiAssistant` e esqueleto do `RuleBasedAssistant`
-- [ ] `di`: módulos Koin e `startKoin` no `NoriApp`
-- [ ] `core/designsystem`: `Modifier.shimmer()` e detecção de «reduzir animações»
+- [x] `libs.versions.toml` com versões fixas: lifecycle-viewmodel-compose, lifecycle-runtime-compose, Retrofit, OkHttp + logging-interceptor, converter kotlinx-serialization, Room + KSP, DataStore Preferences, Koin (BOM, android, compose), play-services-location, core-splashscreen, lottie-compose
+  - location, splashscreen e lottie estão no catálogo, mas só entram em `dependencies` nas fases em que forem usadas
+- [x] Bibliotecas de teste: JUnit, MockK, coroutines-test, MockWebServer, Compose UI Test (+ Turbine, se aprovado)
+  - Turbine ainda não entrou: os testes de ViewModel coletam o `StateFlow` em `backgroundScope` (ver `SearchViewModelTest`)
+- [x] `core/common`: `UiState`, `ErrorType`, `AppDispatchers`, mapeamento de exceção para `ErrorType`
+- [x] `core/network`: OkHttp (timeout 10 s, 1 nova tentativa, log só em debug), Retrofit com `Json { ignoreUnknownKeys = true }`
+- [x] `domain/model` (seção 9.3) e interfaces `WeatherRepository`, `GeocodingRepository`, `FavoritesRepository`, `SettingsRepository`
+- [x] `data/fake`: repositórios fake (reaproveitando `HomeSampleData`) para destravar os outros devs
+- [x] Room v1: `favorite_city`, `weather_cache`, `chat_message` com `ownerId`; `exportSchema` em `app/schemas`
+- [x] Configurações em DataStore (`DataStoreSettingsRepository`, chaves prefixadas pelo `ownerId`); o tema claro/escuro já é salvo e sobrevive ao fechar o app
+- [x] `auth`: `Session`, `AuthRepository`, `GuestAuthRepository`
+- [x] `ai`: interface `AiAssistant` e esqueleto do `RuleBasedAssistant`
+- [x] `di`: módulos Koin e `startKoin` no `NoriApp`
+- [x] `core/designsystem`: `Modifier.shimmer()` e detecção de «reduzir animações»
 
 **Pronto quando:** as 4 abas têm ViewModel e `UiState` e funcionam com os repositórios fake.
+
+✅ Concluída. Validado em debug e release (R8) no emulador: Home com skeleton, Busca com debounce, salvar e remover favoritas, Chat respondendo pelo `RuleBasedAssistant` e tema persistido. 22 testes unitários passando (`ErrorType`, `RetryInterceptor` com MockWebServer, `FallbackAssistant`, mapper da Home, `SearchViewModel`).
+
+Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSkeleton`, estado de erro com «Tentar de novo» e `SearchViewModel` com `debounce(300)` + `flatMapLatest`. Falta ligar à Open-Meteo.
 
 ### Fase 2 — Home com dados reais e Busca (dias 2–3 · em dupla)
 
@@ -129,8 +136,8 @@ Dev UI e Dev Funcionalidades começam com as interfaces e os `UiState` prontos d
 
 ## 4. Decisões em aberto
 
-1. **Pacote:** manter `com.thebugbusters.noriweatherapp` (recomendado) ou mudar para `noriweather`?
-2. **Fonte Light:** manter 4 pesos ou ficar só nos 3 do requisito?
+1. **Pacote:** ✅ manter `com.thebugbusters.noriweatherapp` (o requisito cita `noriweather`; vale o nome do projeto).
+2. **Fonte Light:** ✅ manter os 4 pesos (Light só na temperatura de destaque).
 3. **Seletor Manhã/Tarde/Noite:** ✅ troca a tonalidade do fundo. Falta definir os dados exibidos. Sugestão: a hora representativa do período (por exemplo 9h, 15h e 21h) no lugar do «agora».
 4. **Cidade padrão** quando a localização for negada (sugestão: São Paulo).
 5. **Gemini:** Firebase AI Logic (permite App Check) ou REST direto com a chave em `local.properties`?
