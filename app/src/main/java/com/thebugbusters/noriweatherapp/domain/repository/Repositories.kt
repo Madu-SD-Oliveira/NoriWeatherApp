@@ -1,0 +1,51 @@
+package com.thebugbusters.noriweatherapp.domain.repository
+
+import com.thebugbusters.noriweatherapp.core.common.DataResult
+import com.thebugbusters.noriweatherapp.domain.model.AiInterest
+import com.thebugbusters.noriweatherapp.domain.model.AppTheme
+import com.thebugbusters.noriweatherapp.domain.model.City
+import com.thebugbusters.noriweatherapp.domain.model.TemperatureUnit
+import com.thebugbusters.noriweatherapp.domain.model.TextSize
+import com.thebugbusters.noriweatherapp.domain.model.UserPreferences
+import com.thebugbusters.noriweatherapp.domain.model.Weather
+import kotlinx.coroutines.flow.Flow
+
+interface WeatherRepository {
+    /**
+     * Offline first: emite o cache (com `isStale` se tiver mais de 30 min), atualiza pela rede
+     * e emite o dado novo. Se a rede falhar e houver cache, o cache continua valendo;
+     * sem cache, emite [DataResult.Failure]. Coletar de novo força uma nova atualização.
+     */
+    fun observeWeather(city: City): Flow<DataResult<Weather>>
+
+    /** Temperatura atual (°C) de várias cidades em uma única requisição. Chave: [City.id]. */
+    suspend fun currentTemperatures(cities: List<City>): DataResult<Map<Long, Double>>
+}
+
+interface GeocodingRepository {
+    suspend fun search(query: String): DataResult<List<City>>
+}
+
+interface FavoritesRepository {
+    fun observeFavorites(): Flow<List<City>>
+
+    suspend fun add(city: City)
+
+    suspend fun remove(cityId: Long)
+}
+
+interface SettingsRepository {
+    val preferences: Flow<UserPreferences>
+
+    suspend fun setUnit(unit: TemperatureUnit)
+
+    suspend fun setTextSize(textSize: TextSize)
+
+    suspend fun setLanguage(languageTag: String)
+
+    suspend fun setSelectedCity(cityId: Long?)
+
+    suspend fun setAiInterests(interests: Set<AiInterest>)
+
+    suspend fun setTheme(theme: AppTheme)
+}

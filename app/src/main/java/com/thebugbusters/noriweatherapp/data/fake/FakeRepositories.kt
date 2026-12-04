@@ -1,0 +1,147 @@
+package com.thebugbusters.noriweatherapp.data.fake
+
+import com.thebugbusters.noriweatherapp.core.common.DataResult
+import com.thebugbusters.noriweatherapp.domain.model.AirQuality
+import com.thebugbusters.noriweatherapp.domain.model.City
+import com.thebugbusters.noriweatherapp.domain.model.CurrentWeather
+import com.thebugbusters.noriweatherapp.domain.model.DailyForecast
+import com.thebugbusters.noriweatherapp.domain.model.DefaultCity
+import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
+import com.thebugbusters.noriweatherapp.domain.model.Weather
+import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
+import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
+import com.thebugbusters.noriweatherapp.domain.repository.GeocodingRepository
+import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.update
+import java.text.Normalizer
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
+import kotlin.math.abs
+
+/*
+ * Repositórios fake da fase 1: dados determinísticos, sem rede, com um pequeno atraso
+ * para os estados de carregamento aparecerem. Saem do módulo Koin quando as
+ * implementações reais chegarem (fases 2 e 3).
+ */
+
+private const val FAKE_LATENCY_MS = 600L
+
+object FakeCities {
+    val SaoPaulo = DefaultCity
+
+    val all = listOf(
+        SaoPaulo,
+        City(3451190, "Rio de Janeiro", "Rio de Janeiro", "Brasil", -22.90642, -43.18223, "America/Sao_Paulo"),
+        City(3470127, "Belo Horizonte", "Minas Gerais", "Brasil", -19.92083, -43.93778, "America/Sao_Paulo"),
+        City(3469058, "Brasília", "Distrito Federal", "Brasil", -15.77972, -47.92972, "America/Sao_Paulo"),
+        City(3464975, "Curitiba", "Paraná", "Brasil", -25.42778, -49.27306, "America/Sao_Paulo"),
+        City(3452925, "Porto Alegre", "Rio Grande do Sul", "Brasil", -30.03306, -51.23, "America/Sao_Paulo"),
+        City(3463237, "Florianópolis", "Santa Catarina", "Brasil", -27.59667, -48.54917, "America/Sao_Paulo"),
+        City(3450554, "Salvador", "Bahia", "Brasil", -12.97111, -38.51083, "America/Bahia"),
+        City(3390760, "Recife", "Pernambuco", "Brasil", -8.05389, -34.88111, "America/Recife"),
+        City(3399415, "Fortaleza", "Ceará", "Brasil", -3.71722, -38.54306, "America/Fortaleza"),
+        City(3663517, "Manaus", "Amazonas", "Brasil", -3.10194, -60.025, "America/Manaus"),
+    )
+}
+
+class FakeWeatherRepository : WeatherRepository {
+
+    override fun observeWeather(city: City): Flow<DataResult<Weather>> = flow {
+        delay(FAKE_LATENCY_MS)
+        emit(DataResult.Success(fakeWeather(city)))
+    }
+
+    override suspend fun currentTemperatures(cities: List<City>): DataResult<Map<Long, Double>> {
+        delay(FAKE_LATENCY_MS)
+        return DataResult.Success(cities.associate { it.id to fakeWeather(it).current.temperature })
+    }
+
+    private fun fakeWeather(city: City): Weather {
+        // Variação estável por cidade, para cidades diferentes não mostrarem o mesmo número.
+        val offset = (abs(city.id) % 9).toInt() - 3
+        val now = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS)
+        val baseHourly = listOf(18, 19, 18, 17, 16, 16, 15, 15, 14, 14, 13, 13, 13, 14, 15, 17, 19, 20, 21, 22, 22, 21, 20, 19)
+        val hourly = baseHourly.mapIndexed { index, temp ->
+            val rain = if (index in 3..5) 80 - (index - 3) * 5 else 10
+            HourlyForecast(
+                time = now.plusHours(index.toLong()),
+                temperature = (temp + offset).toDouble(),
+                rainProbability = rain,
+                condition = if (rain >= 50) WeatherCondition.RAIN else WeatherCondition.CLOUDY,
+                uvIndex = if (now.plusHours(index.toLong()).hour in 10..15) 5.0 else 1.0,
+            )
+        }
+        val today = LocalDate.now()
+        val daily = listOf(
+            Triple(WeatherCondition.RAIN, 16 to 22, 80),
+            Triple(WeatherCondition.PARTLY_CLOUDY, 15 to 25, 15),
+            Triple(WeatherCondition.CLEAR, 17 to 28, 0),
+            Triple(WeatherCondition.CLEAR, 18 to 29, 0),
+            Triple(WeatherCondition.RAIN, 17 to 23, 70),
+            Triple(WeatherCondition.CLOUDY, 15 to 22, 25),
+            Triple(WeatherCondition.PARTLY_CLOUDY, 16 to 24, 10),
+        ).mapIndexed { index, (condition, range, rain) ->
+            val date = today.plusDays(index.toLong())
+            DailyForecast(
+                date = date,
+                condition = condition,
+                tempMin = (range.first + offset).toDouble(),
+                tempMax = (range.second + offset).toDouble(),
+                rainProbability = rain,
+                sunrise = date.atTime(5, 40),
+                sunset = date.atTime(18, 55),
+            )
+        }
+        return Weather(
+            city = city,
+            current = CurrentWeather(
+                temperature = (18 + offset).toDouble(),
+                feelsLike = (17 + offset).toDouble(),
+                condition = WeatherCondition.CLOUDY,
+                isDay = now.hour in 6..18,
+                humidity = 72,
+                windSpeed = 12.0,
+                windGusts = 24.0,
+                pressure = 1016.0,
+                visibility = 10_000.0,
+            ),
+            hourly = hourly,
+            daily = daily,
+            airQuality = AirQuality(usAqi = 42, pm25 = 9.5),
+            fetchedAt = Instant.now(),
+        )
+    }
+}
+
+class FakeGeocodingRepository : GeocodingRepository {
+    override suspend fun search(query: String): DataResult<List<City>> {
+        delay(FAKE_LATENCY_MS / 2)
+        val normalized = query.normalizeForSearch()
+        return DataResult.Success(FakeCities.all.filter { it.name.normalizeForSearch().contains(normalized) })
+    }
+
+    private fun String.normalizeForSearch(): String =
+        Normalizer.normalize(trim().lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+}
+
+/** Favoritas em memória. A versão com Room entra na fase 3 (o DAO já existe). */
+class FakeFavoritesRepository : FavoritesRepository {
+    private val favorites = MutableStateFlow(listOf(FakeCities.SaoPaulo))
+
+    override fun observeFavorites(): Flow<List<City>> = favorites.asStateFlow()
+
+    override suspend fun add(city: City) {
+        favorites.update { current -> if (current.any { it.id == city.id }) current else current + city }
+    }
+
+    override suspend fun remove(cityId: Long) {
+        favorites.update { current -> current.filterNot { it.id == cityId } }
+    }
+}
