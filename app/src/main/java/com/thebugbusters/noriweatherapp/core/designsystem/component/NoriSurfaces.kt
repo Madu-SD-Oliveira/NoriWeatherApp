@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp.ui.components
+package com.thebugbusters.noriweatherapp.core.designsystem.component
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.thebugbusters.noriweatherapp.ui.theme.AppRoundedXl
-import com.thebugbusters.noriweatherapp.ui.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.AppRoundedXl
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 
 /** Cartão sólido da área de conteúdo, abaixo do gradiente. */
 @Composable

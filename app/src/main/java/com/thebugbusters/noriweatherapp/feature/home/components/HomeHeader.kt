@@ -1,5 +1,6 @@
-package com.thebugbusters.noriweatherapp.ui.home.components
+package com.thebugbusters.noriweatherapp.feature.home.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,32 +14,28 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
-import com.thebugbusters.noriweatherapp.ui.components.NoriSegmentedControl
-import com.thebugbusters.noriweatherapp.ui.components.SegmentedColors
-import com.thebugbusters.noriweatherapp.ui.components.glassSurface
-import com.thebugbusters.noriweatherapp.ui.home.CurrentConditions
-import com.thebugbusters.noriweatherapp.ui.home.DayPeriod
-import com.thebugbusters.noriweatherapp.ui.theme.HeroDegreeStyle
-import com.thebugbusters.noriweatherapp.ui.theme.HeroTemperatureStyle
-import com.thebugbusters.noriweatherapp.ui.theme.NoriTheme
-import com.thebugbusters.noriweatherapp.ui.theme.tabular
+import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriSegmentedControl
+import com.thebugbusters.noriweatherapp.core.designsystem.component.SegmentedColors
+import com.thebugbusters.noriweatherapp.core.designsystem.component.glassSurface
+import com.thebugbusters.noriweatherapp.feature.home.CurrentConditions
+import com.thebugbusters.noriweatherapp.feature.home.DayPeriod
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.HeroDegreeStyle
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.HeroTemperatureStyle
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.tabular
 
 @Composable
 fun HomeTopBar(
@@ -57,14 +54,14 @@ fun HomeTopBar(
         LocationPill(city = city, localTime = localTime)
         Row(horizontalArrangement = Arrangement.spacedBy(NoriTheme.spacing.gutterSm)) {
             GlassIconButton(
-                icon = if (isDarkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                iconRes = if (isDarkTheme) R.drawable.ic_light_mode else R.drawable.ic_dark_mode,
                 contentDescription = stringResource(
                     if (isDarkTheme) R.string.home_switch_to_light else R.string.home_switch_to_dark,
                 ),
                 onClick = onToggleTheme,
             )
             GlassIconButton(
-                icon = Icons.Outlined.Tune,
+                iconRes = R.drawable.ic_tune,
                 contentDescription = stringResource(R.string.home_open_settings),
                 onClick = onOpenSettings,
             )
@@ -104,7 +101,7 @@ private fun LocationPill(city: String, localTime: String) {
 
 @Composable
 private fun GlassIconButton(
-    icon: ImageVector,
+    @DrawableRes iconRes: Int,
     contentDescription: String,
     onClick: () -> Unit,
 ) {
@@ -116,7 +113,7 @@ private fun GlassIconButton(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = icon,
+            painter = painterResource(iconRes),
             contentDescription = contentDescription,
             tint = NoriTheme.gradientContent.onGradient,
             modifier = Modifier.size(20.dp),
@@ -167,7 +164,7 @@ fun CurrentWeatherHero(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(
-                imageVector = conditions.highlightCondition.icon,
+                painter = painterResource(conditions.highlightCondition.iconRes),
                 contentDescription = null,
                 tint = content.onGradient,
                 modifier = Modifier.size(16.dp),

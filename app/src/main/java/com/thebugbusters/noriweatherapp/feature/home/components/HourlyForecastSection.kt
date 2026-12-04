@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp.ui.home.components
+package com.thebugbusters.noriweatherapp.feature.home.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
@@ -29,12 +29,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
-import com.thebugbusters.noriweatherapp.ui.components.NoriCard
-import com.thebugbusters.noriweatherapp.ui.components.SectionHeader
-import com.thebugbusters.noriweatherapp.ui.home.HourlyForecast
-import com.thebugbusters.noriweatherapp.ui.theme.NoriMotion
-import com.thebugbusters.noriweatherapp.ui.theme.NoriTheme
-import com.thebugbusters.noriweatherapp.ui.theme.tabular
+import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriCard
+import com.thebugbusters.noriweatherapp.core.designsystem.component.SectionHeader
+import com.thebugbusters.noriweatherapp.feature.home.HourlyForecast
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriMotion
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.tabular
 
 @Composable
 fun HourlyForecastSection(

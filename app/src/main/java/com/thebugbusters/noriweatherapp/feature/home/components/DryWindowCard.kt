@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp.ui.home.components
+package com.thebugbusters.noriweatherapp.feature.home.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -25,13 +25,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
-import com.thebugbusters.noriweatherapp.ui.components.NoriCard
-import com.thebugbusters.noriweatherapp.ui.home.DryWindow
-import com.thebugbusters.noriweatherapp.ui.home.TimelineMarker
-import com.thebugbusters.noriweatherapp.ui.home.TimelineSegment
-import com.thebugbusters.noriweatherapp.ui.home.TimelineSegmentKind
-import com.thebugbusters.noriweatherapp.ui.theme.NoriTheme
-import com.thebugbusters.noriweatherapp.ui.theme.tabular
+import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriCard
+import com.thebugbusters.noriweatherapp.feature.home.DryWindow
+import com.thebugbusters.noriweatherapp.feature.home.TimelineMarker
+import com.thebugbusters.noriweatherapp.feature.home.TimelineSegment
+import com.thebugbusters.noriweatherapp.feature.home.TimelineSegmentKind
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.tabular
 
 @Composable
 fun DryWindowCard(

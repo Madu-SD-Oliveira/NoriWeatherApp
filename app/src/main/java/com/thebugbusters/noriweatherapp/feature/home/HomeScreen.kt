@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp.ui.home
+package com.thebugbusters.noriweatherapp.feature.home
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
@@ -28,15 +28,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.thebugbusters.noriweatherapp.ui.home.components.AdviceCard
-import com.thebugbusters.noriweatherapp.ui.home.components.AtmosphereBackground
-import com.thebugbusters.noriweatherapp.ui.home.components.CurrentWeatherHero
-import com.thebugbusters.noriweatherapp.ui.home.components.DryWindowCard
-import com.thebugbusters.noriweatherapp.ui.home.components.HomeTopBar
-import com.thebugbusters.noriweatherapp.ui.home.components.HourlyForecastSection
-import com.thebugbusters.noriweatherapp.ui.home.components.WeeklyForecastSection
-import com.thebugbusters.noriweatherapp.ui.theme.NoriTheme
-import com.thebugbusters.noriweatherapp.ui.theme.NoriWeatherAppTheme
+import com.thebugbusters.noriweatherapp.feature.home.components.AdviceCard
+import com.thebugbusters.noriweatherapp.feature.home.components.AtmosphereBackground
+import com.thebugbusters.noriweatherapp.feature.home.components.CurrentWeatherHero
+import com.thebugbusters.noriweatherapp.feature.home.components.DryWindowCard
+import com.thebugbusters.noriweatherapp.feature.home.components.HomeTopBar
+import com.thebugbusters.noriweatherapp.feature.home.components.HourlyForecastSection
+import com.thebugbusters.noriweatherapp.feature.home.components.WeeklyForecastSection
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 
 /** Home ("Clima"). Por enquanto usa [HomeSampleData]; a API entra num passo seguinte. */
 @Composable

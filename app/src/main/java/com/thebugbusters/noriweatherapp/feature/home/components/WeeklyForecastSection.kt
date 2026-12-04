@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp.ui.home.components
+package com.thebugbusters.noriweatherapp.feature.home.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +24,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -34,12 +33,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
-import com.thebugbusters.noriweatherapp.ui.components.NoriCard
-import com.thebugbusters.noriweatherapp.ui.components.SectionHeader
-import com.thebugbusters.noriweatherapp.ui.home.DailyForecast
-import com.thebugbusters.noriweatherapp.ui.theme.NoriTheme
-import com.thebugbusters.noriweatherapp.ui.theme.tabular
-import com.thebugbusters.noriweatherapp.ui.theme.temperatureColor
+import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriCard
+import com.thebugbusters.noriweatherapp.core.designsystem.component.SectionHeader
+import com.thebugbusters.noriweatherapp.feature.home.DailyForecast
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.tabular
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.temperatureColor
 
 private const val HIGH_RAIN_CHANCE = 50
 
@@ -68,7 +67,7 @@ fun WeeklyForecastSection(
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        painter = painterResource(R.drawable.ic_chevron_right),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp),
@@ -132,7 +131,7 @@ private fun DayRow(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Icon(
-                imageVector = day.condition.icon,
+                painter = painterResource(day.condition.iconRes),
                 contentDescription = null,
                 tint = day.condition.tint(),
                 modifier = Modifier.size(20.dp),

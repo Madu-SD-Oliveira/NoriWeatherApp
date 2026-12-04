@@ -1,4 +1,4 @@
-package com.thebugbusters.noriweatherapp.ui.home
+package com.thebugbusters.noriweatherapp.feature.home
 
 import androidx.compose.runtime.Immutable
 
