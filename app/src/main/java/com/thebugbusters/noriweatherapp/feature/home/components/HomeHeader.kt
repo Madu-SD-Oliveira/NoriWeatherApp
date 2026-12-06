@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.home.components
 
+import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriSegmentedControl
@@ -32,10 +34,12 @@ import com.thebugbusters.noriweatherapp.core.designsystem.component.SegmentedCol
 import com.thebugbusters.noriweatherapp.core.designsystem.component.glassSurface
 import com.thebugbusters.noriweatherapp.feature.home.CurrentConditions
 import com.thebugbusters.noriweatherapp.feature.home.DayPeriod
+import com.thebugbusters.noriweatherapp.feature.home.HomeSampleData
 import com.thebugbusters.noriweatherapp.feature.home.SkyCondition
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.HeroDegreeStyle
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.HeroTemperatureStyle
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.tabular
 
 @Composable
@@ -227,3 +231,40 @@ private fun DotSeparator() {
             .background(NoriTheme.gradientContent.onGradientMuted.copy(alpha = 0.6f), CircleShape),
     )
 }
+
+@Preview(name = "HomeTopBar — Light", showBackground = true)
+@Preview(
+    name = "HomeTopBar — Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun HomeTopBarPreview() {
+    NoriWeatherAppTheme {
+        HomeTopBar(
+            city = "São Paulo",
+            localTime = "14:20",
+            isDarkTheme = NoriTheme.colors.isDark,
+            onToggleTheme = {},
+            onOpenSettings = {},
+        )
+    }
+}
+
+@Preview(name = "CurrentWeatherHero — Light", showBackground = true)
+@Preview(
+    name = "CurrentWeatherHero — Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun CurrentWeatherHeroPreview() {
+    NoriWeatherAppTheme {
+        CurrentWeatherHero(
+            conditions = HomeSampleData.state.conditionsByPeriod.getValue(DayPeriod.AFTERNOON),
+            selectedPeriod = DayPeriod.AFTERNOON,
+            onSelectPeriod = {},
+        )
+    }
+}
+

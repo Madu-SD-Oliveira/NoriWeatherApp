@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.home.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,13 +17,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.designsystem.component.SkeletonBlock
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 
 /** Skeleton com o mesmo formato da Home, exibido quando ainda não há cache. */
 @Composable
@@ -71,3 +74,17 @@ fun HomeSkeleton(
         SkeletonBlock(Modifier.fillMaxWidth().height(170.dp), MaterialTheme.shapes.extraLarge)
     }
 }
+
+@Preview(name = "HomeSkeleton — Light", showBackground = true)
+@Preview(
+    name = "HomeSkeleton — Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun HomeSkeletonPreview() {
+    NoriWeatherAppTheme {
+        HomeSkeleton(contentPadding = PaddingValues(0.dp))
+    }
+}
+
