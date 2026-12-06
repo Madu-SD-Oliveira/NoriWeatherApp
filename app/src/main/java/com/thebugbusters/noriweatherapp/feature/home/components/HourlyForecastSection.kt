@@ -1,14 +1,19 @@
 package com.thebugbusters.noriweatherapp.feature.home.components
 
+import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
@@ -27,13 +32,16 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriCard
 import com.thebugbusters.noriweatherapp.core.designsystem.component.SectionHeader
+import com.thebugbusters.noriweatherapp.feature.home.HomeSampleData
 import com.thebugbusters.noriweatherapp.feature.home.HourlyItem
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriMotion
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.tabular
 
 @Composable
@@ -43,46 +51,51 @@ fun HourlyForecastSection(
     onSelectHour: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val selected = hours[selectedIndex]
+    val selected = hours.getOrNull(selectedIndex) ?: hours.firstOrNull()
     Column(modifier = modifier) {
         SectionHeader(
             title = stringResource(R.string.hourly_title),
             trailing = {
-                Text(
-                    text = stringResource(
-                        R.string.hourly_summary,
-                        hourLabel(selected),
-                        selected.temperature,
-                        stringResource(selected.condition.labelRes),
-                    ),
-                    style = MaterialTheme.typography.labelLarge.tabular(),
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                selected?.let {
+                    Text(
+                        text = stringResource(
+                            R.string.hourly_summary,
+                            hourLabel(it),
+                            it.temperature,
+                            stringResource(it.condition.labelRes),
+                        ),
+                        style = MaterialTheme.typography.labelLarge.tabular(),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             },
         )
         Spacer(Modifier.height(NoriTheme.spacing.gutterMd))
         NoriCard {
-            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp)) {
+            Column(modifier = Modifier.padding(vertical = 16.dp)) {
                 TemperatureCurve(
-                    temperatures = hours.map { it.temperature },
-                    highlightedIndex = selectedIndex,
+                    temperatures = hours.take(12).map { it.temperature },
+                    highlightedIndex = selectedIndex.coerceAtMost(11),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = 12.dp)
                         .height(72.dp)
                         .clearAndSetSemantics { },
                 )
                 Spacer(Modifier.height(NoriTheme.spacing.gutterSm))
-                Row(
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .selectableGroup(),
                 ) {
-                    hours.forEachIndexed { index, hour ->
+                    itemsIndexed(hours) { index, hour ->
                         HourItem(
                             hour = hour,
                             selected = index == selectedIndex,
                             onClick = { onSelectHour(index) },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.width(56.dp),
                         )
                     }
                 }
@@ -129,8 +142,7 @@ private fun HourItem(
 }
 
 /**
- * Curva suave de temperatura. Cada ponto fica no centro da coluna correspondente,
- * alinhado aos itens de hora abaixo.
+ * Curva suave de temperatura. Cada ponto fica no centro da coluna correspondente.
  */
 @Composable
 private fun TemperatureCurve(
@@ -201,3 +213,20 @@ private fun TemperatureCurve(
 @Composable
 private fun hourLabel(item: HourlyItem): String =
     if (item.isNow) stringResource(R.string.hourly_now) else stringResource(R.string.hour_short, item.hour)
+
+@Preview(name = "HourlyForecastSection — Light", showBackground = true)
+@Preview(
+    name = "HourlyForecastSection — Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun HourlyForecastSectionPreview() {
+    NoriWeatherAppTheme {
+        HourlyForecastSection(
+            hours = HomeSampleData.state.hourly,
+            selectedIndex = 0,
+            onSelectHour = {},
+        )
+    }
+}

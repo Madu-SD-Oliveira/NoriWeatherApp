@@ -2,6 +2,8 @@ package com.thebugbusters.noriweatherapp.feature.home
 
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
+import com.thebugbusters.noriweatherapp.domain.rules.BestWindow
+import com.thebugbusters.noriweatherapp.domain.rules.TipRules
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
@@ -9,8 +11,8 @@ import kotlin.math.roundToInt
 /** Chance de chuva a partir da qual a Home avisa «Chuva às Xh». */
 private const val RAIN_ALERT_THRESHOLD = 50
 
-/** Quantidade de horas exibidas na Home. Passa a 24 com a rolagem horizontal (fase 2). */
-private const val HOURS_ON_HOME = 6
+/** Quantidade de horas exibidas na Home (24h com a rolagem horizontal). */
+private const val HOURS_ON_HOME = 24
 
 private val TimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
@@ -28,12 +30,9 @@ fun Weather.toHomeUiState(now: LocalDateTime = LocalDateTime.now()): HomeUiState
     return HomeUiState(
         city = city.name,
         localTime = now.format(TimeFormatter),
-        // TODO(fase 2): dados próprios de cada período; hoje o seletor só troca a tonalidade.
         conditionsByPeriod = DayPeriod.entries.associateWith { conditions },
-        // TODO(fase 2): substituir por TipRules / AiAssistant.
-        adviceByCategory = HomeSampleData.state.adviceByCategory,
-        // TODO(fase 2): substituir por BestWindow.
-        dryWindow = HomeSampleData.state.dryWindow,
+        adviceByCategory = TipRules.calculateAdvice(this),
+        dryWindow = BestWindow.calculate(this),
         hourly = hourly.take(HOURS_ON_HOME).mapIndexed { index, hour ->
             HourlyItem(
                 hour = hour.time.hour,
