@@ -6,14 +6,14 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriCard
@@ -43,6 +44,9 @@ import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriMotion
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.tabular
+
+private val HourItemWidth = 56.dp
+private val HourItemGap = 4.dp
 
 @Composable
 fun HourlyForecastSection(
@@ -72,30 +76,35 @@ fun HourlyForecastSection(
         )
         Spacer(Modifier.height(NoriTheme.spacing.gutterMd))
         NoriCard {
-            Column(modifier = Modifier.padding(vertical = 16.dp)) {
+            // Curva e horas rolam juntas: cada ponto fica sobre a coluna da sua hora.
+            val rowWidth = HourItemWidth * hours.size + HourItemGap * (hours.size - 1).coerceAtLeast(0)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 8.dp, vertical = 16.dp),
+            ) {
                 TemperatureCurve(
-                    temperatures = hours.take(12).map { it.temperature },
-                    highlightedIndex = selectedIndex.coerceAtMost(11),
+                    temperatures = hours.map { it.temperature },
+                    highlightedIndex = selectedIndex,
+                    itemWidth = HourItemWidth,
+                    itemGap = HourItemGap,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp)
+                        .width(rowWidth)
                         .height(72.dp)
                         .clearAndSetSemantics { },
                 )
                 Spacer(Modifier.height(NoriTheme.spacing.gutterSm))
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .selectableGroup(),
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(HourItemGap),
+                    modifier = Modifier.selectableGroup(),
                 ) {
-                    itemsIndexed(hours) { index, hour ->
+                    hours.forEachIndexed { index, hour ->
                         HourItem(
                             hour = hour,
                             selected = index == selectedIndex,
                             onClick = { onSelectHour(index) },
-                            modifier = Modifier.width(56.dp),
+                            modifier = Modifier.width(HourItemWidth),
                         )
                     }
                 }
@@ -142,18 +151,22 @@ private fun HourItem(
 }
 
 /**
- * Curva suave de temperatura. Cada ponto fica no centro da coluna correspondente.
+ * Curva suave de temperatura. Cada ponto fica no centro da coluna correspondente,
+ * com colunas de [itemWidth] separadas por [itemGap] (as mesmas medidas da linha de horas).
  */
 @Composable
 private fun TemperatureCurve(
     temperatures: List<Int>,
     highlightedIndex: Int,
+    itemWidth: Dp,
+    itemGap: Dp,
     modifier: Modifier = Modifier,
 ) {
     val colors = NoriTheme.colors
     Canvas(modifier = modifier) {
         if (temperatures.size < 2) return@Canvas
-        val step = size.width / temperatures.size
+        val itemPx = itemWidth.toPx()
+        val step = itemPx + itemGap.toPx()
         val minTemp = temperatures.min()
         val range = (temperatures.max() - minTemp).coerceAtLeast(1)
         val topPadding = 8.dp.toPx()
@@ -162,7 +175,7 @@ private fun TemperatureCurve(
 
         val points = temperatures.mapIndexed { index, temperature ->
             Offset(
-                x = step * (index + 0.5f),
+                x = step * index + itemPx / 2f,
                 y = topPadding + (1f - (temperature - minTemp).toFloat() / range) * usableHeight,
             )
         }
