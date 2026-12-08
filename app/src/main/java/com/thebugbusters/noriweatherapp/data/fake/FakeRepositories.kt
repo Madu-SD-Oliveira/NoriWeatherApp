@@ -3,6 +3,7 @@ package com.thebugbusters.noriweatherapp.data.fake
 import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.domain.model.AirQuality
 import com.thebugbusters.noriweatherapp.domain.model.City
+import com.thebugbusters.noriweatherapp.domain.model.CurrentSnapshot
 import com.thebugbusters.noriweatherapp.domain.model.CurrentWeather
 import com.thebugbusters.noriweatherapp.domain.model.DailyForecast
 import com.thebugbusters.noriweatherapp.domain.model.DefaultCity
@@ -58,9 +59,14 @@ class FakeWeatherRepository : WeatherRepository {
         emit(DataResult.Success(fakeWeather(city)))
     }
 
-    override suspend fun currentTemperatures(cities: List<City>): DataResult<Map<Long, Double>> {
+    override suspend fun currentConditions(cities: List<City>): DataResult<Map<Long, CurrentSnapshot>> {
         delay(FAKE_LATENCY_MS)
-        return DataResult.Success(cities.associate { it.id to fakeWeather(it).current.temperature })
+        return DataResult.Success(
+            cities.associate { city ->
+                val current = fakeWeather(city).current
+                city.id to CurrentSnapshot(current.temperature, current.condition, current.isDay)
+            },
+        )
     }
 
     private fun fakeWeather(city: City): Weather {
@@ -133,8 +139,10 @@ class FakeGeocodingRepository : GeocodingRepository {
 }
 
 /** Favoritas em memória. A versão com Room entra na fase 3 (o DAO já existe). */
-class FakeFavoritesRepository : FavoritesRepository {
-    private val favorites = MutableStateFlow(listOf(FakeCities.SaoPaulo))
+class FakeFavoritesRepository(
+    initial: List<City> = listOf(FakeCities.SaoPaulo),
+) : FavoritesRepository {
+    private val favorites = MutableStateFlow(initial)
 
     override fun observeFavorites(): Flow<List<City>> = favorites.asStateFlow()
 

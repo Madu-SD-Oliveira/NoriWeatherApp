@@ -11,22 +11,24 @@ import com.thebugbusters.noriweatherapp.data.local.dto.toDomainWeather
 import com.thebugbusters.noriweatherapp.data.local.entity.WeatherCacheEntity
 import com.thebugbusters.noriweatherapp.data.remote.api.AirQualityApi
 import com.thebugbusters.noriweatherapp.data.remote.api.WeatherApi
+import com.thebugbusters.noriweatherapp.data.remote.api.decodeForecastList
 import com.thebugbusters.noriweatherapp.data.remote.dto.AirQualityResponseDto
 import com.thebugbusters.noriweatherapp.data.remote.dto.WeatherForecastResponseDto
 import com.thebugbusters.noriweatherapp.data.remote.mapper.mapWmoCodeToWeatherCondition
 import com.thebugbusters.noriweatherapp.domain.model.AirQuality
 import com.thebugbusters.noriweatherapp.domain.model.City
+import com.thebugbusters.noriweatherapp.domain.model.CurrentSnapshot
 import com.thebugbusters.noriweatherapp.domain.model.CurrentWeather
 import com.thebugbusters.noriweatherapp.domain.model.DailyForecast
 import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import java.time.Instant
@@ -82,20 +84,35 @@ class WeatherRepositoryImpl(
         }
     }.flowOn(dispatchers.io)
 
-    override suspend fun currentTemperatures(cities: List<City>): DataResult<Map<Long, Double>> =
-        runCatchingData {
-            coroutineScope {
-                cities.map { city ->
-                    async(dispatchers.io) {
-                        val forecast = weatherApi.getForecast(city.latitude, city.longitude)
-                        city.id to forecast.current?.temperature
-                    }
-                }.awaitAll()
-                    // Cidade sem temperatura fica de fora: melhor sem valor que com 0 °C inventado.
-                    .mapNotNull { (id, temperature) -> temperature?.let { id to it } }
-                    .toMap()
+    override suspend fun currentConditions(cities: List<City>): DataResult<Map<Long, CurrentSnapshot>> {
+        if (cities.isEmpty()) return DataResult.Success(emptyMap())
+        return runCatchingData {
+            val response = withContext(dispatchers.io) {
+                weatherApi.getCurrentForMany(
+                    latitudes = cities.joinToString(",") { it.latitude.toString() },
+                    longitudes = cities.joinToString(",") { it.longitude.toString() },
+                )
             }
+            val forecasts = NetworkJson.decodeForecastList(response)
+            // A resposta segue a ordem das coordenadas; tamanho diferente é resposta inesperada.
+            if (forecasts.size != cities.size) {
+                throw SerializationException("Esperava ${cities.size} cidades e vieram ${forecasts.size}")
+            }
+            cities.zip(forecasts)
+                .mapNotNull { (city, forecast) ->
+                    // Sem temperatura ou condição, a cidade fica sem valor: melhor que 0 °C inventado.
+                    val current = forecast.current ?: return@mapNotNull null
+                    val temperature = current.temperature ?: return@mapNotNull null
+                    val code = current.weatherCode ?: return@mapNotNull null
+                    city.id to CurrentSnapshot(
+                        temperature = temperature,
+                        condition = mapWmoCodeToWeatherCondition(code),
+                        isDay = current.isDay != 0,
+                    )
+                }
+                .toMap()
         }
+    }
 
     private suspend fun fetchFreshWeather(city: City): Weather = coroutineScope {
         val forecastDeferred = async(dispatchers.io) {

@@ -69,3 +69,10 @@ data class AirQuality(
     val usAqi: Int,
     val pm25: Double?,
 )
+
+/** Condição de agora de uma cidade, para listas com várias cidades (favoritas). Sempre em °C. */
+data class CurrentSnapshot(
+    val temperature: Double,
+    val condition: WeatherCondition,
+    val isDay: Boolean,
+)

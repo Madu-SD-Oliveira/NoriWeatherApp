@@ -4,6 +4,7 @@ import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.domain.model.AiInterest
 import com.thebugbusters.noriweatherapp.domain.model.AppTheme
 import com.thebugbusters.noriweatherapp.domain.model.City
+import com.thebugbusters.noriweatherapp.domain.model.CurrentSnapshot
 import com.thebugbusters.noriweatherapp.domain.model.TemperatureUnit
 import com.thebugbusters.noriweatherapp.domain.model.TextSize
 import com.thebugbusters.noriweatherapp.domain.model.UserPreferences
@@ -19,8 +20,11 @@ interface WeatherRepository {
      */
     fun observeWeather(city: City): Flow<DataResult<Weather>>
 
-    /** Temperatura atual (°C) de várias cidades em uma única requisição. Chave: [City.id]. */
-    suspend fun currentTemperatures(cities: List<City>): DataResult<Map<Long, Double>>
+    /**
+     * Condição atual de várias cidades em uma única requisição. Chave: [City.id].
+     * Cidade sem temperatura ou condição na resposta fica de fora do mapa.
+     */
+    suspend fun currentConditions(cities: List<City>): DataResult<Map<Long, CurrentSnapshot>>
 }
 
 interface GeocodingRepository {
