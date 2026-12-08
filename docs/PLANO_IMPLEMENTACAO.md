@@ -111,8 +111,8 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 - [ ] Tela de Chat com chips rápidos e histórico em `chat_message`
 
 **Dia 8 — polimento**
-- [ ] Gradiente por condição e período (`AtmosphereBackground` já foi feito para receber isso)
-- [ ] Ícones Lottie, com autor e licença registrados
+- [x] Gradiente por condição e período: feito na fase 2 (PR #9), com `WeatherGradients.brushFor`
+- [x] Ícones Lottie, com autor e licença registrados: Meteocons (Bas Milius, MIT) no topo da tela Clima, com versões de dia e de noite; licença em `assets/licenses/meteocons.txt` e créditos no README
 - [ ] Microanimações e estados vazio e erro em todas as telas
 
 ### Fase 6 — Qualidade e entrega (dias 9–10)

@@ -36,6 +36,7 @@ import com.thebugbusters.noriweatherapp.feature.home.TimelineSegmentKind
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.tabular
+import com.thebugbusters.noriweatherapp.core.designsystem.text.asString
 
 @Composable
 fun DryWindowCard(
@@ -61,7 +62,7 @@ fun DryWindowCard(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = dryWindow.badge,
+                    text = dryWindow.badge.asString(),
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.onBadgeContainer,
                     modifier = Modifier
@@ -160,7 +161,7 @@ private fun TimelineLabels(
         content = {
             markers.forEach { marker ->
                 Text(
-                    text = marker.label,
+                    text = marker.label.asString(),
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,

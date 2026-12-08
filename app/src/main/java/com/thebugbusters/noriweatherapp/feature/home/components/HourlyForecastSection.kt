@@ -44,6 +44,7 @@ import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriMotion
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.tabular
+import java.time.LocalDateTime
 
 private val HourItemWidth = 56.dp
 private val HourItemGap = 4.dp
@@ -52,7 +53,7 @@ private val HourItemGap = 4.dp
 fun HourlyForecastSection(
     hours: List<HourlyItem>,
     selectedIndex: Int,
-    onSelectHour: (Int) -> Unit,
+    onSelectHour: (LocalDateTime) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val selected = hours.getOrNull(selectedIndex) ?: hours.firstOrNull()
@@ -103,7 +104,7 @@ fun HourlyForecastSection(
                         HourItem(
                             hour = hour,
                             selected = index == selectedIndex,
-                            onClick = { onSelectHour(index) },
+                            onClick = { onSelectHour(hour.time) },
                             modifier = Modifier.width(HourItemWidth),
                         )
                     }
@@ -225,7 +226,7 @@ private fun TemperatureCurve(
 
 @Composable
 private fun hourLabel(item: HourlyItem): String =
-    if (item.isNow) stringResource(R.string.hourly_now) else stringResource(R.string.hour_short, item.hour)
+    if (item.isNow) stringResource(R.string.hourly_now) else stringResource(R.string.hour_short, item.time.hour)
 
 @Preview(name = "HourlyForecastSection — Light", showBackground = true)
 @Preview(

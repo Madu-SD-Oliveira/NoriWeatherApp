@@ -88,6 +88,9 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
 
+    // Ícones de clima animados (Meteocons, MIT)
+    implementation(libs.lottie.compose)
+
     // Testes unitários
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
