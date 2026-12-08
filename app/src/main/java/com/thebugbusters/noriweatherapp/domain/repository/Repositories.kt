@@ -13,8 +13,9 @@ import kotlinx.coroutines.flow.Flow
 interface WeatherRepository {
     /**
      * Offline first: emite o cache (com `isStale` se tiver mais de 30 min), atualiza pela rede
-     * e emite o dado novo. Se a rede falhar e houver cache, o cache continua valendo;
-     * sem cache, emite [DataResult.Failure]. Coletar de novo força uma nova atualização.
+     * e emite o dado novo. Se a rede falhar e houver cache, reemite o cache com
+     * `refreshFailed = true`; sem cache, emite [DataResult.Failure]. O flow termina depois
+     * da tentativa pela rede. Coletar de novo força uma nova atualização.
      */
     fun observeWeather(city: City): Flow<DataResult<Weather>>
 

@@ -28,15 +28,17 @@ data class Weather(
     val fetchedAt: Instant,
 )
 
+/** Campos anuláveis ficam `null` quando a API não os informa: a UI os mostra como indisponíveis. */
 data class CurrentWeather(
     val temperature: Double,
     val feelsLike: Double,
     val condition: WeatherCondition,
     val isDay: Boolean,
-    val humidity: Int,
+    val humidity: Int?,
     val windSpeed: Double,
-    val windGusts: Double,
-    val pressure: Double,
+    val windGusts: Double?,
+    val pressure: Double?,
+    /** Em metros. */
     val visibility: Double?,
 )
 
