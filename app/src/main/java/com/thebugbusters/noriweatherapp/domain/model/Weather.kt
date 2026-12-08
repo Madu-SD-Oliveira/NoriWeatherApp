@@ -42,13 +42,17 @@ data class CurrentWeather(
     val visibility: Double?,
 )
 
-/** [time] está no fuso da cidade (a API responde com `timezone=auto`). */
+/**
+ * [time] está no fuso da cidade (a API responde com `timezone=auto`).
+ * [feelsLike] é `null` quando a API não informa a sensação térmica daquela hora.
+ */
 data class HourlyForecast(
     val time: LocalDateTime,
     val temperature: Double,
     val rainProbability: Int,
     val condition: WeatherCondition,
     val uvIndex: Double,
+    val feelsLike: Double? = null,
 )
 
 data class DailyForecast(

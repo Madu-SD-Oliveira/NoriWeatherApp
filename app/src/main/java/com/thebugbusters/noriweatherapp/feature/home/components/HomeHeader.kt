@@ -178,18 +178,31 @@ fun CurrentWeatherHero(
                 modifier = Modifier.size(16.dp),
             )
             Text(
-                text = if (conditions.rainStartHour != null) {
-                    stringResource(R.string.home_rain_at, conditions.rainStartHour)
-                } else {
-                    stringResource(conditions.condition.labelRes)
+                text = when {
+                    // Outro período: deixa claro que é previsão, não agora.
+                    conditions.forecastHour != null -> stringResource(
+                        R.string.home_forecast_at,
+                        conditions.forecastHour,
+                        stringResource(conditions.condition.labelRes),
+                    )
+                    conditions.rainStartHour != null ->
+                        stringResource(R.string.home_rain_at, conditions.rainStartHour)
+                    else -> stringResource(conditions.condition.labelRes)
                 },
                 style = MaterialTheme.typography.labelLarge,
                 color = content.onGradient,
             )
         }
 
-        val temperatureDescription =
+        val temperatureDescription = if (conditions.forecastHour != null) {
+            stringResource(
+                R.string.home_forecast_temperature_description,
+                conditions.forecastHour,
+                conditions.temperature,
+            )
+        } else {
             stringResource(R.string.home_current_temperature_description, conditions.temperature)
+        }
         Row(
             modifier = Modifier
                 .padding(top = NoriTheme.spacing.gutterXs)
@@ -214,8 +227,10 @@ fun CurrentWeatherHero(
         ) {
             val style = MaterialTheme.typography.bodyMedium.tabular()
             val color = content.onGradientMuted
-            Text(stringResource(R.string.home_feels_like, conditions.feelsLike), style = style, color = color)
-            DotSeparator()
+            conditions.feelsLike?.let {
+                Text(stringResource(R.string.home_feels_like, it), style = style, color = color)
+                DotSeparator()
+            }
             Text(stringResource(R.string.home_max, conditions.max), style = style, color = color)
             DotSeparator()
             Text(stringResource(R.string.home_min, conditions.min), style = style, color = color)

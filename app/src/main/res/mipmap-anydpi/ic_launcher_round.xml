@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Ícone do app: o logo da Nori Weather (sol e nuvem sobre o céu em gradiente).
+    O logo é uma imagem cheia, então ocupa a camada de fundo inteira; o desenho fica
+    nos 66% centrais, a área que o Android mostra em qualquer formato de máscara.
+-->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_launcher_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+    <background android:drawable="@mipmap/ic_launcher_logo" />
+    <foreground android:drawable="@android:color/transparent" />
 </adaptive-icon>

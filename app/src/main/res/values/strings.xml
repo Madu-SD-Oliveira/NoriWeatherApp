@@ -20,6 +20,8 @@
 
     <string name="temperature_value">%1$d°</string>
     <string name="home_current_temperature_description">Temperatura atual: %1$d graus</string>
+    <string name="home_forecast_temperature_description">Temperatura prevista às %1$dh: %2$d graus</string>
+    <string name="home_forecast_at">Às %1$dh · %2$s</string>
     <string name="home_feels_like">Sensação %1$d°</string>
     <string name="home_max">Máx %1$d°</string>
     <string name="home_min">Min %1$d°</string>

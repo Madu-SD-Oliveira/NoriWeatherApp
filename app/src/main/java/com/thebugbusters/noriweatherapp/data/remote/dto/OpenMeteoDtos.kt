@@ -37,6 +37,7 @@ data class CurrentWeatherDto(
 data class HourlyForecastDto(
     val time: List<String> = emptyList(),
     @SerialName("temperature_2m") val temperature: List<Double?> = emptyList(),
+    @SerialName("apparent_temperature") val feelsLike: List<Double?> = emptyList(),
     @SerialName("relative_humidity_2m") val humidity: List<Int?> = emptyList(),
     @SerialName("precipitation_probability") val precipitationProbability: List<Int?> = emptyList(),
     @SerialName("weather_code") val weatherCode: List<Int?> = emptyList(),

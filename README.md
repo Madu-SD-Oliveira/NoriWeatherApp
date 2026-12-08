@@ -9,7 +9,7 @@ Projeto da equipe **The Bug Busters** 👻 para o **Hackathon 2026** da [Escola 
   &nbsp;&nbsp;&nbsp;
   <img src="docs/screenshots/home-dark.png" alt="Tela Clima no tema escuro" width="280">
 </p>
-<p align="center"><sub>Tela Clima (Home) nos temas claro e escuro. Versão inicial, com dados de exemplo.</sub></p>
+<p align="center"><sub>Tela Clima (Home) nos temas claro e escuro, com dados reais da Open-Meteo.</sub></p>
 
 ---
 
@@ -68,17 +68,19 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 | Tela Clima com previsão real da Open-Meteo: temperatura, sensação, máx/mín, dicas, Janela seca, próximas 24 horas e 7 dias | ✅ |
 | Cache offline da previsão, aviso "Atualizado há X min" e pull-to-refresh | ✅ |
 | Dicas do dia (roupa, saída, vento e UV) e Janela seca calculadas por regras | ✅ |
+| Seletor Manhã/Tarde/Noite: o período atual mostra agora, os outros a previsão das 9h, 15h e 21h | ✅ |
 | Tema claro e escuro, salvo no aparelho | ✅ |
 | Skeleton com shimmer durante o carregamento e tela de erro com "Tentar de novo" | ✅ |
 | Busca de cidades por nome, com a geocodificação da Open-Meteo | ✅ |
 | Cidades favoritas com a temperatura atual de cada uma (lista ainda em memória, sem Room) | 🚧 |
-| Fundo em gradiente pela condição do tempo e pelo período do dia (ainda sem as paletas do design system) | 🚧 |
+| Fundo em gradiente pela condição do tempo e pelo período do dia, com as paletas do design system | ✅ |
 | Chat Clima IA (resposta por regras, sem IA ainda) | 🧪 |
 | Escolher a cidade da tela Clima (hoje fixa em São Paulo) | ⏳ |
 | Localização atual (com permissão) | ⏳ |
 | Detalhes: umidade, vento e rajadas, pressão, visibilidade, qualidade do ar, nascer e pôr do sol | ⏳ |
 | Configurações: unidade (°C/°F), tamanho da fonte, idioma e preferências do assistente | ⏳ |
 | Dicas e chat com Gemini, com fallback automático para as regras | ⏳ |
+| Ícone do app com o logo da Nori Weather | ✅ |
 | Ícones animados (Lottie) | ⏳ |
 
 **Futuro (fora do hackathon, já previsto na arquitetura):** login com Google, sincronização de favoritas e preferências, notificações de chuva, widget, alertas severos, inglês e espanhol.
@@ -93,18 +95,17 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 
 - **Base e arquitetura (fases 0 e 1):** pacotes por camada, MVVM com `UiState`, Koin, Room, DataStore, HTTPS obrigatório, R8 e as 4 abas navegando.
 - **Rede:** APIs da Open-Meteo (previsão, qualidade do ar e geocodificação), DTOs e mapeamento dos códigos de tempo WMO.
-- **Tela Clima com dados reais:** repositório offline-first (mostra o cache e atualiza pela rede), aviso de dado antigo, pull-to-refresh e próximas 24 horas com rolagem e curva de temperatura.
+- **Tela Clima com dados reais (fase 2 concluída):** repositório offline-first (mostra o cache e atualiza pela rede), aviso de dado antigo ou de falha na atualização, pull-to-refresh, próximas 24 horas com rolagem e curva de temperatura, seletor Manhã/Tarde/Noite com a previsão de cada período e fundo com as paletas do design system.
 - **Regras do domínio:** Janela seca (`BestWindow`), dicas do dia (`TipRules`) e conversão de unidades, com testes.
 - **Busca:** cidades pela geocodificação da Open-Meteo, com debounce.
-- **Revisão do PR #6:** as correções (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras) estão no [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7), em revisão.
+- **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
 ### Falta fazer
 
-- **Fase 2 (resto):** fundo da tela Clima com as paletas do design system (`WeatherGradients`) e definir o que o seletor Manhã/Tarde/Noite mostra (hoje só muda a tonalidade).
 - **Fase 3 — Favoritas:** salvar no Room com ordem, buscar a temperatura de todas numa requisição só (hoje é uma por cidade) e pull-to-refresh.
 - **Fase 4 — Detalhes, localização e Configurações:** cards de umidade, vento, pressão, visibilidade, qualidade do ar e sol; localização atual; escolher a cidade da tela Clima; unidade, fonte, idioma e preferências do assistente.
 - **Fase 5 — IA e polimento:** Gemini com fallback para as regras, histórico do chat, ícones animados (Lottie) e microanimações.
-- **Fase 6 — Qualidade e entrega:** testes de ViewModels e de UI, acessibilidade, tamanho do APK, splash, ícone e prints novos no README.
+- **Fase 6 — Qualidade e entrega:** testes de ViewModels e de UI, acessibilidade, tamanho do APK, splash e política de privacidade.
 
 ---
 
@@ -224,8 +225,9 @@ Os testes unitários ficam em `app/src/test` e cobrem hoje:
 - mapeamento de exceções para `ErrorType` (sem internet, timeout, 404, 5xx, JSON inesperado);
 - nova tentativa automática do OkHttp, com MockWebServer;
 - fallback do assistente de IA para as regras;
-- mapper dos dados de clima para a tela Clima;
+- mapper dos dados de clima para a tela Clima, incluindo a previsão de cada período;
 - regras de Janela seca, dicas do dia e conversão de unidades;
+- repositório da previsão (cache, falha na rede, campos ausentes e `null` nas séries da API) e `HomeViewModel` (indicador de refresh);
 - `SearchViewModel` (debounce, favoritas e erro), com tempo virtual do `runTest`.
 
 ```bash
@@ -281,7 +283,7 @@ A Home é o exemplo de referência para as outras telas.
 |---|---|---|
 | 0 | Base do projeto: pacotes, HTTPS, R8, ícones | ✅ |
 | 1 | Esqueleto: arquitetura, DI, Room, DataStore e as 4 abas com dados fake | ✅ |
-| 2 | Home e Busca com dados reais da Open-Meteo e cache offline | 🚧 |
+| 2 | Home e Busca com dados reais da Open-Meteo e cache offline | ✅ |
 | 3 | Favoritas no Room, com a temperatura de todas numa requisição só | ⏳ |
 | 4 | Detalhes, localização e Configurações | ⏳ |
 | 5 | IA (Gemini com fallback) e polimento visual | ⏳ |

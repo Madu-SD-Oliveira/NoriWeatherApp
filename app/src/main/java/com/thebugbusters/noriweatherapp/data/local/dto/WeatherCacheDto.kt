@@ -44,6 +44,8 @@ data class HourlyForecastCacheDto(
     val rainProbability: Int,
     val condition: String,
     val uvIndex: Double,
+    /** Ausente em caches gravados antes da sensação por hora. */
+    val feelsLike: Double? = null,
 )
 
 @Serializable
@@ -81,6 +83,7 @@ fun Weather.toCacheDto(): WeatherCacheDto = WeatherCacheDto(
             rainProbability = it.rainProbability,
             condition = it.condition.name,
             uvIndex = it.uvIndex,
+            feelsLike = it.feelsLike,
         )
     },
     dailyList = daily.map {
@@ -127,6 +130,7 @@ fun WeatherCacheDto.toDomainWeather(): Weather = Weather(
             rainProbability = it.rainProbability,
             condition = runCatching { WeatherCondition.valueOf(it.condition) }.getOrDefault(WeatherCondition.CLEAR),
             uvIndex = it.uvIndex,
+            feelsLike = it.feelsLike,
         )
     },
     daily = dailyList.map {

@@ -85,4 +85,8 @@ object NoriTheme {
 
     val gradientContent: GradientContentColors
         @Composable @ReadOnlyComposable get() = LocalGradientContentColors.current
+
+    /** Gradientes por condição do tempo e período do dia. */
+    val weatherGradients: WeatherGradients
+        @Composable @ReadOnlyComposable get() = LocalWeatherGradients.current
 }

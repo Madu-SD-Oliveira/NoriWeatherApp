@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.home
 
+import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
 import com.thebugbusters.noriweatherapp.domain.rules.BestWindow
@@ -14,6 +15,16 @@ import kotlin.math.roundToInt
 /** Quantidade de horas exibidas na Home (24h com a rolagem horizontal). */
 private const val HOURS_ON_HOME = 24
 
+/** Horas à frente em que o aviso «Chuva às Xh» procura chuva. */
+private const val RAIN_ALERT_HOURS = 12
+
+/** Hora representativa de cada período no seletor Manhã/Tarde/Noite. */
+private val PeriodForecastHour = mapOf(
+    DayPeriod.MORNING to 9,
+    DayPeriod.AFTERNOON to 15,
+    DayPeriod.NIGHT to 21,
+)
+
 private val TimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 /**
@@ -21,20 +32,32 @@ private val TimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
  * [now] é a hora local da cidade: a previsão horária começa nela.
  */
 fun Weather.toHomeUiState(now: LocalDateTime = localNow()): HomeUiState {
-    val today = daily.firstOrNull()
+    val today = daily.firstOrNull { it.date == now.toLocalDate() } ?: daily.firstOrNull()
     val upcoming = upcomingHours(now)
-    val conditions = CurrentConditions(
+    val nowConditions = CurrentConditions(
         temperature = current.temperature.roundToInt(),
         feelsLike = current.feelsLike.roundToInt(),
         max = (today?.tempMax ?: current.temperature).roundToInt(),
         min = (today?.tempMin ?: current.temperature).roundToInt(),
         condition = current.condition.toSkyCondition(),
-        rainStartHour = upcoming.firstOrNull { it.isRainLikely() }?.time?.hour,
+        rainStartHour = upcoming.take(RAIN_ALERT_HOURS).firstOrNull { it.isRainLikely() }?.time?.hour,
     )
+    val currentPeriod = dayPeriodForHour(now.hour)
     return HomeUiState(
         city = city.name,
         localTime = now.format(TimeFormatter),
-        conditionsByPeriod = DayPeriod.entries.associateWith { conditions },
+        // O período atual mostra agora; os outros, a próxima ocorrência da sua hora
+        // (um período que já passou hoje mostra a de amanhã).
+        conditionsByPeriod = DayPeriod.entries.associateWith { period ->
+            if (period == currentPeriod) {
+                nowConditions
+            } else {
+                upcoming.firstOrNull { it.time.hour == PeriodForecastHour.getValue(period) }
+                    ?.let { forecastConditions(it) }
+                    ?: nowConditions
+            }
+        },
+        currentPeriod = currentPeriod,
         adviceByCategory = TipRules.calculateAdvice(this, now),
         dryWindow = BestWindow.calculate(this, now),
         hourly = upcoming.take(HOURS_ON_HOME).mapIndexed { index, hour ->
@@ -56,6 +79,20 @@ fun Weather.toHomeUiState(now: LocalDateTime = localNow()): HomeUiState {
                 current = if (index == 0) current.temperature.roundToInt() else null,
             )
         },
+    )
+}
+
+/** Previsão de uma hora no formato do destaque, com máxima e mínima do dia dela. */
+private fun Weather.forecastConditions(hour: HourlyForecast): CurrentConditions {
+    val day = daily.firstOrNull { it.date == hour.time.toLocalDate() }
+    return CurrentConditions(
+        temperature = hour.temperature.roundToInt(),
+        feelsLike = hour.feelsLike?.roundToInt(),
+        max = (day?.tempMax ?: hour.temperature).roundToInt(),
+        min = (day?.tempMin ?: hour.temperature).roundToInt(),
+        condition = hour.condition.toSkyCondition(),
+        rainStartHour = null,
+        forecastHour = hour.time.hour,
     )
 }
 

@@ -76,10 +76,11 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 - [x] `HomeViewModel` com `StateFlow<UiState>`, `SavedStateHandle` (período, aba, hora selecionada) e refresh
 - [x] `HomeScreen` ligada ao ViewModel: `HomeSkeleton`, erro com «Tentar de novo», aviso «Atualizado há X min», `PullToRefreshBox`
 - [x] Próximas horas com 24 h em rolagem horizontal
-- [ ] Fundo da Home: paleta pela condição do tempo e tonalidade pelo período (Manhã/Tarde/Noite), via `WeatherGradients`
-  - o `AtmosphereBackground` já muda com a condição e o período, mas com cores fixas no componente, e não com as paletas do design system
+- [x] Fundo da Home: paleta pela condição do tempo e tonalidade pelo período (Manhã/Tarde/Noite), via `WeatherGradients`
+  - Manhã usa a tonalidade de amanhecer, Tarde a de dia e Noite a de noite; parcialmente nublado usa a paleta de sol
+- [x] Seletor Manhã/Tarde/Noite: o período atual mostra agora; os outros, a previsão das 9h, 15h e 21h (a próxima ocorrência)
 
-Home e Busca com dados reais entraram no PR #6. As correções da revisão do #6 estão no PR #7: previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas, `null` nas séries da API e um único limite de chuva.
+✅ Concluída. Home e Busca com dados reais entraram no PR #6, e as correções da revisão do #6 no PR #7: previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas, `null` nas séries da API e um único limite de chuva.
 
 **Busca (Dev Funcionalidades)**
 - [x] `GeocodingApi`, `SearchViewModel` com `debounce(300)` + `flatMapLatest`
@@ -121,7 +122,9 @@ Home e Busca com dados reais entraram no PR #6. As correções da revisão do #6
 - [ ] Um teste de Compose UI por tela principal
 - [ ] Acessibilidade (contraste AA, `contentDescription`, fonte grande, reduzir animações)
 - [ ] R8 e medição do APK de release (meta abaixo de 15 MB)
-- [ ] Splash, ícone do app e README com prints, política de privacidade e créditos
+- [x] Ícone do app: logo da Nori Weather como ícone adaptável (`mipmap-anydpi`)
+- [x] README com prints da Home com dados reais
+- [ ] Splash, política de privacidade e créditos
 
 ---
 
@@ -141,7 +144,7 @@ Dev UI e Dev Funcionalidades começam com as interfaces e os `UiState` prontos d
 
 1. **Pacote:** ✅ manter `com.thebugbusters.noriweatherapp` (o requisito cita `noriweather`; vale o nome do projeto).
 2. **Fonte Light:** ✅ manter os 4 pesos (Light só na temperatura de destaque).
-3. **Seletor Manhã/Tarde/Noite:** ✅ troca a tonalidade do fundo. Falta definir os dados exibidos. Sugestão: a hora representativa do período (por exemplo 9h, 15h e 21h) no lugar do «agora».
+3. **Seletor Manhã/Tarde/Noite:** ✅ troca a tonalidade do fundo e mostra a previsão da hora representativa do período (9h, 15h e 21h). O período atual mostra o «agora»; um período que já passou mostra o dia seguinte.
 4. **Cidade padrão** quando a localização for negada (sugestão: São Paulo).
 5. **Gemini:** Firebase AI Logic (permite App Check) ou REST direto com a chave em `local.properties`?
 6. **Turbine:** usar ou testar `StateFlow` sem ele?
