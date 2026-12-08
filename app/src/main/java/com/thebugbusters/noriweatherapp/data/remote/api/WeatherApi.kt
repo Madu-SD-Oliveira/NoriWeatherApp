@@ -18,7 +18,7 @@ interface WeatherApi {
 
     companion object {
         private const val CURRENT_PARAMS =
-            "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_gusts_10m"
+            "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_gusts_10m,visibility"
         private const val HOURLY_PARAMS =
             "temperature_2m,relative_humidity_2m,precipitation_probability,weather_code,uv_index"
         private const val DAILY_PARAMS =

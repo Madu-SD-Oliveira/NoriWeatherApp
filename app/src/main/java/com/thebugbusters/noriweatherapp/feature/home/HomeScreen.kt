@@ -79,7 +79,10 @@ fun HomeScreen(
             UiState.Empty -> ErrorState(
                 type = ErrorType.Unknown,
                 onRetry = viewModel::refresh,
-                modifier = Modifier.padding(contentPadding),
+                // Rolável para o PullToRefreshBox receber o gesto de puxar.
+                modifier = Modifier
+                    .padding(contentPadding)
+                    .verticalScroll(rememberScrollState()),
             )
             is UiState.Success -> HomeContent(
                 state = state.data,
@@ -162,8 +165,11 @@ fun HomeContent(
                         onToggleTheme = onToggleTheme,
                         onOpenSettings = onOpenSettings,
                     )
-                    if (state.isStale && state.minutesSinceUpdate != null) {
-                        StaleDataBanner(minutesAgo = state.minutesSinceUpdate)
+                    if ((state.isStale || state.refreshFailed) && state.minutesSinceUpdate != null) {
+                        StaleDataBanner(
+                            minutesAgo = state.minutesSinceUpdate,
+                            refreshFailed = state.refreshFailed,
+                        )
                     }
                     currentConditions?.let {
                         CurrentWeatherHero(

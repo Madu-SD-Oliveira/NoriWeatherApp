@@ -86,6 +86,8 @@ data class HomeUiState(
     val hourly: List<HourlyItem>,
     val daily: List<DailyItem>,
     val isStale: Boolean = false,
+    /** A atualização pela rede falhou e a tela mostra o cache. */
+    val refreshFailed: Boolean = false,
     val minutesSinceUpdate: Int? = null,
 )
 

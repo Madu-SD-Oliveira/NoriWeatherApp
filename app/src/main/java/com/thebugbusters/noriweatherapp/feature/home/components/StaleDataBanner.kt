@@ -18,10 +18,12 @@ import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 
+/** Aviso de dados antigos; com [refreshFailed], diz também que a atualização falhou. */
 @Composable
 fun StaleDataBanner(
     minutesAgo: Int,
     modifier: Modifier = Modifier,
+    refreshFailed: Boolean = false,
 ) {
     val colors = NoriTheme.colors
     Surface(
@@ -42,7 +44,11 @@ fun StaleDataBanner(
             )
             Text(
                 text = pluralStringResource(
-                    id = R.plurals.updated_minutes_ago,
+                    id = if (refreshFailed) {
+                        R.plurals.refresh_failed_minutes_ago
+                    } else {
+                        R.plurals.updated_minutes_ago
+                    },
                     count = minutesAgo,
                     minutesAgo,
                 ),

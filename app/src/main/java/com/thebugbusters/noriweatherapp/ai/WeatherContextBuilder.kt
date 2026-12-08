@@ -2,6 +2,8 @@ package com.thebugbusters.noriweatherapp.ai
 
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
+import com.thebugbusters.noriweatherapp.domain.rules.localNow
+import com.thebugbusters.noriweatherapp.domain.rules.upcomingHours
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
@@ -15,11 +17,11 @@ class WeatherContextBuilder {
 
     fun build(
         weather: Weather,
-        now: LocalDateTime = LocalDateTime.now(),
+        now: LocalDateTime = weather.localNow(),
         bestWindow: String? = null,
     ): WeatherContext {
         val today = weather.daily.firstOrNull()
-        val nextHours = weather.hourly.take(CONTEXT_HOURS)
+        val nextHours = weather.upcomingHours(now).take(CONTEXT_HOURS)
         return WeatherContext(
             cityName = weather.city.name,
             localTime = now.format(TimeFormatter),

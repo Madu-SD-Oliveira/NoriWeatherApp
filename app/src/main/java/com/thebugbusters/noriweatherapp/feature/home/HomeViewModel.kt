@@ -9,6 +9,7 @@ import com.thebugbusters.noriweatherapp.core.common.map
 import com.thebugbusters.noriweatherapp.core.common.toUiState
 import com.thebugbusters.noriweatherapp.domain.model.DefaultCity
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,7 +18,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import java.time.Duration
 import java.time.Instant
@@ -39,6 +39,12 @@ class HomeViewModel(
         .flatMapLatest {
             // TODO(fase 4): cidade escolhida (DataStore) ou localização do aparelho.
             weatherRepository.observeWeather(DefaultCity)
+                // O repositório emite o cache antes da rede: o indicador só para quando
+                // a coleta termina (rede respondeu ou falhou). Cancelada por um novo
+                // refresh, não mexe no indicador, que pertence à coleta seguinte.
+                .onCompletion { cause ->
+                    if (cause !is CancellationException) refreshing.value = false
+                }
         }
         .map { result ->
             when (result) {
@@ -47,17 +53,18 @@ class HomeViewModel(
                     .toMinutes()
                     .coerceAtLeast(1)
                     .toInt()
+                val showAge = result.isStale || result.refreshFailed
                 UiState.Success(
                     result.data.toHomeUiState().copy(
                         isStale = result.isStale,
-                        minutesSinceUpdate = if (result.isStale) minutesAgo else null,
+                        refreshFailed = result.refreshFailed,
+                        minutesSinceUpdate = if (showAge) minutesAgo else null,
                     ),
                 )
             }
             is DataResult.Failure -> UiState.Error(result.error)
         }
         }
-        .onEach { refreshing.value = false }
         .onCompletion { refreshing.value = false }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UiState.Loading)
 
