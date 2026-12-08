@@ -221,37 +221,6 @@ private fun rangesOverlap(
     endB: Int,
 ): Boolean = startA < endB && endA > startB
 
-/*@Composable
-private fun TimelineLabels(markers: List<TimelineMarker>) {
-    Layout(
-        modifier = Modifier.fillMaxWidth(),
-        content = {
-            markers.forEach { marker ->
-                Text(
-                    text = marker.label,
-                    style = MaterialTheme.typography.labelMedium.tabular(),
-                    color = if (marker.highlighted) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-            }
-        },
-    ) { measurables, constraints ->
-        val placeable = measurables.map { it.measure(constraints.copy(minWidth = 0)) }
-        val width = constraints.maxWidth
-        val height = placeable.maxOfOrNull { it.height } ?: 0
-        layout(width, height) {
-            placeable.forEachIndexed { index, placeable ->
-                val center = (markers[index].fraction * width).toInt()
-                val x = (center - placeable.width / 2).coerceIn(0, (width - placeable.width).coerceAtLeast(0))
-                placeable.placeRelative(x, 0)
-            }
-        }
-    }
-}*/
-
 @Preview(name = "DryWindowCard — Light", showBackground = true)
 @Preview(
     name = "DryWindowCard — Dark",
