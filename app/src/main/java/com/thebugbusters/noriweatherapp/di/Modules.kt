@@ -14,13 +14,13 @@ import com.thebugbusters.noriweatherapp.core.network.NetworkJson
 import com.thebugbusters.noriweatherapp.core.network.OpenMeteo
 import com.thebugbusters.noriweatherapp.core.network.createOkHttpClient
 import com.thebugbusters.noriweatherapp.core.network.createRetrofit
-import com.thebugbusters.noriweatherapp.data.fake.FakeFavoritesRepository
 import com.thebugbusters.noriweatherapp.data.local.AppDatabase
 import com.thebugbusters.noriweatherapp.data.remote.api.AirQualityApi
 import com.thebugbusters.noriweatherapp.data.remote.api.GeocodingApi
 import com.thebugbusters.noriweatherapp.data.remote.api.WeatherApi
 import com.thebugbusters.noriweatherapp.data.repository.DataStoreSettingsRepository
 import com.thebugbusters.noriweatherapp.data.repository.GeocodingRepositoryImpl
+import com.thebugbusters.noriweatherapp.data.repository.RoomFavoritesRepository
 import com.thebugbusters.noriweatherapp.data.repository.WeatherRepositoryImpl
 import com.thebugbusters.noriweatherapp.data.repository.settingsDataStore
 import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
@@ -75,14 +75,11 @@ val authModule = module {
     singleOf(::SessionManager)
 }
 
-/**
- * Repositórios reais da fase 2 (Weather e Geocoding).
- * Favorites (Room) entra na fase 3.
- */
+/** Repositórios reais: previsão e busca na Open-Meteo, favoritas no Room, preferências no DataStore. */
 val dataModule = module {
     single<WeatherRepository> { WeatherRepositoryImpl(get(), get(), get(), get()) }
     single<GeocodingRepository> { GeocodingRepositoryImpl(get(), get()) }
-    single<FavoritesRepository> { FakeFavoritesRepository() }
+    single<FavoritesRepository> { RoomFavoritesRepository(get(), get()) }
     single<SettingsRepository> { DataStoreSettingsRepository(androidContext().settingsDataStore, get()) }
 }
 

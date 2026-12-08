@@ -2,7 +2,9 @@ package com.thebugbusters.noriweatherapp.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import com.thebugbusters.noriweatherapp.data.local.entity.ChatMessageEntity
 import com.thebugbusters.noriweatherapp.data.local.entity.FavoriteCityEntity
@@ -19,6 +21,18 @@ interface FavoriteCityDao {
 
     @Upsert
     suspend fun upsert(entity: FavoriteCityEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIgnoring(entity: FavoriteCityEntity): Long
+
+    /**
+     * Salva no fim da lista. Se a cidade já é favorita, não faz nada (mantém a posição).
+     * Numa transação, para duas inclusões seguidas não pegarem a mesma posição.
+     */
+    @Transaction
+    suspend fun insertAtEnd(entity: FavoriteCityEntity) {
+        insertIgnoring(entity.copy(position = maxPosition(entity.ownerId) + 1))
+    }
 
     @Query("DELETE FROM favorite_city WHERE ownerId = :ownerId AND cityId = :cityId")
     suspend fun delete(ownerId: String, cityId: Long)

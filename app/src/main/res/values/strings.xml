@@ -57,10 +57,12 @@
     <plurals name="updated_minutes_ago">
     <item quantity="one">Atualizado há %d min</item>
     <item quantity="other">Atualizado há %d min</item>
+    <item quantity="many">Atualizado há %d min</item>
     </plurals>
     <plurals name="refresh_failed_minutes_ago">
     <item quantity="one">Não deu para atualizar · dados de %d min atrás</item>
     <item quantity="other">Não deu para atualizar · dados de %d min atrás</item>
+    <item quantity="many">Não deu para atualizar · dados de %d min atrás</item>
     </plurals>
 
     <!-- Home: janela seca -->
@@ -127,6 +129,25 @@
     <!-- Favoritas -->
     <string name="favorites_empty">Você ainda não salvou nenhuma cidade.</string>
     <string name="favorites_empty_action">Buscar cidade</string>
+    <string name="favorites_refresh_failed">Não deu para atualizar. Puxe a lista para tentar de novo.</string>
+    <plurals name="favorites_subtitle">
+        <item quantity="one">%d cidade • Clima e horário ao vivo</item>
+        <item quantity="other">%d cidades • Clima e horário ao vivo</item>
+        <item quantity="many">%d cidades • Clima e horário ao vivo</item>
+    </plurals>
+    <string name="favorites_add">Adicionar cidade</string>
+    <string name="favorite_row_description">%1$s: %2$d graus, %3$s</string>
+    <string name="favorite_removed">%1$s removida das favoritas</string>
+    <string name="action_undo">Desfazer</string>
+    <string name="favorite_swipe_remove">Remover</string>
+    <string name="favorite_tip_raining_now">Chovendo agora • Leve guarda-chuva</string>
+    <string name="favorite_tip_rain_likely_now">Chuva prevista agora • Leve guarda-chuva</string>
+    <string name="favorite_tip_rain_at">Chuva às %1$dh • Leve guarda-chuva</string>
+    <string name="favorite_tip_cold">Frio • Casaco quente</string>
+    <string name="favorite_tip_cool">Fresco • Casaco médio</string>
+    <string name="favorite_tip_pleasant">Agradável • Roupa leve</string>
+    <string name="favorite_tip_hot">Calor intenso • Protetor FPS 50</string>
+    <string name="favorite_row_loading_description">%1$s: carregando a previsão</string>
 
     <!-- Chat -->
     <string name="chat_empty">Pergunte sobre o clima: o que vestir, se leva guarda-chuva, a melhor hora para sair.</string>
