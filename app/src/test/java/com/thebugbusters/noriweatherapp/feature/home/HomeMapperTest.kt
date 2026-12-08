@@ -137,6 +137,28 @@ class HomeMapperTest {
     }
 
     @Test
+    fun `icone noturno segue o sol de agora e a hora da previsao`() {
+        val state = weather(rainByHour = List(48) { 10 }).toHomeUiState(now)
+
+        assertEquals(false, state.conditionsByPeriod.getValue(DayPeriod.AFTERNOON).isNight) // isDay = true
+        assertEquals(true, state.conditionsByPeriod.getValue(DayPeriod.NIGHT).isNight) // 21h, sem nascer/pôr: fallback
+        assertEquals(false, state.conditionsByPeriod.getValue(DayPeriod.MORNING).isNight) // 9h
+    }
+
+    @Test
+    fun `icone noturno usa o por do sol da previsao`() {
+        // Pôr do sol às 20h30: às 21h já é noite; nascer às 9h30: às 9h ainda é noite.
+        val base = weather(rainByHour = List(48) { 10 })
+        val withSun = base.copy(
+            daily = base.daily.map { it.copy(sunrise = it.date.atTime(9, 30), sunset = it.date.atTime(20, 30)) },
+        )
+        val state = withSun.toHomeUiState(now)
+
+        assertEquals(true, state.conditionsByPeriod.getValue(DayPeriod.NIGHT).isNight)
+        assertEquals(true, state.conditionsByPeriod.getValue(DayPeriod.MORNING).isNight)
+    }
+
+    @Test
     fun `periodo inicial segue a hora`() {
         assertEquals(DayPeriod.MORNING, dayPeriodForHour(8))
         assertEquals(DayPeriod.AFTERNOON, dayPeriodForHour(14))

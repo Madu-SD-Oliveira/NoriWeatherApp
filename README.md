@@ -81,7 +81,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 | Configurações: unidade (°C/°F), tamanho da fonte, idioma e preferências do assistente | ⏳ |
 | Dicas e chat com Gemini, com fallback automático para as regras | ⏳ |
 | Ícone do app com o logo da Nori Weather | ✅ |
-| Ícones animados (Lottie) | ⏳ |
+| Ícone de clima animado no topo da tela Clima (Lottie, versões de dia e de noite) | ✅ |
 
 **Futuro (fora do hackathon, já previsto na arquitetura):** login com Google, sincronização de favoritas e preferências, notificações de chuva, widget, alertas severos, inglês e espanhol.
 
@@ -97,6 +97,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Rede:** APIs da Open-Meteo (previsão, qualidade do ar e geocodificação), DTOs e mapeamento dos códigos de tempo WMO.
 - **Tela Clima com dados reais (fase 2 concluída):** repositório offline-first (mostra o cache e atualiza pela rede), aviso de dado antigo ou de falha na atualização, pull-to-refresh, próximas 24 horas com rolagem e curva de temperatura, seletor Manhã/Tarde/Noite com a previsão de cada período e fundo com as paletas do design system.
 - **Regras do domínio:** Janela seca (`BestWindow`), dicas do dia (`TipRules`) e conversão de unidades, com testes. As regras devolvem só dados; os textos ficam no `strings.xml` e a tela os monta com `UiText`.
+- **Ícone animado:** a condição do período escolhido aparece em uma animação Lottie no topo da tela Clima, na versão noturna antes do nascer e depois do pôr do sol.
 - **Busca:** cidades pela geocodificação da Open-Meteo, com debounce.
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
@@ -104,7 +105,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 
 - **Fase 3 — Favoritas:** salvar no Room com ordem, buscar a temperatura de todas numa requisição só (hoje é uma por cidade) e pull-to-refresh.
 - **Fase 4 — Detalhes, localização e Configurações:** cards de umidade, vento, pressão, visibilidade, qualidade do ar e sol; localização atual; escolher a cidade da tela Clima; unidade, fonte, idioma e preferências do assistente.
-- **Fase 5 — IA e polimento:** Gemini com fallback para as regras, histórico do chat, ícones animados (Lottie) e microanimações.
+- **Fase 5 — IA e polimento:** Gemini com fallback para as regras, histórico do chat e microanimações.
 - **Fase 6 — Qualidade e entrega:** testes de ViewModels e de UI, acessibilidade, tamanho do APK, splash e política de privacidade.
 
 ---
@@ -308,6 +309,7 @@ A Home é o exemplo de referência para as outras telas.
 
 - Dados meteorológicos: [Open-Meteo](https://open-meteo.com/), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Ícones: [Material Symbols](https://fonts.google.com/icons), do Google, licença Apache 2.0
+- Ícones de clima animados: [Meteocons](https://github.com/basmilius/weather-icons), de Bas Milius, licença MIT (texto da licença em `app/src/main/assets/licenses/meteocons.txt`)
 - Fonte: [Poppins](https://fonts.google.com/specimen/Poppins), licença SIL Open Font License 1.1
 
 Projeto desenvolvido para o Hackathon 2026 da [Escola Nova Era Tech](https://github.com/Escola-Nova-Era).

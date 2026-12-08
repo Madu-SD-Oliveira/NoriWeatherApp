@@ -48,6 +48,7 @@ fun Weather.toHomeUiState(now: LocalDateTime = localNow()): HomeUiState {
         min = (today?.tempMin ?: current.temperature).roundToInt(),
         condition = current.condition.toSkyCondition(),
         rainStartHour = upcoming.take(RAIN_ALERT_HOURS).firstOrNull { it.isRainLikely() }?.time?.hour,
+        isNight = !current.isDay,
     )
     val currentPeriod = dayPeriodForHour(now.hour)
     return HomeUiState(
@@ -100,8 +101,19 @@ private fun Weather.forecastConditions(hour: HourlyForecast): CurrentConditions 
         condition = hour.condition.toSkyCondition(),
         rainStartHour = null,
         forecastHour = hour.time.hour,
+        isNight = day?.let { isNight(hour.time, it.sunrise, it.sunset) } ?: (hour.time.hour !in DAYLIGHT_HOURS),
     )
 }
+
+/** Sem nascer e pôr do sol na previsão, considera dia das 6h às 17h59. */
+private val DAYLIGHT_HOURS = 6..17
+
+private fun isNight(time: LocalDateTime, sunrise: LocalDateTime?, sunset: LocalDateTime?): Boolean =
+    if (sunrise == null || sunset == null) {
+        time.hour !in DAYLIGHT_HOURS
+    } else {
+        time.isBefore(sunrise) || !time.isBefore(sunset)
+    }
 
 fun DailyTips.toAdvice(): Map<AdviceCategory, Advice> = mapOf(
     AdviceCategory.CLOTHING to clothing.toAdvice(),

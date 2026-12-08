@@ -126,6 +126,8 @@ private fun GlassIconButton(
     }
 }
 
+private val HeroIconSize = 96.dp
+
 @Composable
 fun CurrentWeatherHero(
     conditions: CurrentConditions,
@@ -159,7 +161,14 @@ fun CurrentWeatherHero(
             segmentPadding = PaddingValues(horizontal = 12.dp, vertical = 3.dp),
         )
 
-        Spacer(Modifier.height(NoriTheme.spacing.gutterMd))
+        Spacer(Modifier.height(NoriTheme.spacing.gutterSm))
+
+        // Decorativo: o selo logo abaixo já diz a condição para o leitor de tela.
+        AnimatedWeatherIcon(
+            condition = conditions.condition,
+            isNight = conditions.isNight,
+            modifier = Modifier.size(HeroIconSize),
+        )
 
         Row(
             modifier = Modifier

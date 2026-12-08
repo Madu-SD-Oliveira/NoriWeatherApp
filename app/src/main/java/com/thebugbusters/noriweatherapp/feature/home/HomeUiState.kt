@@ -33,6 +33,8 @@ data class CurrentConditions(
     val rainStartHour: Int?,
     /** Hora (0–23) da previsão mostrada; `null` quando são as condições de agora. */
     val forecastHour: Int? = null,
+    /** Antes do nascer ou depois do pôr do sol: o ícone animado usa a versão noturna. */
+    val isNight: Boolean = false,
 )
 
 @Immutable
@@ -138,6 +140,7 @@ object HomeSampleData {
                 condition = SkyCondition.RAIN,
                 rainStartHour = null,
                 forecastHour = 21,
+                isNight = true,
             ),
         ),
         adviceByCategory = mapOf(
