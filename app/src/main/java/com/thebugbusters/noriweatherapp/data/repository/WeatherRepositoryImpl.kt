@@ -140,6 +140,7 @@ class WeatherRepositoryImpl(
                     rainProbability = h.precipitationProbability.getOrNull(i) ?: return@mapNotNull null,
                     condition = mapWmoCodeToWeatherCondition(h.weatherCode.getOrNull(i) ?: return@mapNotNull null),
                     uvIndex = h.uvIndex.getOrNull(i) ?: return@mapNotNull null,
+                    feelsLike = h.feelsLike.getOrNull(i),
                 )
             }
         }.orEmpty()

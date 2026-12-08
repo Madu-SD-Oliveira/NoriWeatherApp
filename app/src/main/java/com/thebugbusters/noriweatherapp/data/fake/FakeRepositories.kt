@@ -76,6 +76,7 @@ class FakeWeatherRepository : WeatherRepository {
                 rainProbability = rain,
                 condition = if (rain >= 50) WeatherCondition.RAIN else WeatherCondition.CLOUDY,
                 uvIndex = if (now.plusHours(index.toLong()).hour in 10..15) 5.0 else 1.0,
+                feelsLike = (temp + offset - 1).toDouble(),
             )
         }
         val today = LocalDate.now()
