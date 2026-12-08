@@ -28,24 +28,32 @@ class DomainRulesTests {
         timezone = "America/Sao_Paulo",
     )
 
-    private fun createWeather(rainProbability: Int = 10, currentTemp: Double = 20.0): Weather {
-        val now = LocalDateTime.now()
-        val hourly = (0..11).map { index ->
+    /** 15h20 no fuso da cidade. A série horária começa às 00h, como na Open-Meteo. */
+    private val now = LocalDateTime.of(2026, 12, 4, 15, 20)
+    private val midnight = now.toLocalDate().atStartOfDay()
+
+    /** [rainAt] mapeia hora do dia → chance de chuva; as outras horas ficam em 10%. */
+    private fun createWeather(
+        rainAt: Map<Int, Int> = emptyMap(),
+        currentTemp: Double = 20.0,
+    ): Weather {
+        val hourly = (0 until 48).map { index ->
+            val rain = rainAt[index] ?: 10
             HourlyForecast(
-                time = now.plusHours(index.toLong()),
+                time = midnight.plusHours(index.toLong()),
                 temperature = currentTemp,
-                rainProbability = if (index >= 3) rainProbability else 10,
-                condition = if (index >= 3 && rainProbability >= 50) WeatherCondition.RAIN else WeatherCondition.CLEAR,
+                rainProbability = rain,
+                condition = if (rain >= 50) WeatherCondition.RAIN else WeatherCondition.CLEAR,
                 uvIndex = 5.0,
             )
         }
         val daily = listOf(
             DailyForecast(
-                date = LocalDate.now(),
+                date = now.toLocalDate(),
                 condition = WeatherCondition.CLEAR,
                 tempMin = 15.0,
                 tempMax = 25.0,
-                rainProbability = rainProbability,
+                rainProbability = rainAt.values.maxOrNull() ?: 10,
                 sunrise = now.withHour(6),
                 sunset = now.withHour(18),
             ),
@@ -90,25 +98,62 @@ class DomainRulesTests {
 
     @Test
     fun testBestWindowNoRain() {
-        val weather = createWeather(rainProbability = 10)
-        val dryWindow = BestWindow.calculate(weather)
+        val dryWindow = BestWindow.calculate(createWeather(), now)
         assertEquals("Sem chuva prevista", dryWindow.badge)
     }
 
     @Test
     fun testBestWindowWithRain() {
-        val weather = createWeather(rainProbability = 80)
-        val dryWindow = BestWindow.calculate(weather)
-        assertTrue(dryWindow.badge.startsWith("Melhor até"))
+        val dryWindow = BestWindow.calculate(createWeather(rainAt = mapOf(18 to 80)), now)
+        assertEquals("Melhor até 18h", dryWindow.badge)
+    }
+
+    @Test
+    fun `janela seca ignora horas que ja passaram`() {
+        // Chuva às 8h (já passou) e tarde seca: não pode dizer «Melhor até 8h».
+        val weather = createWeather(rainAt = mapOf(8 to 80))
+
+        assertEquals("Sem chuva prevista", BestWindow.calculate(weather, now).badge)
+        assertEquals(
+            "Excelente dia para atividades ao ar livre",
+            TipRules.calculateAdvice(weather, now).getValue(AdviceCategory.OUTING).title,
+        )
+    }
+
+    @Test
+    fun `janela seca e dicas usam o mesmo limite de chuva`() {
+        val weather = createWeather(rainAt = mapOf(16 to 45))
+
+        assertEquals("Sem chuva prevista", BestWindow.calculate(weather, now).badge)
+        assertEquals(
+            "Excelente dia para atividades ao ar livre",
+            TipRules.calculateAdvice(weather, now).getValue(AdviceCategory.OUTING).title,
+        )
+    }
+
+    @Test
+    fun `chuva agora mostra quando o tempo seca`() {
+        val weather = createWeather(rainAt = mapOf(15 to 90, 16 to 70))
+
+        assertEquals("Seco a partir das 17h", BestWindow.calculate(weather, now).badge)
+        val outing = TipRules.calculateAdvice(weather, now).getValue(AdviceCategory.OUTING)
+        assertEquals("Espere a chuva passar", outing.title)
+        assertEquals("Tempo seco previsto a partir das 17h.", outing.description)
+    }
+
+    @Test
+    fun `chuva em toda a janela`() {
+        val weather = createWeather(rainAt = (15..30).associateWith { 80 })
+
+        assertEquals("Chuva nas próximas horas", BestWindow.calculate(weather, now).badge)
     }
 
     @Test
     fun testTipRulesClothingAndOuting() {
-        val weather = createWeather(rainProbability = 80)
-        val adviceMap = TipRules.calculateAdvice(weather)
+        val adviceMap = TipRules.calculateAdvice(createWeather(rainAt = mapOf(18 to 80)), now)
 
         assertTrue(adviceMap.containsKey(AdviceCategory.CLOTHING))
-        assertTrue(adviceMap.containsKey(AdviceCategory.OUTING))
+        assertEquals("Saia antes das 18h", adviceMap.getValue(AdviceCategory.OUTING).title)
         assertTrue(adviceMap.containsKey(AdviceCategory.WIND_UV))
     }
 }

@@ -53,6 +53,18 @@ class HomeMapperTest {
     }
 
     @Test
+    fun `horas que ja passaram ficam de fora`() {
+        // A API começa a série às 00h; às 14h20 a primeira hora exibida é 14h.
+        val fromMidnight = weather(rainByHour = List(24) { if (it == 8) 90 else 10 })
+            .let { it.copy(hourly = it.hourly.map { h -> h.copy(time = h.time.minusHours(14)) }) }
+        val state = fromMidnight.toHomeUiState(now)
+
+        assertEquals(14, state.hourly.first().hour)
+        assertEquals(true, state.hourly.first().isNow)
+        assertNull(state.conditionsByPeriod.getValue(DayPeriod.AFTERNOON).rainStartHour)
+    }
+
+    @Test
     fun `periodo inicial segue a hora`() {
         assertEquals(DayPeriod.MORNING, dayPeriodForHour(8))
         assertEquals(DayPeriod.AFTERNOON, dayPeriodForHour(14))

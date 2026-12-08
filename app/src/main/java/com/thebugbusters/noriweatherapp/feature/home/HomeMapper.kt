@@ -4,36 +4,40 @@ import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
 import com.thebugbusters.noriweatherapp.domain.rules.BestWindow
 import com.thebugbusters.noriweatherapp.domain.rules.TipRules
+import com.thebugbusters.noriweatherapp.domain.rules.isRainLikely
+import com.thebugbusters.noriweatherapp.domain.rules.localNow
+import com.thebugbusters.noriweatherapp.domain.rules.upcomingHours
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
-
-/** Chance de chuva a partir da qual a Home avisa «Chuva às Xh». */
-private const val RAIN_ALERT_THRESHOLD = 50
 
 /** Quantidade de horas exibidas na Home (24h com a rolagem horizontal). */
 private const val HOURS_ON_HOME = 24
 
 private val TimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
-/** Converte o modelo de domínio no estado da Home. Puro Kotlin, testável sem Android. */
-fun Weather.toHomeUiState(now: LocalDateTime = LocalDateTime.now()): HomeUiState {
+/**
+ * Converte o modelo de domínio no estado da Home. Puro Kotlin, testável sem Android.
+ * [now] é a hora local da cidade: a previsão horária começa nela.
+ */
+fun Weather.toHomeUiState(now: LocalDateTime = localNow()): HomeUiState {
     val today = daily.firstOrNull()
+    val upcoming = upcomingHours(now)
     val conditions = CurrentConditions(
         temperature = current.temperature.roundToInt(),
         feelsLike = current.feelsLike.roundToInt(),
         max = (today?.tempMax ?: current.temperature).roundToInt(),
         min = (today?.tempMin ?: current.temperature).roundToInt(),
         condition = current.condition.toSkyCondition(),
-        rainStartHour = hourly.firstOrNull { it.rainProbability >= RAIN_ALERT_THRESHOLD }?.time?.hour,
+        rainStartHour = upcoming.firstOrNull { it.isRainLikely() }?.time?.hour,
     )
     return HomeUiState(
         city = city.name,
         localTime = now.format(TimeFormatter),
         conditionsByPeriod = DayPeriod.entries.associateWith { conditions },
-        adviceByCategory = TipRules.calculateAdvice(this),
-        dryWindow = BestWindow.calculate(this),
-        hourly = hourly.take(HOURS_ON_HOME).mapIndexed { index, hour ->
+        adviceByCategory = TipRules.calculateAdvice(this, now),
+        dryWindow = BestWindow.calculate(this, now),
+        hourly = upcoming.take(HOURS_ON_HOME).mapIndexed { index, hour ->
             HourlyItem(
                 hour = hour.time.hour,
                 isNow = index == 0,
