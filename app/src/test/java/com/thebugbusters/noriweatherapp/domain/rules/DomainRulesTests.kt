@@ -8,8 +8,8 @@ import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
 import com.thebugbusters.noriweatherapp.domain.model.TemperatureUnit
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
-import com.thebugbusters.noriweatherapp.feature.home.AdviceCategory
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
@@ -98,14 +98,20 @@ class DomainRulesTests {
 
     @Test
     fun testBestWindowNoRain() {
-        val dryWindow = BestWindow.calculate(createWeather(), now)
-        assertEquals("Sem chuva prevista", dryWindow.badge)
+        assertEquals(
+            DryWindowForecast.NoRain(windowHours = 12, lastHour = 2),
+            BestWindow.calculate(createWeather(), now),
+        )
     }
 
     @Test
     fun testBestWindowWithRain() {
         val dryWindow = BestWindow.calculate(createWeather(rainAt = mapOf(18 to 80)), now)
-        assertEquals("Melhor até 18h", dryWindow.badge)
+
+        assertEquals(
+            DryWindowForecast.DryUntilRain(rainIndex = 3, rainHour = 18, probability = 80, windowHours = 12, lastHour = 2),
+            dryWindow,
+        )
     }
 
     @Test
@@ -113,47 +119,54 @@ class DomainRulesTests {
         // Chuva às 8h (já passou) e tarde seca: não pode dizer «Melhor até 8h».
         val weather = createWeather(rainAt = mapOf(8 to 80))
 
-        assertEquals("Sem chuva prevista", BestWindow.calculate(weather, now).badge)
-        assertEquals(
-            "Excelente dia para atividades ao ar livre",
-            TipRules.calculateAdvice(weather, now).getValue(AdviceCategory.OUTING).title,
-        )
+        assertTrue(BestWindow.calculate(weather, now) is DryWindowForecast.NoRain)
+        assertEquals(OutingTip.NoRain, TipRules.calculate(weather, now).outing)
     }
 
     @Test
     fun `janela seca e dicas usam o mesmo limite de chuva`() {
         val weather = createWeather(rainAt = mapOf(16 to 45))
 
-        assertEquals("Sem chuva prevista", BestWindow.calculate(weather, now).badge)
-        assertEquals(
-            "Excelente dia para atividades ao ar livre",
-            TipRules.calculateAdvice(weather, now).getValue(AdviceCategory.OUTING).title,
-        )
+        assertTrue(BestWindow.calculate(weather, now) is DryWindowForecast.NoRain)
+        assertEquals(OutingTip.NoRain, TipRules.calculate(weather, now).outing)
     }
 
     @Test
     fun `chuva agora mostra quando o tempo seca`() {
         val weather = createWeather(rainAt = mapOf(15 to 90, 16 to 70))
 
-        assertEquals("Seco a partir das 17h", BestWindow.calculate(weather, now).badge)
-        val outing = TipRules.calculateAdvice(weather, now).getValue(AdviceCategory.OUTING)
-        assertEquals("Espere a chuva passar", outing.title)
-        assertEquals("Tempo seco previsto a partir das 17h.", outing.description)
+        val dryWindow = BestWindow.calculate(weather, now) as DryWindowForecast.RainingNow
+        assertEquals(17, dryWindow.dryFromHour)
+        assertEquals(2, dryWindow.dryFromIndex)
+        assertEquals(90, dryWindow.probability)
+
+        val tips = TipRules.calculate(weather, now)
+        assertEquals(OutingTip.WaitForRainToStop(dryFromHour = 17), tips.outing)
+        assertEquals(ClothingTip.RainExpected(probability = 90, startHour = null), tips.clothing)
     }
 
     @Test
     fun `chuva em toda a janela`() {
         val weather = createWeather(rainAt = (15..30).associateWith { 80 })
 
-        assertEquals("Chuva nas próximas horas", BestWindow.calculate(weather, now).badge)
+        val dryWindow = BestWindow.calculate(weather, now) as DryWindowForecast.RainingNow
+        assertNull(dryWindow.dryFromHour)
+        assertEquals(OutingTip.WaitForRainToStop(dryFromHour = null), TipRules.calculate(weather, now).outing)
     }
 
     @Test
     fun testTipRulesClothingAndOuting() {
-        val adviceMap = TipRules.calculateAdvice(createWeather(rainAt = mapOf(18 to 80)), now)
+        val tips = TipRules.calculate(createWeather(rainAt = mapOf(18 to 80)), now)
 
-        assertTrue(adviceMap.containsKey(AdviceCategory.CLOTHING))
-        assertEquals("Saia antes das 18h", adviceMap.getValue(AdviceCategory.OUTING).title)
-        assertTrue(adviceMap.containsKey(AdviceCategory.WIND_UV))
+        assertEquals(ClothingTip.RainExpected(probability = 80, startHour = 18), tips.clothing)
+        assertEquals(OutingTip.LeaveBefore(rainHour = 18), tips.outing)
+        assertEquals(WindUvTip(maxUvIndex = 5, windKmh = 10), tips.windUv)
+    }
+
+    @Test
+    fun `roupa segue a temperatura quando nao chove`() {
+        assertEquals(ClothingTip.Cold(12), TipRules.calculate(createWeather(currentTemp = 12.0), now).clothing)
+        assertEquals(ClothingTip.Hot(30), TipRules.calculate(createWeather(currentTemp = 30.0), now).clothing)
+        assertEquals(ClothingTip.Mild(20), TipRules.calculate(createWeather(), now).clothing)
     }
 }

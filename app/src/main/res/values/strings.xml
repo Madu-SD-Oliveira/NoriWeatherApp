@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="app_name">Nori Weather</string>
 
     <!-- Navegação -->
@@ -31,6 +31,27 @@
     <string name="advice_outing">Saída</string>
     <string name="advice_wind_uv">Vento &amp; UV</string>
     <string name="advice_ai_label">IA</string>
+    <string name="advice_clothing_rain_title">Leve guarda-chuva e capa leve</string>
+    <string name="advice_clothing_rain_now_description">Chuva de %1$d%% prevista para agora.</string>
+    <string name="advice_clothing_rain_at_description">Chuva de %1$d%% prevista a partir das %2$dh.</string>
+    <string name="advice_clothing_raining_title">Leve guarda-chuva e agasalho</string>
+    <string name="advice_clothing_raining_description">Está chovendo no momento. Mantenha-se protegido.</string>
+    <string name="advice_clothing_cold_title">Use agasalho reforçado</string>
+    <string name="advice_clothing_cold_description">Temperatura de %1$d°C pede roupas quentes para o dia.</string>
+    <string name="advice_clothing_hot_title">Roupas leves e protetor solar</string>
+    <string name="advice_clothing_hot_description">Dia quente de %1$d°C. Prefira tecidos leves e hidrate-se.</string>
+    <string name="advice_clothing_mild_title">Roupas confortáveis</string>
+    <string name="advice_clothing_mild_description">Temperatura agradável de %1$d°C. Bom para um passeio.</string>
+    <string name="advice_outing_wait_title">Espere a chuva passar</string>
+    <string name="advice_outing_wait_dry_at_description">Tempo seco previsto a partir das %1$dh.</string>
+    <string name="advice_outing_wait_no_dry_description">Chuva prevista nas próximas horas. Prefira lugares cobertos.</string>
+    <string name="advice_outing_leave_before_title">Saia antes das %1$dh</string>
+    <string name="advice_outing_leave_before_description">Aproveite a janela de tempo seco até %1$dh.</string>
+    <string name="advice_outing_no_rain_title">Excelente dia para atividades ao ar livre</string>
+    <string name="advice_outing_no_rain_description">Sem previsão de chuva para as próximas horas.</string>
+    <string name="advice_wind_uv_title">Índice UV %1$d, vento de %2$d km/h</string>
+    <string name="advice_wind_uv_high_description">UV elevado! Use protetor solar e óculos escuros nas horas de pico.</string>
+    <string name="advice_wind_uv_ok_description">Vento e radiação UV em níveis confortáveis para atividades externas.</string>
 
     <!-- Home Atualizacao -->
     <plurals name="updated_minutes_ago">
@@ -44,6 +65,15 @@
 
     <!-- Home: janela seca -->
     <string name="dry_window_title">Janela seca</string>
+    <string name="dry_window_no_data">Sem dados</string>
+    <string name="dry_window_no_rain">Sem chuva prevista</string>
+    <string name="dry_window_rain_all">Chuva nas próximas horas</string>
+    <string name="dry_window_dry_from">Seco a partir das %1$dh</string>
+    <string name="dry_window_best_until">Melhor até %1$dh</string>
+    <string name="dry_window_marker_dry">Tempo seco</string>
+    <string name="dry_window_marker_now_rain">Agora Chuva %1$d%%</string>
+    <string name="dry_window_marker_dry_at">%1$dh Seco</string>
+    <string name="dry_window_marker_rain_at">%1$dh Chuva %2$d%%</string>
 
     <!-- Home: próximas horas -->
     <string name="hourly_title">Próximas horas</string>

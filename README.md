@@ -96,7 +96,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Base e arquitetura (fases 0 e 1):** pacotes por camada, MVVM com `UiState`, Koin, Room, DataStore, HTTPS obrigatório, R8 e as 4 abas navegando.
 - **Rede:** APIs da Open-Meteo (previsão, qualidade do ar e geocodificação), DTOs e mapeamento dos códigos de tempo WMO.
 - **Tela Clima com dados reais (fase 2 concluída):** repositório offline-first (mostra o cache e atualiza pela rede), aviso de dado antigo ou de falha na atualização, pull-to-refresh, próximas 24 horas com rolagem e curva de temperatura, seletor Manhã/Tarde/Noite com a previsão de cada período e fundo com as paletas do design system.
-- **Regras do domínio:** Janela seca (`BestWindow`), dicas do dia (`TipRules`) e conversão de unidades, com testes.
+- **Regras do domínio:** Janela seca (`BestWindow`), dicas do dia (`TipRules`) e conversão de unidades, com testes. As regras devolvem só dados; os textos ficam no `strings.xml` e a tela os monta com `UiText`.
 - **Busca:** cidades pela geocodificação da Open-Meteo, com debounce.
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
@@ -225,7 +225,7 @@ Os testes unitários ficam em `app/src/test` e cobrem hoje:
 - mapeamento de exceções para `ErrorType` (sem internet, timeout, 404, 5xx, JSON inesperado);
 - nova tentativa automática do OkHttp, com MockWebServer;
 - fallback do assistente de IA para as regras;
-- mapper dos dados de clima para a tela Clima, incluindo a previsão de cada período;
+- mapper dos dados de clima para a tela Clima, incluindo a previsão de cada período, os textos das dicas e da Janela seca e a hora escolhida nas próximas horas;
 - regras de Janela seca, dicas do dia e conversão de unidades;
 - repositório da previsão (cache, falha na rede, campos ausentes e `null` nas séries da API) e `HomeViewModel` (indicador de refresh);
 - `SearchViewModel` (debounce, favoritas e erro), com tempo virtual do `runTest`.

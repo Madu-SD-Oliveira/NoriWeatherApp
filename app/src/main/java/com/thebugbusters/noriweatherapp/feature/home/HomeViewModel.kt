@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.stateIn
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDateTime
 
 class HomeViewModel(
     private val weatherRepository: WeatherRepository,
@@ -73,7 +74,11 @@ class HomeViewModel(
         savedStateHandle.getStateFlow<DayPeriod?>(KEY_PERIOD, null)
     val selectedAdvice: StateFlow<AdviceCategory> =
         savedStateHandle.getStateFlow(KEY_ADVICE, AdviceCategory.CLOTHING)
-    val selectedHour: StateFlow<Int> = savedStateHandle.getStateFlow(KEY_HOUR, 0)
+    /**
+     * Hora escolhida na lista de próximas horas (ISO, ex.: `2026-12-08T17:00`), ou `null` para «Agora».
+     * Guarda a hora e não a posição: depois de uma atualização a lista começa em outra hora.
+     */
+    val selectedHour: StateFlow<String?> = savedStateHandle.getStateFlow<String?>(KEY_HOUR, null)
 
     fun selectPeriod(period: DayPeriod) {
         savedStateHandle[KEY_PERIOD] = period
@@ -83,8 +88,8 @@ class HomeViewModel(
         savedStateHandle[KEY_ADVICE] = category
     }
 
-    fun selectHour(index: Int) {
-        savedStateHandle[KEY_HOUR] = index
+    fun selectHour(time: LocalDateTime) {
+        savedStateHandle[KEY_HOUR] = time.toString()
     }
 
     /** Pull to refresh e «Tentar de novo». */

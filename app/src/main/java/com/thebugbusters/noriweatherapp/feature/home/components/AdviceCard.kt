@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
+import com.thebugbusters.noriweatherapp.core.designsystem.text.asString
 import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriCard
 import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriSegmentedControl
 import com.thebugbusters.noriweatherapp.core.designsystem.component.SegmentedColors
@@ -133,12 +134,12 @@ private fun AdviceContent(advice: Advice) {
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = advice.title,
+                text = advice.title.asString(),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = advice.description,
+                text = advice.description.asString(),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

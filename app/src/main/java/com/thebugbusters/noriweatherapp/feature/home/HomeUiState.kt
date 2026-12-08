@@ -1,7 +1,11 @@
 package com.thebugbusters.noriweatherapp.feature.home
 
 import androidx.compose.runtime.Immutable
+import com.thebugbusters.noriweatherapp.R
+import com.thebugbusters.noriweatherapp.core.common.UiText
+import com.thebugbusters.noriweatherapp.core.common.uiText
 import java.time.DayOfWeek
+import java.time.LocalDateTime
 
 enum class DayPeriod { MORNING, AFTERNOON, NIGHT }
 
@@ -33,8 +37,8 @@ data class CurrentConditions(
 
 @Immutable
 data class Advice(
-    val title: String,
-    val description: String,
+    val title: UiText,
+    val description: UiText,
     val icon: AdviceIcon,
 )
 
@@ -47,13 +51,13 @@ data class TimelineSegment(
 @Immutable
 data class TimelineMarker(
     val fraction: Float,
-    val label: String,
+    val label: UiText,
     val highlighted: Boolean = false,
 )
 
 @Immutable
 data class DryWindow(
-    val badge: String,
+    val badge: UiText,
     val segments: List<TimelineSegment>,
     val markers: List<TimelineMarker>,
     /** Posição (0–1) do indicador "melhor até". */
@@ -62,8 +66,8 @@ data class DryWindow(
 
 @Immutable
 data class HourlyItem(
-    /** Hora local (0–23). */
-    val hour: Int,
+    /** Data e hora local da previsão: identifica a hora selecionada entre atualizações. */
+    val time: LocalDateTime,
     /** Primeiro item: exibido como «Agora». */
     val isNow: Boolean,
     val temperature: Int,
@@ -138,43 +142,42 @@ object HomeSampleData {
         ),
         adviceByCategory = mapOf(
             AdviceCategory.CLOTHING to Advice(
-                title = "Leve guarda-chuva e jaqueta leve",
-                description = "Chuva de 80% começa às 17h. Até lá, tempo seco.",
+                title = uiText(R.string.advice_clothing_rain_title),
+                description = uiText(R.string.advice_clothing_rain_at_description, 80, 17),
                 icon = AdviceIcon.UMBRELLA,
             ),
             AdviceCategory.OUTING to Advice(
-                title = "Saia antes das 15h",
-                description = "Melhor janela para resolver compromissos a pé: agora até 15h.",
+                title = uiText(R.string.advice_outing_leave_before_title, 17),
+                description = uiText(R.string.advice_outing_leave_before_description, 17),
                 icon = AdviceIcon.WALK,
             ),
             AdviceCategory.WIND_UV to Advice(
-                title = "UV moderado, vento fraco",
-                description = "Índice UV 5 até 15h. Vento de 12 km/h, sem rajadas.",
+                title = uiText(R.string.advice_wind_uv_title, 5, 12),
+                description = uiText(R.string.advice_wind_uv_ok_description),
                 icon = AdviceIcon.SUN,
             ),
         ),
         dryWindow = DryWindow(
-            badge = "Melhor até 15h",
+            badge = uiText(R.string.dry_window_best_until, 17),
             segments = listOf(
                 TimelineSegment(TimelineSegmentKind.DRY, 0.42f),
                 TimelineSegment(TimelineSegmentKind.RAIN, 0.33f),
                 TimelineSegment(TimelineSegmentKind.LATER, 0.25f),
             ),
             markers = listOf(
-                TimelineMarker(0f, "Agora"),
-                TimelineMarker(0.42f, "17h Chuva 80%", highlighted = true),
-                TimelineMarker(0.75f, "21h"),
-                TimelineMarker(1f, "00h"),
+                TimelineMarker(0f, uiText(R.string.hourly_now)),
+                TimelineMarker(0.42f, uiText(R.string.dry_window_marker_rain_at, 17, 80), highlighted = true),
+                TimelineMarker(1f, uiText(R.string.hour_short, 1)),
             ),
             bestUntilFraction = 0.22f,
         ),
         hourly = listOf(
-            HourlyItem(14, isNow = true, 18, SkyCondition.CLOUDY),
-            HourlyItem(15, isNow = false, 19, SkyCondition.CLOUDY),
-            HourlyItem(16, isNow = false, 18, SkyCondition.CLOUDY),
-            HourlyItem(17, isNow = false, 17, SkyCondition.RAIN),
-            HourlyItem(18, isNow = false, 16, SkyCondition.RAIN),
-            HourlyItem(19, isNow = false, 16, SkyCondition.RAIN),
+            HourlyItem(SampleNow.withHour(14), isNow = true, 18, SkyCondition.CLOUDY),
+            HourlyItem(SampleNow.withHour(15), isNow = false, 19, SkyCondition.CLOUDY),
+            HourlyItem(SampleNow.withHour(16), isNow = false, 18, SkyCondition.CLOUDY),
+            HourlyItem(SampleNow.withHour(17), isNow = false, 17, SkyCondition.RAIN),
+            HourlyItem(SampleNow.withHour(18), isNow = false, 16, SkyCondition.RAIN),
+            HourlyItem(SampleNow.withHour(19), isNow = false, 16, SkyCondition.RAIN),
         ),
         daily = listOf(
             DailyItem(0, DayOfWeek.TUESDAY, SkyCondition.RAIN, 80, 16, 22, current = 18),
@@ -186,3 +189,5 @@ object HomeSampleData {
         ),
     )
 }
+
+private val SampleNow: LocalDateTime = LocalDateTime.of(2026, 12, 8, 0, 0)

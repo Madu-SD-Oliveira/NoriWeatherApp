@@ -43,6 +43,7 @@ import com.thebugbusters.noriweatherapp.feature.home.components.HourlyForecastSe
 import com.thebugbusters.noriweatherapp.feature.home.components.StaleDataBanner
 import com.thebugbusters.noriweatherapp.feature.home.components.WeeklyForecastSection
 import org.koin.compose.viewmodel.koinViewModel
+import java.time.LocalDateTime
 
 /** Home ("Clima"). Observa o [HomeViewModel] e escolhe o que exibir para cada estado. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,7 +92,7 @@ fun HomeScreen(
                 onSelectPeriod = viewModel::selectPeriod,
                 selectedAdvice = advice,
                 onSelectAdvice = viewModel::selectAdvice,
-                selectedHour = hour.coerceIn(0, (state.data.hourly.size - 1).coerceAtLeast(0)),
+                selectedHour = state.data.hourly.indexOfHour(hour),
                 onSelectHour = viewModel::selectHour,
                 onToggleTheme = onToggleTheme,
                 onOpenSettings = onOpenSettings,
@@ -111,7 +112,7 @@ fun HomeContent(
     selectedAdvice: AdviceCategory,
     onSelectAdvice: (AdviceCategory) -> Unit,
     selectedHour: Int,
-    onSelectHour: (Int) -> Unit,
+    onSelectHour: (LocalDateTime) -> Unit,
     onToggleTheme: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenWeekDetails: () -> Unit,

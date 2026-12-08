@@ -1,11 +1,14 @@
 package com.thebugbusters.noriweatherapp.feature.home
 
+import com.thebugbusters.noriweatherapp.R
+import com.thebugbusters.noriweatherapp.core.common.uiText
 import com.thebugbusters.noriweatherapp.domain.model.CurrentWeather
 import com.thebugbusters.noriweatherapp.domain.model.DailyForecast
 import com.thebugbusters.noriweatherapp.domain.model.DefaultCity
 import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
+import com.thebugbusters.noriweatherapp.domain.rules.DryWindowForecast
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -59,7 +62,7 @@ class HomeMapperTest {
             .let { it.copy(hourly = it.hourly.map { h -> h.copy(time = h.time.minusHours(14)) }) }
         val state = fromMidnight.toHomeUiState(now)
 
-        assertEquals(14, state.hourly.first().hour)
+        assertEquals(14, state.hourly.first().time.hour)
         assertEquals(true, state.hourly.first().isNow)
         assertNull(state.conditionsByPeriod.getValue(DayPeriod.AFTERNOON).rainStartHour)
     }
@@ -93,6 +96,44 @@ class HomeMapperTest {
         val state = weather(rainByHour = listOf(10, 10)).toHomeUiState(now)
 
         assertNull(state.conditionsByPeriod.getValue(DayPeriod.NIGHT).forecastHour)
+    }
+
+    @Test
+    fun `dicas e janela seca viram textos do strings xml com os valores`() {
+        val state = weather().toHomeUiState(now)
+
+        val outing = state.adviceByCategory.getValue(AdviceCategory.OUTING)
+        assertEquals(uiText(R.string.advice_outing_leave_before_title, 17), outing.title)
+        assertEquals(uiText(R.string.dry_window_best_until, 17), state.dryWindow.badge)
+        assertEquals(
+            uiText(R.string.dry_window_marker_rain_at, 17, 80),
+            state.dryWindow.markers.single { it.highlighted }.label,
+        )
+    }
+
+    @Test
+    fun `chuva o tempo todo destaca o agora`() {
+        val dryWindow = DryWindowForecast.RainingNow(
+            probability = 90, dryFromIndex = null, dryFromHour = null, windowHours = 12, lastHour = 2,
+        ).toDryWindow()
+
+        assertEquals(uiText(R.string.dry_window_rain_all), dryWindow.badge)
+        assertEquals(uiText(R.string.dry_window_marker_now_rain, 90), dryWindow.markers.first().label)
+        assertEquals(true, dryWindow.markers.first().highlighted)
+    }
+
+    @Test
+    fun `hora escolhida segue a hora e nao a posicao`() {
+        val before = weather().toHomeUiState(now).hourly
+        val chosen = before[3].time.toString() // 17h
+
+        // Uma hora depois, a lista começa às 15h: as 17h passam para a posição 2.
+        val after = weather().toHomeUiState(now.plusHours(1)).hourly
+
+        assertEquals(17, after[after.indexOfHour(chosen)].time.hour)
+        assertEquals(2, after.indexOfHour(chosen))
+        assertEquals(0, after.indexOfHour(null))
+        assertEquals(0, after.indexOfHour(before[0].time.toString())) // 14h já saiu: volta ao Agora
     }
 
     @Test
