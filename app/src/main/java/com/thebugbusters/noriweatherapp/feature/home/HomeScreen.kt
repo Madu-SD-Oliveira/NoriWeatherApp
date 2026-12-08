@@ -87,7 +87,7 @@ fun HomeScreen(
             is UiState.Success -> HomeContent(
                 state = state.data,
                 isDarkTheme = isDarkTheme,
-                selectedPeriod = period,
+                selectedPeriod = period ?: state.data.currentPeriod,
                 onSelectPeriod = viewModel::selectPeriod,
                 selectedAdvice = advice,
                 onSelectAdvice = viewModel::selectAdvice,

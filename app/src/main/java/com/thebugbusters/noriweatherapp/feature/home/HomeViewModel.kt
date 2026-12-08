@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.stateIn
 import java.time.Duration
 import java.time.Instant
-import java.time.LocalTime
 
 class HomeViewModel(
     private val weatherRepository: WeatherRepository,
@@ -69,8 +68,9 @@ class HomeViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UiState.Loading)
 
     // Seleções da tela sobrevivem à rotação e à morte do processo.
-    val selectedPeriod: StateFlow<DayPeriod> =
-        savedStateHandle.getStateFlow(KEY_PERIOD, dayPeriodForHour(LocalTime.now().hour))
+    /** `null` até o usuário escolher: a tela usa o período atual da cidade ([HomeUiState.currentPeriod]). */
+    val selectedPeriod: StateFlow<DayPeriod?> =
+        savedStateHandle.getStateFlow<DayPeriod?>(KEY_PERIOD, null)
     val selectedAdvice: StateFlow<AdviceCategory> =
         savedStateHandle.getStateFlow(KEY_ADVICE, AdviceCategory.CLOTHING)
     val selectedHour: StateFlow<Int> = savedStateHandle.getStateFlow(KEY_HOUR, 0)

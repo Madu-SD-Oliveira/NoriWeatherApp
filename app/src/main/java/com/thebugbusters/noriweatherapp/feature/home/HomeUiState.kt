@@ -13,15 +13,22 @@ enum class AdviceIcon { UMBRELLA, WALK, SUN }
 
 enum class TimelineSegmentKind { DRY, RAIN, LATER }
 
+/**
+ * O que o destaque da Home mostra para um período do seletor.
+ * Com [forecastHour] `null`, são as condições de agora; senão, a previsão daquela hora.
+ */
 @Immutable
 data class CurrentConditions(
     val temperature: Int,
-    val feelsLike: Int,
+    /** `null` quando a API não informa a sensação térmica. */
+    val feelsLike: Int?,
     val max: Int,
     val min: Int,
     val condition: SkyCondition,
     /** Hora (0–23) em que a chuva começa nas próximas horas; `null` se não houver chuva prevista. */
     val rainStartHour: Int?,
+    /** Hora (0–23) da previsão mostrada; `null` quando são as condições de agora. */
+    val forecastHour: Int? = null,
 )
 
 @Immutable
@@ -81,6 +88,8 @@ data class HomeUiState(
     val city: String,
     val localTime: String,
     val conditionsByPeriod: Map<DayPeriod, CurrentConditions>,
+    /** Período em que a cidade está agora; é o selecionado até o usuário escolher outro. */
+    val currentPeriod: DayPeriod,
     val adviceByCategory: Map<AdviceCategory, Advice>,
     val dryWindow: DryWindow,
     val hourly: List<HourlyItem>,
@@ -98,6 +107,7 @@ object HomeSampleData {
     val state = HomeUiState(
         city = "São Paulo",
         localTime = "14:20",
+        currentPeriod = DayPeriod.AFTERNOON,
         conditionsByPeriod = mapOf(
             DayPeriod.MORNING to CurrentConditions(
                 temperature = 15,
@@ -106,6 +116,7 @@ object HomeSampleData {
                 min = 16,
                 condition = SkyCondition.SUNNY,
                 rainStartHour = null,
+                forecastHour = 9,
             ),
             DayPeriod.AFTERNOON to CurrentConditions(
                 temperature = 18,
@@ -122,6 +133,7 @@ object HomeSampleData {
                 min = 16,
                 condition = SkyCondition.RAIN,
                 rainStartHour = null,
+                forecastHour = 21,
             ),
         ),
         adviceByCategory = mapOf(

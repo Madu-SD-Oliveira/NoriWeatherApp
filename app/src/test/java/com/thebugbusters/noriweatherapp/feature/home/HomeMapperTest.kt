@@ -65,6 +65,37 @@ class HomeMapperTest {
     }
 
     @Test
+    fun `cada periodo mostra a previsao da sua hora e o atual mostra agora`() {
+        // 14h20: Tarde é o período atual; Noite é 21h de hoje; Manhã já passou, então é 9h de amanhã.
+        val state = weather(rainByHour = List(48) { 10 }).toHomeUiState(now)
+
+        assertEquals(DayPeriod.AFTERNOON, state.currentPeriod)
+
+        val afternoon = state.conditionsByPeriod.getValue(DayPeriod.AFTERNOON)
+        assertNull(afternoon.forecastHour)
+        assertEquals(18, afternoon.temperature)
+
+        val night = state.conditionsByPeriod.getValue(DayPeriod.NIGHT)
+        assertEquals(21, night.forecastHour)
+        assertEquals(11, night.temperature) // 18 - 7 horas
+        assertEquals(22, night.max) // máxima de hoje
+        assertNull(night.feelsLike) // a hora não traz sensação térmica
+
+        val morning = state.conditionsByPeriod.getValue(DayPeriod.MORNING)
+        assertEquals(9, morning.forecastHour)
+        assertEquals(-1, morning.temperature) // 18 - 19 horas
+        assertEquals(25, morning.max) // máxima de amanhã
+        assertEquals(15, morning.min)
+    }
+
+    @Test
+    fun `sem a hora do periodo na previsao usa as condicoes de agora`() {
+        val state = weather(rainByHour = listOf(10, 10)).toHomeUiState(now)
+
+        assertNull(state.conditionsByPeriod.getValue(DayPeriod.NIGHT).forecastHour)
+    }
+
+    @Test
     fun `periodo inicial segue a hora`() {
         assertEquals(DayPeriod.MORNING, dayPeriodForHour(8))
         assertEquals(DayPeriod.AFTERNOON, dayPeriodForHour(14))
