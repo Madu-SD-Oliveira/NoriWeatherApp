@@ -8,14 +8,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -27,6 +31,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thebugbusters.noriweatherapp.core.common.ErrorType
 import com.thebugbusters.noriweatherapp.core.common.UiState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.ErrorState
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 import com.thebugbusters.noriweatherapp.feature.home.components.AdviceCard
 import com.thebugbusters.noriweatherapp.feature.home.components.AtmosphereBackground
 import com.thebugbusters.noriweatherapp.feature.home.components.CurrentWeatherHero
@@ -34,12 +40,12 @@ import com.thebugbusters.noriweatherapp.feature.home.components.DryWindowCard
 import com.thebugbusters.noriweatherapp.feature.home.components.HomeSkeleton
 import com.thebugbusters.noriweatherapp.feature.home.components.HomeTopBar
 import com.thebugbusters.noriweatherapp.feature.home.components.HourlyForecastSection
+import com.thebugbusters.noriweatherapp.feature.home.components.StaleDataBanner
 import com.thebugbusters.noriweatherapp.feature.home.components.WeeklyForecastSection
-import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
-import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Home ("Clima"). Observa o [HomeViewModel] e escolhe o que exibir para cada estado. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     isDarkTheme: Boolean,
@@ -51,38 +57,45 @@ fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val period by viewModel.selectedPeriod.collectAsStateWithLifecycle()
     val advice by viewModel.selectedAdvice.collectAsStateWithLifecycle()
     val hour by viewModel.selectedHour.collectAsStateWithLifecycle()
 
-    when (val state = uiState) {
-        UiState.Loading -> HomeSkeleton(contentPadding = contentPadding, modifier = modifier)
-        is UiState.Error -> ErrorState(
-            type = state.type,
-            onRetry = viewModel::refresh,
-            modifier = modifier.padding(contentPadding),
-        )
-        // A Home sempre tem conteúdo quando há previsão; vazio só por erro de dados.
-        UiState.Empty -> ErrorState(
-            type = ErrorType.Unknown,
-            onRetry = viewModel::refresh,
-            modifier = modifier.padding(contentPadding),
-        )
-        is UiState.Success -> HomeContent(
-            state = state.data,
-            isDarkTheme = isDarkTheme,
-            selectedPeriod = period,
-            onSelectPeriod = viewModel::selectPeriod,
-            selectedAdvice = advice,
-            onSelectAdvice = viewModel::selectAdvice,
-            selectedHour = hour.coerceIn(0, (state.data.hourly.size - 1).coerceAtLeast(0)),
-            onSelectHour = viewModel::selectHour,
-            onToggleTheme = onToggleTheme,
-            onOpenSettings = onOpenSettings,
-            onOpenWeekDetails = { onOpenWeekDetails(state.data.city) },
-            contentPadding = contentPadding,
-            modifier = modifier,
-        )
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = viewModel::refresh,
+        modifier = modifier.fillMaxSize(),
+    ) {
+        when (val state = uiState) {
+            UiState.Loading -> HomeSkeleton(contentPadding = contentPadding)
+            is UiState.Error -> ErrorState(
+                type = state.type,
+                onRetry = viewModel::refresh,
+                modifier = Modifier
+                    .padding(contentPadding)
+                    .verticalScroll(rememberScrollState()),
+            )
+            UiState.Empty -> ErrorState(
+                type = ErrorType.Unknown,
+                onRetry = viewModel::refresh,
+                modifier = Modifier.padding(contentPadding),
+            )
+            is UiState.Success -> HomeContent(
+                state = state.data,
+                isDarkTheme = isDarkTheme,
+                selectedPeriod = period,
+                onSelectPeriod = viewModel::selectPeriod,
+                selectedAdvice = advice,
+                onSelectAdvice = viewModel::selectAdvice,
+                selectedHour = hour.coerceIn(0, (state.data.hourly.size - 1).coerceAtLeast(0)),
+                onSelectHour = viewModel::selectHour,
+                onToggleTheme = onToggleTheme,
+                onOpenSettings = onOpenSettings,
+                onOpenWeekDetails = { onOpenWeekDetails(state.data.city) },
+                contentPadding = contentPadding,
+            )
+        }
     }
 }
 
@@ -104,6 +117,7 @@ fun HomeContent(
 ) {
     val spacing = NoriTheme.spacing
     val sectionGap = spacing.sectionMargin - spacing.gutterLg
+    val currentConditions = state.conditionsByPeriod[selectedPeriod]
 
     Box(
         modifier = modifier
@@ -114,8 +128,9 @@ fun HomeContent(
         val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         val background = MaterialTheme.colorScheme.background
 
-        // O brilho acompanha o topo da lista; lido em graphicsLayer para não recompor ao rolar.
         AtmosphereBackground(
+            condition = currentConditions?.condition ?: SkyCondition.SUNNY,
+            period = selectedPeriod,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(480.dp)
@@ -147,12 +162,17 @@ fun HomeContent(
                         onToggleTheme = onToggleTheme,
                         onOpenSettings = onOpenSettings,
                     )
-                    CurrentWeatherHero(
-                        conditions = state.conditionsByPeriod.getValue(selectedPeriod),
-                        selectedPeriod = selectedPeriod,
-                        onSelectPeriod = onSelectPeriod,
-                        modifier = Modifier.padding(bottom = sectionGap),
-                    )
+                    if (state.isStale && state.minutesSinceUpdate != null) {
+                        StaleDataBanner(minutesAgo = state.minutesSinceUpdate)
+                    }
+                    currentConditions?.let {
+                        CurrentWeatherHero(
+                            conditions = it,
+                            selectedPeriod = selectedPeriod,
+                            onSelectPeriod = onSelectPeriod,
+                            modifier = Modifier.padding(bottom = sectionGap),
+                        )
+                    }
                 }
             }
             item(key = "advice") {
@@ -182,7 +202,6 @@ fun HomeContent(
             }
         }
 
-        // Scrim da status bar: aparece conforme o conteúdo rola por baixo dela.
         Box(
             modifier = Modifier
                 .fillMaxWidth()

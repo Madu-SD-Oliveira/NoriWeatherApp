@@ -1,18 +1,23 @@
 package com.thebugbusters.noriweatherapp.feature.home.components
 
+import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.feature.home.AdviceIcon
+import com.thebugbusters.noriweatherapp.feature.home.DayPeriod
 import com.thebugbusters.noriweatherapp.feature.home.SkyCondition
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 
 @get:DrawableRes
 val SkyCondition.iconRes: Int
@@ -50,36 +55,67 @@ val AdviceIcon.iconRes: Int
     }
 
 /**
- * Brilho atmosférico do topo da Home: dois halos radiais (pêssego e lavanda)
- * que se dissolvem no fundo do tema.
+ * Brilho atmosférico do topo da Home: dois halos radiais
+ * que se dissolvem no fundo do tema conforme a condição do tempo e período.
  */
 @Composable
-fun AtmosphereBackground(modifier: Modifier = Modifier) {
+fun AtmosphereBackground(
+    modifier: Modifier = Modifier,
+    condition: SkyCondition = SkyCondition.SUNNY,
+    period: DayPeriod = DayPeriod.AFTERNOON,
+) {
     val colors = NoriTheme.colors
+    val warmColor = when {
+        period == DayPeriod.NIGHT -> Color(0xFF1E293B).copy(alpha = 0.5f)
+        condition == SkyCondition.RAIN || condition == SkyCondition.STORM -> Color(0xFF334155).copy(alpha = 0.4f)
+        period == DayPeriod.MORNING -> Color(0xFFFDBA74).copy(alpha = 0.35f)
+        else -> colors.atmosphereWarm
+    }
+    val coolColor = when {
+        period == DayPeriod.NIGHT -> Color(0xFF312E81).copy(alpha = 0.4f)
+        condition == SkyCondition.RAIN || condition == SkyCondition.STORM -> Color(0xFF475569).copy(alpha = 0.4f)
+        else -> colors.atmosphereCool
+    }
+
     Canvas(modifier = modifier) {
-        val warmCenter = if (colors.isDark) {
+        val warmCenter = if (colors.isDark || period == DayPeriod.NIGHT) {
             Offset(size.width * 0.85f, size.height * 0.18f)
         } else {
             Offset(size.width * 0.28f, size.height * 0.05f)
         }
-        val coolCenter = if (colors.isDark) {
+        val coolCenter = if (colors.isDark || period == DayPeriod.NIGHT) {
             Offset(size.width * 0.3f, size.height * 0.05f)
         } else {
             Offset(size.width * 1.0f, size.height * 0.3f)
         }
         drawRect(
             brush = Brush.radialGradient(
-                colors = listOf(colors.atmosphereCool, Color.Transparent),
+                colors = listOf(coolColor, Color.Transparent),
                 center = coolCenter,
                 radius = size.width * 0.75f,
             ),
         )
         drawRect(
             brush = Brush.radialGradient(
-                colors = listOf(colors.atmosphereWarm, colors.atmosphereWarm.copy(alpha = 0f)),
+                colors = listOf(warmColor, warmColor.copy(alpha = 0f)),
                 center = warmCenter,
                 radius = size.width * 0.9f,
             ),
         )
+    }
+}
+
+@Preview(name = "AtmosphereBackground — Light", showBackground = true, widthDp = 360, heightDp = 200)
+@Preview(
+    name = "AtmosphereBackground — Dark",
+    showBackground = true,
+    widthDp = 360,
+    heightDp = 200,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun AtmosphereBackgroundPreview() {
+    NoriWeatherAppTheme {
+        AtmosphereBackground(modifier = Modifier.fillMaxSize())
     }
 }

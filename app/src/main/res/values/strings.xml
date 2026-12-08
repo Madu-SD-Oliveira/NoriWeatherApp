@@ -30,6 +30,12 @@
     <string name="advice_wind_uv">Vento &amp; UV</string>
     <string name="advice_ai_label">IA</string>
 
+    <!-- Home Atualizacao -->
+    <plurals name="updated_minutes_ago">
+    <item quantity="one">Atualizado há %d min</item>
+    <item quantity="other">Atualizado há %d min</item>
+    </plurals>
+
     <!-- Home: janela seca -->
     <string name="dry_window_title">Janela seca</string>
 

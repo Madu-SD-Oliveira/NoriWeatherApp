@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.chat
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,15 +29,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.ai.ChatMessage
 import com.thebugbusters.noriweatherapp.ai.ChatRole
+import com.thebugbusters.noriweatherapp.core.common.ErrorType
 import com.thebugbusters.noriweatherapp.core.common.UiState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.EmptyState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.messageRes
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Chat Clima IA (esqueleto funcional da fase 1; visual e chips na fase 5). */
@@ -49,6 +53,26 @@ fun ChatScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isResponding by viewModel.isResponding.collectAsStateWithLifecycle()
     val lastError by viewModel.lastError.collectAsStateWithLifecycle()
+
+    ChatContent(
+        uiState = uiState,
+        isResponding = isResponding,
+        lastError = lastError,
+        onSendMessage = viewModel::send,
+        contentPadding = contentPadding,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun ChatContent(
+    uiState: UiState<List<ChatMessage>>,
+    isResponding: Boolean,
+    lastError: ErrorType?,
+    onSendMessage: (String) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
     var input by rememberSaveable { mutableStateOf("") }
     val spacing = NoriTheme.spacing
 
@@ -94,7 +118,7 @@ fun ChatScreen(
             )
             IconButton(
                 onClick = {
-                    viewModel.send(input)
+                    onSendMessage(input)
                     input = ""
                 },
                 enabled = input.isNotBlank() && !isResponding,
@@ -131,3 +155,38 @@ private fun MessageBubble(message: ChatMessage) {
         )
     }
 }
+
+@Preview(name = "ChatScreen — Light", showBackground = true)
+@Preview(
+    name = "ChatScreen — Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun ChatContentPreview() {
+    NoriWeatherAppTheme {
+        ChatContent(
+            uiState = UiState.Success(
+                listOf(
+                    ChatMessage(
+                        id = 1L,
+                        role = ChatRole.USER,
+                        text = "Preciso levar guarda-chuva hoje?",
+                        createdAtMillis = System.currentTimeMillis(),
+                    ),
+                    ChatMessage(
+                        id = 2L,
+                        role = ChatRole.ASSISTANT,
+                        text = "Sim! A previsão indica chuva a partir das 17h em São Paulo. Recomendo levar um guarda-chuva e casaco leve.",
+                        createdAtMillis = System.currentTimeMillis(),
+                    ),
+                ),
+            ),
+            isResponding = false,
+            lastError = null,
+            onSendMessage = {},
+            contentPadding = PaddingValues(0.dp),
+        )
+    }
+}
+

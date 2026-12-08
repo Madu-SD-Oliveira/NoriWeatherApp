@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.home.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,12 +33,15 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriCard
 import com.thebugbusters.noriweatherapp.core.designsystem.component.SectionHeader
 import com.thebugbusters.noriweatherapp.feature.home.DailyItem
+import com.thebugbusters.noriweatherapp.feature.home.HomeSampleData
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.tabular
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.temperatureColor
 
@@ -225,3 +229,20 @@ private fun dayLabel(day: DailyItem): String = when (day.dayOffset) {
     1 -> stringResource(R.string.day_tomorrow)
     else -> stringArrayResource(R.array.weekday_names)[day.dayOfWeek.value - 1]
 }
+
+@Preview(name = "WeeklyForecastSection — Light", showBackground = true)
+@Preview(
+    name = "WeeklyForecastSection — Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun WeeklyForecastSectionPreview() {
+    NoriWeatherAppTheme {
+        WeeklyForecastSection(
+            days = HomeSampleData.state.daily,
+            onSeeDetails = {},
+        )
+    }
+}
+

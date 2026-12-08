@@ -15,10 +15,13 @@ import com.thebugbusters.noriweatherapp.core.network.OpenMeteo
 import com.thebugbusters.noriweatherapp.core.network.createOkHttpClient
 import com.thebugbusters.noriweatherapp.core.network.createRetrofit
 import com.thebugbusters.noriweatherapp.data.fake.FakeFavoritesRepository
-import com.thebugbusters.noriweatherapp.data.fake.FakeGeocodingRepository
-import com.thebugbusters.noriweatherapp.data.fake.FakeWeatherRepository
 import com.thebugbusters.noriweatherapp.data.local.AppDatabase
+import com.thebugbusters.noriweatherapp.data.remote.api.AirQualityApi
+import com.thebugbusters.noriweatherapp.data.remote.api.GeocodingApi
+import com.thebugbusters.noriweatherapp.data.remote.api.WeatherApi
 import com.thebugbusters.noriweatherapp.data.repository.DataStoreSettingsRepository
+import com.thebugbusters.noriweatherapp.data.repository.GeocodingRepositoryImpl
+import com.thebugbusters.noriweatherapp.data.repository.WeatherRepositoryImpl
 import com.thebugbusters.noriweatherapp.data.repository.settingsDataStore
 import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
 import com.thebugbusters.noriweatherapp.domain.repository.GeocodingRepository
@@ -33,6 +36,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import retrofit2.Retrofit
 
 /** Nomes dos clientes Retrofit, um por host da Open-Meteo. */
 object RetrofitQualifiers {
@@ -51,6 +55,10 @@ val networkModule = module {
     single(RetrofitQualifiers.Forecast) { createRetrofit(OpenMeteo.FORECAST_BASE_URL, get(), get()) }
     single(RetrofitQualifiers.AirQuality) { createRetrofit(OpenMeteo.AIR_QUALITY_BASE_URL, get(), get()) }
     single(RetrofitQualifiers.Geocoding) { createRetrofit(OpenMeteo.GEOCODING_BASE_URL, get(), get()) }
+
+    single<WeatherApi> { get<Retrofit>(RetrofitQualifiers.Forecast).create(WeatherApi::class.java) }
+    single<AirQualityApi> { get<Retrofit>(RetrofitQualifiers.AirQuality).create(AirQualityApi::class.java) }
+    single<GeocodingApi> { get<Retrofit>(RetrofitQualifiers.Geocoding).create(GeocodingApi::class.java) }
 }
 
 val databaseModule = module {
@@ -68,12 +76,12 @@ val authModule = module {
 }
 
 /**
- * Repositórios. Os fakes saem daqui conforme as implementações reais chegam:
- * Weather e Geocoding na fase 2, Favorites (Room) na fase 3.
+ * Repositórios reais da fase 2 (Weather e Geocoding).
+ * Favorites (Room) entra na fase 3.
  */
 val dataModule = module {
-    single<WeatherRepository> { FakeWeatherRepository() }
-    single<GeocodingRepository> { FakeGeocodingRepository() }
+    single<WeatherRepository> { WeatherRepositoryImpl(get(), get(), get(), get()) }
+    single<GeocodingRepository> { GeocodingRepositoryImpl(get(), get()) }
     single<FavoritesRepository> { FakeFavoritesRepository() }
     single<SettingsRepository> { DataStoreSettingsRepository(androidContext().settingsDataStore, get()) }
 }

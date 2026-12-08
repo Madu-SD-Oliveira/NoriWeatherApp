@@ -85,10 +85,12 @@ data class HomeUiState(
     val dryWindow: DryWindow,
     val hourly: List<HourlyItem>,
     val daily: List<DailyItem>,
+    val isStale: Boolean = false,
+    val minutesSinceUpdate: Int? = null,
 )
 
 /**
- * Dados fixos para previews e para as partes ainda sem regra (dicas e janela seca, fase 2).
+ * Dados fixos para previews.
  */
 object HomeSampleData {
     val state = HomeUiState(

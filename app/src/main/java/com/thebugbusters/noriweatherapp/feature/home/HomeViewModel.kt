@@ -3,6 +3,7 @@ package com.thebugbusters.noriweatherapp.feature.home
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.core.common.UiState
 import com.thebugbusters.noriweatherapp.core.common.map
 import com.thebugbusters.noriweatherapp.core.common.toUiState
@@ -15,8 +16,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalTime
 
 class HomeViewModel(
@@ -36,8 +40,25 @@ class HomeViewModel(
             // TODO(fase 4): cidade escolhida (DataStore) ou localização do aparelho.
             weatherRepository.observeWeather(DefaultCity)
         }
-        .map { result -> result.map { it.toHomeUiState() }.toUiState() }
+        .map { result ->
+            when (result) {
+            is DataResult.Success -> {
+                val minutesAgo = Duration.between(result.data.fetchedAt, Instant.now())
+                    .toMinutes()
+                    .coerceAtLeast(1)
+                    .toInt()
+                UiState.Success(
+                    result.data.toHomeUiState().copy(
+                        isStale = result.isStale,
+                        minutesSinceUpdate = if (result.isStale) minutesAgo else null,
+                    ),
+                )
+            }
+            is DataResult.Failure -> UiState.Error(result.error)
+        }
+        }
         .onEach { refreshing.value = false }
+        .onCompletion { refreshing.value = false }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UiState.Loading)
 
     // Seleções da tela sobrevivem à rotação e à morte do processo.

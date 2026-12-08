@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.home.components
 
+import android.content.res.Configuration
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -25,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriCard
@@ -32,8 +34,10 @@ import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriSegmente
 import com.thebugbusters.noriweatherapp.core.designsystem.component.SegmentedColors
 import com.thebugbusters.noriweatherapp.feature.home.Advice
 import com.thebugbusters.noriweatherapp.feature.home.AdviceCategory
+import com.thebugbusters.noriweatherapp.feature.home.HomeSampleData
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriMotion
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 
 @Composable
 fun AdviceCard(
@@ -141,3 +145,21 @@ private fun AdviceContent(advice: Advice) {
         }
     }
 }
+
+@Preview(name = "AdviceCard — Light", showBackground = true)
+@Preview(
+    name = "AdviceCard — Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun AdviceCardPreview() {
+    NoriWeatherAppTheme {
+        AdviceCard(
+            adviceByCategory = HomeSampleData.state.adviceByCategory,
+            selectedCategory = AdviceCategory.CLOTHING,
+            onSelectCategory = {},
+        )
+    }
+}
+
