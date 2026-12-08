@@ -127,6 +127,9 @@
     <!-- Favoritas -->
     <string name="favorites_empty">Você ainda não salvou nenhuma cidade.</string>
     <string name="favorites_empty_action">Buscar cidade</string>
+    <string name="favorites_refresh_failed">Não deu para atualizar. Puxe a lista para tentar de novo.</string>
+    <string name="favorite_row_description">%1$s: %2$d graus, %3$s</string>
+    <string name="favorite_row_loading_description">%1$s: carregando a previsão</string>
 
     <!-- Chat -->
     <string name="chat_empty">Pergunte sobre o clima: o que vestir, se leva guarda-chuva, a melhor hora para sair.</string>
