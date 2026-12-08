@@ -75,4 +75,11 @@ data class CurrentSnapshot(
     val temperature: Double,
     val condition: WeatherCondition,
     val isDay: Boolean,
+    /** Hora local da cidade, quando a API informa. */
+    val localTime: LocalDateTime? = null,
+    /** Mínima e máxima de hoje. */
+    val min: Double? = null,
+    val max: Double? = null,
+    /** Hora (0–23) em que a chuva começa nas próximas 12 horas; `null` se não houver. */
+    val rainStartHour: Int? = null,
 )

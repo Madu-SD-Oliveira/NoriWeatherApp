@@ -10,6 +10,7 @@ import com.thebugbusters.noriweatherapp.domain.rules.ClothingTip
 import com.thebugbusters.noriweatherapp.domain.rules.DailyTips
 import com.thebugbusters.noriweatherapp.domain.rules.DryWindowForecast
 import com.thebugbusters.noriweatherapp.domain.rules.OutingTip
+import com.thebugbusters.noriweatherapp.domain.rules.RAIN_ALERT_HOURS
 import com.thebugbusters.noriweatherapp.domain.rules.TipRules
 import com.thebugbusters.noriweatherapp.domain.rules.WindUvTip
 import com.thebugbusters.noriweatherapp.domain.rules.isRainLikely
@@ -21,9 +22,6 @@ import kotlin.math.roundToInt
 
 /** Quantidade de horas exibidas na Home (24h com a rolagem horizontal). */
 private const val HOURS_ON_HOME = 24
-
-/** Horas à frente em que o aviso «Chuva às Xh» procura chuva. */
-private const val RAIN_ALERT_HOURS = 12
 
 /** Hora representativa de cada período no seletor Manhã/Tarde/Noite. */
 private val PeriodForecastHour = mapOf(

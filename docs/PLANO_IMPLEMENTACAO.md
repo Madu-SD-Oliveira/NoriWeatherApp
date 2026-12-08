@@ -91,8 +91,9 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 - [x] Room com `position`: `RoomFavoritesRepository` salva no fim da lista (numa transação) e remove pelo `ownerId` da sessão; salvar de novo a mesma cidade não muda a posição
 - [x] Previsão de todas as favoritas em uma única requisição (várias coordenadas) — RF-07: `currentConditions` com `latitude`/`longitude` separadas por vírgula; a API responde objeto para uma cidade e lista para várias
 - [x] Pull to refresh e estado vazio com ação; aviso quando a atualização falha, mantendo os últimos valores
+- [x] Visual do protótipo (`Favoritas.png`): cabeçalho com contagem e botão "+", cartões com período e condição, dica (`QuickTip`), barra de mínima e máxima na mesma escala e brilho da condição; remover arrastando, com "Desfazer"
 
-✅ Concluída. Reordenar arrastando não entrou: a ordem é a de inclusão. Abrir uma favorita na tela Clima depende da cidade escolhida (fase 4).
+✅ Concluída. Reordenar arrastando não entrou: a ordem é a de inclusão. Dependem da fase 4: abrir uma favorita na tela Clima e o cartão "Local atual" do protótipo (localização do aparelho).
 
 ### Fase 4 — Detalhes, localização e Configurações (dia 5)
 

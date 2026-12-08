@@ -23,6 +23,7 @@ import com.thebugbusters.noriweatherapp.domain.model.DailyForecast
 import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
+import com.thebugbusters.noriweatherapp.domain.rules.firstRainHour
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -104,10 +105,29 @@ class WeatherRepositoryImpl(
                     val current = forecast.current ?: return@mapNotNull null
                     val temperature = current.temperature ?: return@mapNotNull null
                     val code = current.weatherCode ?: return@mapNotNull null
+                    val localTime = current.time?.let(::parseDateTime)
+                    val daily = forecast.daily
+                    val todayIndex = localTime?.toLocalDate()?.toString()
+                        ?.let { today -> daily?.time?.indexOf(today) }
+                        ?.takeIf { it >= 0 } ?: 0
+                    val hourly = forecast.hourly
                     city.id to CurrentSnapshot(
                         temperature = temperature,
                         condition = mapWmoCodeToWeatherCondition(code),
                         isDay = current.isDay != 0,
+                        localTime = localTime,
+                        min = daily?.tempMin?.getOrNull(todayIndex),
+                        max = daily?.tempMax?.getOrNull(todayIndex),
+                        rainStartHour = if (localTime == null || hourly == null) {
+                            null
+                        } else {
+                            firstRainHour(
+                                hourly.time.mapIndexedNotNull { i, time ->
+                                    parseDateTime(time)?.let { it to hourly.precipitationProbability.getOrNull(i) }
+                                },
+                                localTime,
+                            )
+                        },
                     )
                 }
                 .toMap()

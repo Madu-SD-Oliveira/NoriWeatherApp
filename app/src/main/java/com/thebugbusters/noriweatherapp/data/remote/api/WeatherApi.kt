@@ -29,11 +29,16 @@ interface WeatherApi {
         @Query("latitude") latitudes: String,
         @Query("longitude") longitudes: String,
         @Query("current") current: String = MANY_CURRENT_PARAMS,
+        @Query("hourly") hourly: String = MANY_HOURLY_PARAMS,
+        @Query("daily") daily: String = MANY_DAILY_PARAMS,
         @Query("timezone") timezone: String = "auto",
+        @Query("forecast_days") forecastDays: Int = 2,
     ): JsonElement
 
     companion object {
         private const val MANY_CURRENT_PARAMS = "temperature_2m,is_day,weather_code"
+        private const val MANY_HOURLY_PARAMS = "precipitation_probability"
+        private const val MANY_DAILY_PARAMS = "temperature_2m_max,temperature_2m_min"
 
         private const val CURRENT_PARAMS =
             "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_gusts_10m,visibility"

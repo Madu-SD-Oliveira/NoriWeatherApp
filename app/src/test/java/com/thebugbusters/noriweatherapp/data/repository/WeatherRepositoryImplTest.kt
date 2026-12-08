@@ -120,21 +120,39 @@ class WeatherRepositoryImplTest {
     @Test
     fun `condicoes de varias cidades em uma requisicao so`() = runTest {
         val cities = listOf(DefaultCity, RIO)
-        coEvery { weatherApi.getCurrentForMany(any(), any(), any(), any()) } returns
+        coEvery { weatherApi.getCurrentForMany(any(), any(), any(), any(), any(), any(), any()) } returns
             NetworkJson.parseToJsonElement(MANY_CURRENT)
 
         val result = repository().currentConditions(cities) as DataResult.Success
 
         coVerify(exactly = 1) {
-            weatherApi.getCurrentForMany("${DefaultCity.latitude},${RIO.latitude}", "${DefaultCity.longitude},${RIO.longitude}", any(), any())
+            weatherApi.getCurrentForMany(
+                "${DefaultCity.latitude},${RIO.latitude}",
+                "${DefaultCity.longitude},${RIO.longitude}",
+                any(), any(), any(), any(), any(),
+            )
         }
         assertEquals(CurrentSnapshot(24.3, WeatherCondition.PARTLY_CLOUDY, isDay = true), result.data[DefaultCity.id])
         assertEquals(CurrentSnapshot(19.0, WeatherCondition.RAIN, isDay = false), result.data[RIO.id])
     }
 
     @Test
+    fun `traz minima e maxima de hoje e a hora da proxima chuva`() = runTest {
+        coEvery { weatherApi.getCurrentForMany(any(), any(), any(), any(), any(), any(), any()) } returns
+            NetworkJson.parseToJsonElement(ONE_WITH_DAILY_AND_RAIN)
+
+        val snapshot = (repository().currentConditions(listOf(DefaultCity)) as DataResult.Success)
+            .data.getValue(DefaultCity.id)
+
+        assertEquals(16.0, snapshot.min!!, 0.0)
+        assertEquals(22.4, snapshot.max!!, 0.0)
+        assertEquals(15, snapshot.localTime!!.hour)
+        assertEquals(17, snapshot.rainStartHour) // 13h (80%) já passou; 16h tem 40%
+    }
+
+    @Test
     fun `uma cidade so vem como objeto e tambem funciona`() = runTest {
-        coEvery { weatherApi.getCurrentForMany(any(), any(), any(), any()) } returns
+        coEvery { weatherApi.getCurrentForMany(any(), any(), any(), any(), any(), any(), any()) } returns
             NetworkJson.parseToJsonElement(ONE_CURRENT)
 
         val result = repository().currentConditions(listOf(DefaultCity)) as DataResult.Success
@@ -144,7 +162,7 @@ class WeatherRepositoryImplTest {
 
     @Test
     fun `cidade sem temperatura fica de fora e resposta de tamanho errado vira falha`() = runTest {
-        coEvery { weatherApi.getCurrentForMany(any(), any(), any(), any()) } returns
+        coEvery { weatherApi.getCurrentForMany(any(), any(), any(), any(), any(), any(), any()) } returns
             NetworkJson.parseToJsonElement(MANY_WITH_MISSING)
 
         val partial = repository().currentConditions(listOf(DefaultCity, RIO)) as DataResult.Success
@@ -157,7 +175,7 @@ class WeatherRepositoryImplTest {
     @Test
     fun `sem cidades nao chama a rede`() = runTest {
         assertEquals(DataResult.Success(emptyMap<Long, CurrentSnapshot>()), repository().currentConditions(emptyList()))
-        coVerify(exactly = 0) { weatherApi.getCurrentForMany(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { weatherApi.getCurrentForMany(any(), any(), any(), any(), any(), any(), any()) }
     }
 
     private companion object {
@@ -172,6 +190,22 @@ class WeatherRepositoryImplTest {
 
         val ONE_CURRENT = """
             {"latitude": 0.0, "longitude": 0.0, "current": {"temperature_2m": 31.0, "is_day": 1, "weather_code": 0}}
+        """.trimIndent()
+
+        val ONE_WITH_DAILY_AND_RAIN = """
+            {
+              "latitude": 0.0, "longitude": 0.0,
+              "current": {"time": "2026-12-08T15:30", "temperature_2m": 18.0, "is_day": 1, "weather_code": 3},
+              "hourly": {
+                "time": ["2026-12-08T13:00", "2026-12-08T15:00", "2026-12-08T16:00", "2026-12-08T17:00"],
+                "precipitation_probability": [80, 10, 40, 70]
+              },
+              "daily": {
+                "time": ["2026-12-08", "2026-12-09"],
+                "temperature_2m_max": [22.4, 25.0],
+                "temperature_2m_min": [16.0, 15.0]
+              }
+            }
         """.trimIndent()
 
         val MANY_WITH_MISSING = """

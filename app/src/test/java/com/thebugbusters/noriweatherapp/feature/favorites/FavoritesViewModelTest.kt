@@ -1,8 +1,10 @@
 package com.thebugbusters.noriweatherapp.feature.favorites
 
+import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.core.common.ErrorType
 import com.thebugbusters.noriweatherapp.core.common.UiState
+import com.thebugbusters.noriweatherapp.core.common.uiText
 import com.thebugbusters.noriweatherapp.data.fake.FakeCities
 import com.thebugbusters.noriweatherapp.data.fake.FakeFavoritesRepository
 import com.thebugbusters.noriweatherapp.domain.model.City
@@ -99,6 +101,27 @@ class FavoritesViewModelTest {
         val items = (viewModel.uiState.value as UiState.Success).data.items
         assertEquals(listOf(rio.id), items.map { it.city.id })
         assertEquals(30, items.single().temperature)
+    }
+
+    @Test
+    fun `cartao traz periodo local, faixa do dia e a dica`() {
+        val snapshot = CurrentSnapshot(
+            temperature = 17.6,
+            condition = WeatherCondition.CLOUDY,
+            isDay = true,
+            localTime = java.time.LocalDateTime.of(2026, 12, 8, 9, 10),
+            min = 9.6,
+            max = 18.2,
+            rainStartHour = 14,
+        )
+
+        val item = snapshot.toItem(rio)
+
+        assertEquals(18, item.temperature)
+        assertEquals(com.thebugbusters.noriweatherapp.feature.home.DayPeriod.MORNING, item.period)
+        assertEquals(10, item.min)
+        assertEquals(18, item.max)
+        assertEquals(uiText(R.string.favorite_tip_rain_at, 14), item.tip)
     }
 
     private fun favorites(vararg cities: City) = FakeFavoritesRepository(cities.toList())

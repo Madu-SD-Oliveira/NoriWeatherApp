@@ -29,3 +29,20 @@ fun Weather.upcomingHours(now: LocalDateTime): List<HourlyForecast> {
     val currentHour = now.truncatedTo(ChronoUnit.HOURS)
     return hourly.filterNot { it.time.isBefore(currentHour) }
 }
+
+/** Horas à frente em que os avisos de chuva procuram chuva. */
+const val RAIN_ALERT_HOURS = 12
+
+/**
+ * Hora (0–23) da primeira chance de chuva provável nas próximas [RAIN_ALERT_HOURS] horas,
+ * a partir da hora de [now]. [probabilities] é a série horária (hora → chance), em qualquer ordem.
+ */
+fun firstRainHour(probabilities: List<Pair<LocalDateTime, Int?>>, now: LocalDateTime): Int? {
+    val currentHour = now.truncatedTo(ChronoUnit.HOURS)
+    return probabilities
+        .filterNot { (time, _) -> time.isBefore(currentHour) }
+        .sortedBy { it.first }
+        .take(RAIN_ALERT_HOURS)
+        .firstOrNull { (_, probability) -> probability != null && probability >= RAIN_LIKELY_PROBABILITY }
+        ?.first?.hour
+}
