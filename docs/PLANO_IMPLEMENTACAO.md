@@ -88,9 +88,11 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 
 ### Fase 3 — Favoritas (dia 4 · Dev Funcionalidades)
 
-- [ ] CRUD no Room com `position`
-- [ ] Previsão de todas as favoritas em uma única requisição (várias coordenadas) — RF-07
-- [ ] Pull to refresh e estado vazio com ação
+- [x] Room com `position`: `RoomFavoritesRepository` salva no fim da lista (numa transação) e remove pelo `ownerId` da sessão; salvar de novo a mesma cidade não muda a posição
+- [x] Previsão de todas as favoritas em uma única requisição (várias coordenadas) — RF-07: `currentConditions` com `latitude`/`longitude` separadas por vírgula; a API responde objeto para uma cidade e lista para várias
+- [x] Pull to refresh e estado vazio com ação; aviso quando a atualização falha, mantendo os últimos valores
+
+✅ Concluída. Reordenar arrastando não entrou: a ordem é a de inclusão. Abrir uma favorita na tela Clima depende da cidade escolhida (fase 4).
 
 ### Fase 4 — Detalhes, localização e Configurações (dia 5)
 
