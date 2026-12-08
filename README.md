@@ -18,6 +18,7 @@ Projeto da equipe **The Bug Busters** 👻 para o **Hackathon 2026** da [Escola 
 - [O problema](#o-problema)
 - [A solução](#a-solução)
 - [Funcionalidades](#funcionalidades)
+- [Status do projeto](#status-do-projeto)
 - [Tech stack](#tech-stack)
 - [Arquitetura](#arquitetura)
 - [Como rodar o projeto](#como-rodar-o-projeto)
@@ -60,18 +61,20 @@ O Nori responde a essas perguntas a partir da previsão real:
 
 ## Funcionalidades
 
-Legenda: ✅ pronto · 🧪 funcionando com dados de exemplo · ⏳ planejado
+Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · ⏳ planejado
 
 | Funcionalidade | Status |
 |---|---|
-| Tela Clima: temperatura, sensação, máx/mín, dicas, Janela seca, próximas horas e 7 dias | 🧪 |
+| Tela Clima com previsão real da Open-Meteo: temperatura, sensação, máx/mín, dicas, Janela seca, próximas 24 horas e 7 dias | ✅ |
+| Cache offline da previsão, aviso "Atualizado há X min" e pull-to-refresh | ✅ |
+| Dicas do dia (roupa, saída, vento e UV) e Janela seca calculadas por regras | ✅ |
 | Tema claro e escuro, salvo no aparelho | ✅ |
 | Skeleton com shimmer durante o carregamento e tela de erro com "Tentar de novo" | ✅ |
-| Busca de cidades por nome, com salvar nas favoritas | 🧪 |
-| Cidades favoritas com a temperatura de cada uma | 🧪 |
+| Busca de cidades por nome, com a geocodificação da Open-Meteo | ✅ |
+| Cidades favoritas com a temperatura atual de cada uma (lista ainda em memória, sem Room) | 🚧 |
+| Fundo em gradiente pela condição do tempo e pelo período do dia (ainda sem as paletas do design system) | 🚧 |
 | Chat Clima IA (resposta por regras, sem IA ainda) | 🧪 |
-| Previsão real pela Open-Meteo, com cache offline e aviso "Atualizado há X min" | ⏳ |
-| Fundo em gradiente pela condição do tempo e pelo período do dia | ⏳ |
+| Escolher a cidade da tela Clima (hoje fixa em São Paulo) | ⏳ |
 | Localização atual (com permissão) | ⏳ |
 | Detalhes: umidade, vento e rajadas, pressão, visibilidade, qualidade do ar, nascer e pôr do sol | ⏳ |
 | Configurações: unidade (°C/°F), tamanho da fonte, idioma e preferências do assistente | ⏳ |
@@ -79,6 +82,29 @@ Legenda: ✅ pronto · 🧪 funcionando com dados de exemplo · ⏳ planejado
 | Ícones animados (Lottie) | ⏳ |
 
 **Futuro (fora do hackathon, já previsto na arquitetura):** login com Google, sincronização de favoritas e preferências, notificações de chuva, widget, alertas severos, inglês e espanhol.
+
+---
+
+## Status do projeto
+
+*Atualizado em 08/12/2026.* Esta seção é atualizada a cada PR que muda o que o app faz. Os detalhes de cada tarefa estão em [`docs/PLANO_IMPLEMENTACAO.md`](docs/PLANO_IMPLEMENTACAO.md).
+
+### Já feito
+
+- **Base e arquitetura (fases 0 e 1):** pacotes por camada, MVVM com `UiState`, Koin, Room, DataStore, HTTPS obrigatório, R8 e as 4 abas navegando.
+- **Rede:** APIs da Open-Meteo (previsão, qualidade do ar e geocodificação), DTOs e mapeamento dos códigos de tempo WMO.
+- **Tela Clima com dados reais:** repositório offline-first (mostra o cache e atualiza pela rede), aviso de dado antigo, pull-to-refresh e próximas 24 horas com rolagem e curva de temperatura.
+- **Regras do domínio:** Janela seca (`BestWindow`), dicas do dia (`TipRules`) e conversão de unidades, com testes.
+- **Busca:** cidades pela geocodificação da Open-Meteo, com debounce.
+- **Revisão do PR #6:** as correções (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras) estão no [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7), em revisão.
+
+### Falta fazer
+
+- **Fase 2 (resto):** fundo da tela Clima com as paletas do design system (`WeatherGradients`) e definir o que o seletor Manhã/Tarde/Noite mostra (hoje só muda a tonalidade).
+- **Fase 3 — Favoritas:** salvar no Room com ordem, buscar a temperatura de todas numa requisição só (hoje é uma por cidade) e pull-to-refresh.
+- **Fase 4 — Detalhes, localização e Configurações:** cards de umidade, vento, pressão, visibilidade, qualidade do ar e sol; localização atual; escolher a cidade da tela Clima; unidade, fonte, idioma e preferências do assistente.
+- **Fase 5 — IA e polimento:** Gemini com fallback para as regras, histórico do chat, ícones animados (Lottie) e microanimações.
+- **Fase 6 — Qualidade e entrega:** testes de ViewModels e de UI, acessibilidade, tamanho do APK, splash, ícone e prints novos no README.
 
 ---
 
@@ -120,7 +146,7 @@ UI (Compose) ──eventos──► ViewModel ──► Repository (interface) �
 
 `UiState` tem quatro estados: `Loading`, `Success` (com aviso de dado antigo), `Empty` e `Error`. Todas as telas tratam os quatro.
 
-Os repositórios são interfaces. Enquanto a API real não está ligada, o app usa **repositórios fake** com dados determinísticos, para que cada pessoa da equipe consiga trabalhar na sua tela sem depender das outras.
+Os repositórios são interfaces, o que permite trocar a implementação sem mexer nas telas. Previsão e busca já usam a Open-Meteo. As favoritas ainda usam um **repositório fake** em memória, que sai na fase 3. Os fakes também servem para previews e testes.
 
 ### Estrutura de pacotes
 
@@ -133,11 +159,15 @@ com.thebugbusters.noriweatherapp
 │   ├── designsystem/ Tema, cores, tipografia, componentes, shimmer e animações
 │   └── network/     OkHttp, Retrofit e nova tentativa automática
 ├── data/
-│   ├── fake/        Repositórios fake usados durante o desenvolvimento
-│   ├── local/       Room: entidades, DAOs e banco
-│   └── repository/  Implementações (DataStore e, em breve, Open-Meteo)
+│   ├── fake/        Repositórios fake (favoritas, previews e testes)
+│   ├── local/       Room: entidades, DAOs, banco e cache da previsão
+│   ├── remote/      APIs da Open-Meteo, DTOs e mapeamento dos códigos WMO
+│   └── repository/  Implementações: Open-Meteo (previsão e busca) e DataStore
 ├── di/              Módulos do Koin
-├── domain/          Modelos e interfaces dos repositórios
+├── domain/
+│   ├── model/       Modelos (Weather, City, preferências)
+│   ├── repository/  Interfaces dos repositórios
+│   └── rules/       Regras: Janela seca, dicas do dia e unidades
 ├── feature/         Uma pasta por tela: home, search, favorites, chat
 └── navigation/      Rotas, barra inferior e NavHost
 ```
@@ -172,7 +202,7 @@ com.thebugbusters.noriweatherapp
 2. Abra a pasta no Android Studio e espere o **Gradle Sync** terminar.
 3. Escolha um emulador ou aparelho e clique em **Run ▶**.
 
-Por enquanto não é preciso nenhuma chave de API: a Open-Meteo é gratuita e não usa chave, e o app ainda roda com dados de exemplo.
+Não é preciso nenhuma chave de API: a Open-Meteo é gratuita e não usa chave. O app precisa de internet na primeira abertura; depois, mostra a última previsão salva quando estiver offline.
 
 ### Pelo terminal
 
@@ -195,6 +225,7 @@ Os testes unitários ficam em `app/src/test` e cobrem hoje:
 - nova tentativa automática do OkHttp, com MockWebServer;
 - fallback do assistente de IA para as regras;
 - mapper dos dados de clima para a tela Clima;
+- regras de Janela seca, dicas do dia e conversão de unidades;
 - `SearchViewModel` (debounce, favoritas e erro), com tempo virtual do `runTest`.
 
 ```bash
@@ -212,7 +243,7 @@ O relatório fica em `app/build/reports/tests/testDebugUnitTest/index.html`.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/pt-br/), por exemplo `feat(search): add city search with debounce`.
 - **Pull requests:** pequenos e focados, com "o que muda" e "como testar". Todo PR passa por review antes do merge.
 - **Antes de abrir o PR:** rode `./gradlew :app:testDebugUnitTest :app:assembleDebug` e confira a tela nos temas claro e escuro.
-- **README:** quando uma funcionalidade ficar pronta, atualize a tabela de [Funcionalidades](#funcionalidades) e, se mudar o visual, os prints.
+- **README sempre atualizado:** todo PR que muda o que o app faz atualiza, no mesmo PR, a tabela de [Funcionalidades](#funcionalidades), o [Status do projeto](#status-do-projeto) (com a data) e, se mudar o visual, os prints. Marque também os checkboxes do plano.
 
 ### Como organizar uma tela
 
@@ -250,7 +281,7 @@ A Home é o exemplo de referência para as outras telas.
 |---|---|---|
 | 0 | Base do projeto: pacotes, HTTPS, R8, ícones | ✅ |
 | 1 | Esqueleto: arquitetura, DI, Room, DataStore e as 4 abas com dados fake | ✅ |
-| 2 | Home e Busca com dados reais da Open-Meteo e cache offline | ⏳ |
+| 2 | Home e Busca com dados reais da Open-Meteo e cache offline | 🚧 |
 | 3 | Favoritas no Room, com a temperatura de todas numa requisição só | ⏳ |
 | 4 | Detalhes, localização e Configurações | ⏳ |
 | 5 | IA (Gemini com fallback) e polimento visual | ⏳ |
@@ -265,10 +296,9 @@ A Home é o exemplo de referência para as outras telas.
 | Nome | GitHub |
 |---|---|
 | Maria Eduarda Oliveira | [@Madu-SD-Oliveira](https://github.com/Madu-SD-Oliveira) |
-| Jilvan Candido da Silva | — |
+| Jilvan Candido da Silva | [@jilvanx](https://github.com/jilvanx) |
 | Renan Borges | [@borgesrenan](https://github.com/borgesrenan) |
 | Jenniffer Martins | [@jenniffermartinsf](https://github.com/jenniffermartinsf) |
-| Ailson Guedes | — |
 
 ---
 

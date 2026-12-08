@@ -1,7 +1,7 @@
 # Nori Weather — Plano de implementação
 
 Equipe The Bug Busters · Hackathon 2026 · Escola Nova Era Tech
-Base: *Requisitos Técnicos e Arquitetura v1.0 (03/12/2026)* · Última atualização: 04/12/2026
+Base: *Requisitos Técnicos e Arquitetura v1.0 (03/12/2026)* · Última atualização: 08/12/2026
 
 Este plano compara o requisito técnico com o estado atual do repositório e divide o trabalho em
 fases alinhadas ao cronograma de 10 dias. Atualize os checkboxes conforme as tarefas forem
@@ -70,17 +70,20 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 ### Fase 2 — Home com dados reais e Busca (dias 2–3 · em dupla)
 
 **Home (Tech Lead + Dev UI)**
-- [ ] `WeatherApi` e `AirQualityApi` (Open-Meteo), DTOs e mapper `weather_code` → `WeatherCondition` (tabela WMO)
-- [ ] `WeatherRepositoryImpl` offline-first: emite o `weather_cache` (com `isStale` acima de 30 min), atualiza pela rede, salva e emite o dado novo; mantém o cache se a rede falhar
-- [ ] `domain/rules`: `BestWindow`, `TipRules`, `UnitConverter`, com testes unitários
-- [ ] `HomeViewModel` com `StateFlow<UiState>`, `SavedStateHandle` (período, aba, hora selecionada) e refresh
-- [ ] `HomeScreen` ligada ao ViewModel: `HomeSkeleton`, erro com «Tentar de novo», aviso «Atualizado há X min», `PullToRefreshBox`
-- [ ] Próximas horas com 24 h em rolagem horizontal
+- [x] `WeatherApi` e `AirQualityApi` (Open-Meteo), DTOs e mapper `weather_code` → `WeatherCondition` (tabela WMO)
+- [x] `WeatherRepositoryImpl` offline-first: emite o `weather_cache` (com `isStale` acima de 30 min), atualiza pela rede, salva e emite o dado novo; mantém o cache se a rede falhar
+- [x] `domain/rules`: `BestWindow`, `TipRules`, `UnitConverter`, com testes unitários
+- [x] `HomeViewModel` com `StateFlow<UiState>`, `SavedStateHandle` (período, aba, hora selecionada) e refresh
+- [x] `HomeScreen` ligada ao ViewModel: `HomeSkeleton`, erro com «Tentar de novo», aviso «Atualizado há X min», `PullToRefreshBox`
+- [x] Próximas horas com 24 h em rolagem horizontal
 - [ ] Fundo da Home: paleta pela condição do tempo e tonalidade pelo período (Manhã/Tarde/Noite), via `WeatherGradients`
+  - o `AtmosphereBackground` já muda com a condição e o período, mas com cores fixas no componente, e não com as paletas do design system
+
+Home e Busca com dados reais entraram no PR #6. As correções da revisão do #6 estão no PR #7: previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas, `null` nas séries da API e um único limite de chuva.
 
 **Busca (Dev Funcionalidades)**
-- [ ] `GeocodingApi`, `SearchViewModel` com `debounce(300)` + `flatMapLatest`
-- [ ] Lista de resultados com botão de salvar
+- [x] `GeocodingApi`, `SearchViewModel` com `debounce(300)` + `flatMapLatest`
+- [x] Lista de resultados com botão de salvar
 
 ### Fase 3 — Favoritas (dia 4 · Dev Funcionalidades)
 
