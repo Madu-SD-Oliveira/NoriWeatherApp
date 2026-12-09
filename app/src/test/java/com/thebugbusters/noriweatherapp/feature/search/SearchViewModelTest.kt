@@ -3,12 +3,16 @@ package com.thebugbusters.noriweatherapp.feature.search
 import androidx.lifecycle.SavedStateHandle
 import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.core.common.ErrorType
+import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.common.UiState
+import com.thebugbusters.noriweatherapp.core.common.uiText
 import com.thebugbusters.noriweatherapp.data.fake.FakeCities
 import com.thebugbusters.noriweatherapp.data.fake.FakeFavoritesRepository
+import com.thebugbusters.noriweatherapp.data.fake.FakeLocationRepository
 import com.thebugbusters.noriweatherapp.data.fake.FakeWeatherRepository
 import com.thebugbusters.noriweatherapp.domain.model.City
 import com.thebugbusters.noriweatherapp.domain.model.CurrentSnapshot
+import com.thebugbusters.noriweatherapp.domain.model.SuggestedCities
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
 import com.thebugbusters.noriweatherapp.domain.repository.GeocodingRepository
@@ -29,6 +33,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.LocalDateTime
 
 /**
  * Exemplo de teste de ViewModel sem Turbine: o StateFlow é coletado em `backgroundScope`
@@ -39,6 +44,7 @@ class SearchViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val geocoding = RecordingGeocoding()
+    private val location = FakeLocationRepository()
 
     @Before
     fun setUp() {
@@ -52,7 +58,7 @@ class SearchViewModelTest {
 
     @Test
     fun `digitar rapido busca so o ultimo texto`() = runTest(dispatcher) {
-        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), SavedStateHandle())
+        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), location, SavedStateHandle())
         backgroundScope.launch { viewModel.uiState.collect {} }
 
         viewModel.onQueryChange("Sa")
@@ -70,7 +76,7 @@ class SearchViewModelTest {
 
     @Test
     fun `resultado marca cidades que ja sao favoritas`() = runTest(dispatcher) {
-        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), SavedStateHandle())
+        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), location, SavedStateHandle())
         backgroundScope.launch { viewModel.uiState.collect {} }
 
         viewModel.onQueryChange("São Paulo")
@@ -81,21 +87,22 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun `texto curto nao busca e fica vazio`() = runTest(dispatcher) {
-        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), SavedStateHandle())
+    fun `texto curto nao busca e mostra as capitais sugeridas`() = runTest(dispatcher) {
+        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), location, SavedStateHandle())
         backgroundScope.launch { viewModel.uiState.collect {} }
 
         viewModel.onQueryChange("S")
         advanceUntilIdle()
 
         assertTrue(geocoding.queries.isEmpty())
-        assertEquals(UiState.Empty, viewModel.uiState.value)
+        val names = (viewModel.uiState.value as UiState.Success).data.results.map { it.city.name }
+        assertEquals(SuggestedCities.map { it.name }, names)
     }
 
     @Test
     fun `erro da busca vira estado de erro`() = runTest(dispatcher) {
         geocoding.failWith = ErrorType.NoInternet
-        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), SavedStateHandle())
+        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), location, SavedStateHandle())
         backgroundScope.launch { viewModel.uiState.collect {} }
 
         viewModel.onQueryChange("Recife")
@@ -114,7 +121,7 @@ class SearchViewModelTest {
                 recife.id to WeatherCondition.DRIZZLE,
             ),
         )
-        val viewModel = SearchViewModel(geocoding, weather, FakeFavoritesRepository(), SavedStateHandle())
+        val viewModel = SearchViewModel(geocoding, weather, FakeFavoritesRepository(), location, SavedStateHandle())
         backgroundScope.launch { viewModel.uiState.collect {} }
 
         viewModel.onQueryChange("cidade")
@@ -132,19 +139,20 @@ class SearchViewModelTest {
     @Test
     fun `favoritar nao refaz a requisicao nem apaga a temperatura`() = runTest(dispatcher) {
         val weather = ScriptedWeather(emptyMap())
-        val viewModel = SearchViewModel(geocoding, weather, FakeFavoritesRepository(emptyList()), SavedStateHandle())
+        val viewModel = SearchViewModel(geocoding, weather, FakeFavoritesRepository(emptyList()), location, SavedStateHandle())
         val states = mutableListOf<UiState<SearchUiState>>()
         backgroundScope.launch { viewModel.uiState.collect { states += it } }
 
         viewModel.onQueryChange("São Paulo")
         advanceUntilIdle()
         val before = (viewModel.uiState.value as UiState.Success).data.results.single()
+        val callsBefore = weather.calls
         states.clear()
 
         viewModel.toggleFavorite(before)
         advanceUntilIdle()
 
-        assertEquals(1, weather.calls)
+        assertEquals(callsBefore, weather.calls)
         val after = states.map { (it as UiState.Success).data.results.single() }
         assertTrue(after.isNotEmpty())
         assertTrue(after.all { it.temperature == 20 })
@@ -156,7 +164,7 @@ class SearchViewModelTest {
     @Test
     fun `excecao na previsao mostra as cidades sem temperatura`() = runTest(dispatcher) {
         val weather = ScriptedWeather(emptyMap(), throwError = true)
-        val viewModel = SearchViewModel(geocoding, weather, FakeFavoritesRepository(), SavedStateHandle())
+        val viewModel = SearchViewModel(geocoding, weather, FakeFavoritesRepository(), location, SavedStateHandle())
         backgroundScope.launch { viewModel.uiState.collect {} }
 
         viewModel.onQueryChange("São Paulo")
@@ -170,12 +178,70 @@ class SearchViewModelTest {
     @Test
     fun `filtro escolhido sobrevive a recriacao do processo`() = runTest(dispatcher) {
         val handle = SavedStateHandle()
-        SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), handle)
+        SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), location, handle)
             .selectFilter(SearchFilter.SUNNY)
 
-        val restored = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), handle)
+        val restored = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), location, handle)
 
         assertEquals(SearchFilter.SUNNY, restored.selectedFilter.value)
+    }
+
+    @Test
+    fun `local atual coloca a cidade do aparelho no topo sem repetir`() = runTest(dispatcher) {
+        val recife = FakeCities.all.first { it.name == "Recife" }
+        location.city = recife
+        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), location, SavedStateHandle())
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        viewModel.toggleCurrentLocation()
+        advanceUntilIdle()
+
+        val results = (viewModel.uiState.value as UiState.Success).data.results
+        assertEquals(recife.id, results.first().city.id)
+        assertTrue(results.first().isCurrentLocation)
+        assertEquals(1, results.count { it.city.id == recife.id })
+        assertTrue(viewModel.isCurrentLocationSelected.value)
+
+        viewModel.toggleCurrentLocation()
+        advanceUntilIdle()
+        assertEquals(SuggestedCities.first().id, (viewModel.uiState.value as UiState.Success).data.results.first().city.id)
+    }
+
+    @Test
+    fun `local atual sem cidade desliga o chip e avisa`() = runTest(dispatcher) {
+        location.city = null
+        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), location, SavedStateHandle())
+
+        viewModel.toggleCurrentLocation()
+        advanceUntilIdle()
+
+        assertEquals(false, viewModel.isCurrentLocationSelected.value)
+        assertEquals(LocationMessage.UNAVAILABLE, viewModel.locationMessage.value)
+        viewModel.onLocationMessageShown()
+        assertEquals(null, viewModel.locationMessage.value)
+    }
+
+    @Test
+    fun `permissao negada mantem o chip desligado e avisa`() = runTest(dispatcher) {
+        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), location, SavedStateHandle())
+
+        viewModel.onLocationPermissionDenied()
+
+        assertEquals(false, viewModel.isCurrentLocationSelected.value)
+        assertEquals(LocationMessage.PERMISSION_DENIED, viewModel.locationMessage.value)
+    }
+
+    @Test
+    fun `resumo prioriza a chuva e depois a condicao do ceu`() {
+        val noon = LocalDateTime.of(2026, 12, 9, 12, 0)
+        fun snapshot(condition: WeatherCondition, rainStartHour: Int? = null) =
+            CurrentSnapshot(20.0, condition, isDay = true, localTime = noon, rainStartHour = rainStartHour)
+
+        assertEquals(uiText(R.string.search_summary_raining), snapshot(WeatherCondition.DRIZZLE).summary())
+        assertEquals(uiText(R.string.search_summary_rain_at, 17), snapshot(WeatherCondition.CLEAR, rainStartHour = 17).summary())
+        assertEquals(uiText(R.string.search_summary_rain_now), snapshot(WeatherCondition.CLOUDY, rainStartHour = 12).summary())
+        assertEquals(uiText(R.string.search_summary_partly_cloudy), snapshot(WeatherCondition.PARTLY_CLOUDY).summary())
     }
 
     private class ScriptedWeather(

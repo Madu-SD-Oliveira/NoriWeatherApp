@@ -99,6 +99,7 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 
 - [ ] Detalhes: cards de umidade, vento e rajadas, pressão, visibilidade, IQA (com classificação) e sol
 - [ ] Localização: `ACCESS_COARSE_LOCATION`, pedida ao tocar em «Localização atual»; `FusedLocationProvider.getCurrentLocation`; sem permissão, cidade padrão e orientação ao usuário
+  - Adiantado na Busca: chip «Local atual» com `AndroidLocationRepository` (`LocationManager` do sistema, sem Play Services, e nome da cidade pelo `Geocoder`). Falta usar na tela Clima.
 - [ ] Configurações no DataStore: unidade, tamanho da fonte, idioma, `aiPreferences`, `themeMode`, ligados ao tema
 - [ ] Atribuição ao Open-Meteo em Configurações
 

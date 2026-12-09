@@ -11,6 +11,7 @@ import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
 import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
+import com.thebugbusters.noriweatherapp.domain.repository.LocationRepository
 import com.thebugbusters.noriweatherapp.domain.repository.GeocodingRepository
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
 import kotlinx.coroutines.delay
@@ -153,4 +154,9 @@ class FakeFavoritesRepository(
     override suspend fun remove(cityId: Long) {
         favorites.update { current -> current.filterNot { it.id == cityId } }
     }
+}
+
+/** Localização fixa para previews e testes: [city] `null` simula permissão negada ou GPS desligado. */
+class FakeLocationRepository(var city: City? = FakeCities.SaoPaulo) : LocationRepository {
+    override suspend fun currentCity(): City? = city
 }

@@ -1,9 +1,12 @@
 package com.thebugbusters.noriweatherapp.feature.search
 
 import androidx.annotation.StringRes
-import com.thebugbusters.noriweatherapp.domain.model.City
-import com.thebugbusters.noriweatherapp.feature.home.SkyCondition
+import androidx.compose.runtime.Immutable
 import com.thebugbusters.noriweatherapp.R
+import com.thebugbusters.noriweatherapp.core.common.UiText
+import com.thebugbusters.noriweatherapp.domain.model.City
+import com.thebugbusters.noriweatherapp.feature.home.DayPeriod
+import com.thebugbusters.noriweatherapp.feature.home.SkyCondition
 
 enum class SearchFilter {
     ALL,
@@ -20,17 +23,30 @@ fun SearchFilter.labelRes(): Int = when (this) {
     SearchFilter.CLOUDY -> R.string.search_filter_cloudy
 }
 
+/** Aviso de uma vez só sobre o chip «Local atual». */
+enum class LocationMessage { PERMISSION_DENIED, UNAVAILABLE }
+
+/** Um cartão da lista. Os campos de previsão ficam `null` enquanto carregam. */
+@Immutable
 data class CitySearchItem(
     val city: City,
-    /** `null` enquanto a previsão carrega ou se a cidade não veio na resposta. */
     val condition: SkyCondition? = null,
-    val periodLabel: String? = null,      // ex.: "Tarde", "Manhã", "Noite"
-    val summary: String? = null,          // ex.: "Chuva às 17h"
-    val temperature: Int? = null,         // null enquanto carrega
+    /** Noite na cidade: céu limpo vira lua e o cartão usa a paleta da noite. */
+    val isNight: Boolean = false,
+    /** Período do dia na hora local da cidade. */
+    val period: DayPeriod? = null,
+    /** Ex.: «Chuva às 17h», «Parcialmente nublado». */
+    val summary: UiText? = null,
+    val temperature: Int? = null,
     val isFavorite: Boolean = false,
+    val isCurrentLocation: Boolean = false,
 )
 
-/** Resultados já filtrados. Lista vazia: a busca achou cidades, mas nenhuma passa no filtro. */
+/**
+ * Resultados já filtrados: as capitais sugeridas com o campo vazio, senão o que a busca achou.
+ * Lista vazia: há cidades, mas nenhuma passa no filtro.
+ */
+@Immutable
 data class SearchUiState(
     val results: List<CitySearchItem> = emptyList(),
 )
