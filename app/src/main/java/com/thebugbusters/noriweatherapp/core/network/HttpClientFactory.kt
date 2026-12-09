@@ -15,6 +15,11 @@ object OpenMeteo {
     const val GEOCODING_BASE_URL = "https://geocoding-api.open-meteo.com/v1/"
 }
 
+/** Medições de estações (METAR) do Aviation Weather Center (domínio público, sem chave). */
+object AviationWeather {
+    const val BASE_URL = "https://aviationweather.gov/"
+}
+
 private const val NETWORK_TIMEOUT_SECONDS = 10L
 
 /** JSON tolerante: campos novos ou ausentes na API não derrubam o app. */

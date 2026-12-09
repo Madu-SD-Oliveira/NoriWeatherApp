@@ -4,6 +4,7 @@ import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
 import com.thebugbusters.noriweatherapp.domain.rules.localNow
 import com.thebugbusters.noriweatherapp.domain.rules.upcomingHours
+import com.thebugbusters.noriweatherapp.domain.rules.zone
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
@@ -35,6 +36,10 @@ class WeatherContextBuilder {
             uvIndex = (nextHours.maxOfOrNull { it.uvIndex } ?: 0.0).roundToInt(),
             aqi = weather.airQuality?.usAqi,
             bestWindow = bestWindow,
+            temperatureSource = weather.current.observation?.let { obs ->
+                val time = obs.observedAt.atZone(weather.zone()).toLocalTime().format(TimeFormatter)
+                "medida às $time na estação ${obs.stationName}, a ${obs.distanceKm.roundToInt()} km"
+            },
         )
     }
 

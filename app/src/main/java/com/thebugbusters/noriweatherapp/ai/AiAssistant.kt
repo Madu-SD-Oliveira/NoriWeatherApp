@@ -33,6 +33,8 @@ data class WeatherContext(
     val uvIndex: Int,
     val aqi: Int?,
     val bestWindow: String?,
+    /** De onde veio [temperatureC]: estação que mediu ou `null` quando é previsão do modelo. */
+    val temperatureSource: String? = null,
 )
 
 data class AiPreferences(val interests: Set<AiInterest>)

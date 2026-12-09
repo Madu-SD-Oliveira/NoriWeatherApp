@@ -5,9 +5,13 @@ import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.core.common.ErrorType
 import com.thebugbusters.noriweatherapp.core.network.NetworkJson
 import com.thebugbusters.noriweatherapp.data.local.dao.WeatherCacheDao
+import com.thebugbusters.noriweatherapp.data.local.dto.WeatherCacheDto
 import com.thebugbusters.noriweatherapp.data.local.dto.toCacheDto
+import com.thebugbusters.noriweatherapp.data.local.dto.toDomainWeather
 import com.thebugbusters.noriweatherapp.data.local.entity.WeatherCacheEntity
 import com.thebugbusters.noriweatherapp.data.remote.api.AirQualityApi
+import com.thebugbusters.noriweatherapp.data.remote.api.MetarApi
+import com.thebugbusters.noriweatherapp.data.remote.dto.MetarDto
 import com.thebugbusters.noriweatherapp.data.remote.api.WeatherApi
 import com.thebugbusters.noriweatherapp.data.remote.dto.WeatherForecastResponseDto
 import com.thebugbusters.noriweatherapp.domain.model.CurrentSnapshot
@@ -19,6 +23,7 @@ import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.encodeToString
@@ -35,13 +40,145 @@ class WeatherRepositoryImplTest {
     private val weatherApi = mockk<WeatherApi>()
     private val airQualityApi = mockk<AirQualityApi>()
     private val dao = mockk<WeatherCacheDao>(relaxed = true)
+    private val metarApi = mockk<MetarApi>()
 
-    private fun repository() = WeatherRepositoryImpl(
+    /** O dispatcher usa o agendador do `runTest`, para os tempos limite andarem com o teste. */
+    private fun TestScope.repository(metar: MetarApi? = null) = WeatherRepositoryImpl(
         weatherApi = weatherApi,
         airQualityApi = airQualityApi,
         weatherCacheDao = dao,
-        dispatchers = AppDispatchers(io = UnconfinedTestDispatcher()),
+        dispatchers = AppDispatchers(io = UnconfinedTestDispatcher(testScheduler)),
+        stations = metar?.let(::StationReadingsSource),
     )
+
+    private fun stubForecastWithoutCache() {
+        coEvery { dao.get(any()) } returns null
+        coEvery { airQualityApi.getAirQuality(any(), any(), any()) } throws IOException()
+        coEvery { weatherApi.getForecast(any(), any(), any(), any(), any(), any(), any()) } returns
+            forecast(FORECAST_WITH_NULLS)
+    }
+
+    /** Estação a ~9 km do centro de São Paulo (Congonhas). */
+    private fun congonhas(temp: Double, minutesAgo: Long, wx: String? = null, cover: String? = "BKN") = MetarDto(
+        icaoId = "SBSP",
+        name = "Sao Paulo/Congonhas, SP, BR",
+        obsTime = System.currentTimeMillis() / 1000 - minutesAgo * 60,
+        temp = temp,
+        lat = -23.627,
+        lon = -46.655,
+        elev = 802.0,
+        wxString = wx,
+        cover = cover,
+    )
+
+    @Test
+    fun `temperatura atual vem da estacao proxima quando o boletim e recente`() = runTest {
+        stubForecastWithoutCache()
+        coEvery { metarApi.getMetars(any(), any(), any()) } returns listOf(congonhas(temp = 24.0, minutesAgo = 20))
+
+        val weather = (repository(metarApi).observeWeather(DefaultCity).toList().single() as DataResult.Success).data
+
+        assertEquals(24.0, weather.current.temperature, 0.0)
+        // A sensação acompanha a diferença entre medido e previsto (21,0 − 21,4 + 24).
+        assertEquals(23.6, weather.current.feelsLike, 0.001)
+        assertEquals("SBSP", weather.current.observation?.stationId)
+        // FORECAST_WITH_NULLS diz neblina (45); Congonhas relata nuvens BKN.
+        assertEquals(WeatherCondition.CLOUDY, weather.current.condition)
+    }
+
+    @Test
+    fun `Busca e Favoritas usam a medicao da estacao de cada cidade`() = runTest {
+        coEvery { weatherApi.getCurrentForMany(any(), any(), any(), any(), any(), any(), any()) } returns
+            NetworkJson.parseToJsonElement(MANY_CURRENT)
+        // A consulta perto de São Paulo traz Congonhas; perto do Rio, nada.
+        coEvery { metarApi.getMetars(any(), any(), any()) } answers {
+            val minLat = firstArg<String>().substringBefore(',').toDouble()
+            if (minLat < -23.3) listOf(congonhas(temp = 26.0, minutesAgo = 15, wx = "-TSRA")) else null
+        }
+
+        val result = repository(metarApi).currentConditions(listOf(DefaultCity, RIO)) as DataResult.Success
+
+        val saoPaulo = result.data.getValue(DefaultCity.id)
+        assertEquals(26.0, saoPaulo.temperature, 0.0)
+        assertEquals(WeatherCondition.THUNDERSTORM, saoPaulo.condition)
+        assertEquals("SBSP", saoPaulo.observation?.stationId)
+        assertEquals(CurrentSnapshot(19.0, WeatherCondition.RAIN, isDay = false), result.data[RIO.id])
+    }
+
+    @Test
+    fun `falha das estacoes nao derruba Busca e Favoritas`() = runTest {
+        coEvery { weatherApi.getCurrentForMany(any(), any(), any(), any(), any(), any(), any()) } returns
+            NetworkJson.parseToJsonElement(MANY_CURRENT)
+        coEvery { metarApi.getMetars(any(), any(), any()) } throws IOException()
+
+        val result = repository(metarApi).currentConditions(listOf(DefaultCity, RIO)) as DataResult.Success
+
+        assertEquals(CurrentSnapshot(24.3, WeatherCondition.PARTLY_CLOUDY, isDay = true), result.data[DefaultCity.id])
+    }
+
+    @Test
+    fun `boletim velho fica de fora e vale a previsao`() = runTest {
+        stubForecastWithoutCache()
+        coEvery { metarApi.getMetars(any(), any(), any()) } returns listOf(congonhas(temp = 24.0, minutesAgo = 180))
+
+        val weather = (repository(metarApi).observeWeather(DefaultCity).toList().single() as DataResult.Success).data
+
+        assertEquals(21.4, weather.current.temperature, 0.0)
+        assertNull(weather.current.observation)
+    }
+
+    @Test
+    fun `falha das estacoes nao derruba a previsao`() = runTest {
+        stubForecastWithoutCache()
+        coEvery { metarApi.getMetars(any(), any(), any()) } throws IOException()
+
+        val result = repository(metarApi).observeWeather(DefaultCity).toList().single()
+
+        assertEquals(21.4, (result as DataResult.Success).data.current.temperature, 0.0)
+    }
+
+    @Test
+    fun `sem estacao na area (204) vale a previsao`() = runTest {
+        stubForecastWithoutCache()
+        coEvery { metarApi.getMetars(any(), any(), any()) } returns null
+
+        val result = repository(metarApi).observeWeather(DefaultCity).toList().single()
+
+        assertEquals(21.4, (result as DataResult.Success).data.current.temperature, 0.0)
+    }
+
+    @Test
+    fun `busca as estacoes num quadrado de uns 25 km em volta da cidade`() = runTest {
+        stubForecastWithoutCache()
+        coEvery { metarApi.getMetars(any(), any(), any()) } returns emptyList()
+
+        repository(metarApi).observeWeather(DefaultCity).toList()
+
+        coVerify {
+            metarApi.getMetars(
+                match { bbox ->
+                    val (minLat, minLon, maxLat, maxLon) = bbox.split(",").map(String::toDouble)
+                    minLat < DefaultCity.latitude && maxLat > DefaultCity.latitude &&
+                        minLon < DefaultCity.longitude && maxLon > DefaultCity.longitude &&
+                        maxLat - minLat in 0.4..0.5
+                },
+                any(),
+                any(),
+            )
+        }
+    }
+
+    @Test
+    fun `a medicao vai para o cache e volta igual`() = runTest {
+        stubForecastWithoutCache()
+        coEvery { metarApi.getMetars(any(), any(), any()) } returns listOf(congonhas(temp = 24.0, minutesAgo = 20))
+        val weather = (repository(metarApi).observeWeather(DefaultCity).toList().single() as DataResult.Success).data
+
+        val json = NetworkJson.encodeToString(weather.toCacheDto())
+        val restored = NetworkJson.decodeFromString<WeatherCacheDto>(json).toDomainWeather()
+
+        assertEquals(weather.current.observation, restored.current.observation)
+    }
 
     private fun forecast(json: String): WeatherForecastResponseDto =
         NetworkJson.decodeFromString(json)
@@ -109,7 +246,7 @@ class WeatherRepositoryImplTest {
         assertEquals(DataResult.Failure(ErrorType.NoInternet), results.single())
     }
 
-    private suspend fun cachedWeather(): Weather {
+    private suspend fun TestScope.cachedWeather(): Weather {
         coEvery { dao.get(any()) } returns null
         coEvery { airQualityApi.getAirQuality(any(), any(), any()) } throws IOException()
         coEvery { weatherApi.getForecast(any(), any(), any(), any(), any(), any(), any()) } returns

@@ -4,12 +4,16 @@ import androidx.room.Room
 import com.thebugbusters.noriweatherapp.AppViewModel
 import com.thebugbusters.noriweatherapp.BuildConfig
 import com.thebugbusters.noriweatherapp.ai.AiAssistant
+import com.thebugbusters.noriweatherapp.ai.FallbackAssistant
 import com.thebugbusters.noriweatherapp.ai.RuleBasedAssistant
 import com.thebugbusters.noriweatherapp.ai.WeatherContextBuilder
+import com.thebugbusters.noriweatherapp.ai.gemini.AndroidAppIdentity
+import com.thebugbusters.noriweatherapp.ai.gemini.GeminiAssistant
 import com.thebugbusters.noriweatherapp.auth.AuthRepository
 import com.thebugbusters.noriweatherapp.auth.GuestAuthRepository
 import com.thebugbusters.noriweatherapp.auth.SessionManager
 import com.thebugbusters.noriweatherapp.core.common.AppDispatchers
+import com.thebugbusters.noriweatherapp.core.network.AviationWeather
 import com.thebugbusters.noriweatherapp.core.network.NetworkJson
 import com.thebugbusters.noriweatherapp.core.network.OpenMeteo
 import com.thebugbusters.noriweatherapp.core.network.createOkHttpClient
@@ -17,11 +21,13 @@ import com.thebugbusters.noriweatherapp.core.network.createRetrofit
 import com.thebugbusters.noriweatherapp.data.local.AppDatabase
 import com.thebugbusters.noriweatherapp.data.remote.api.AirQualityApi
 import com.thebugbusters.noriweatherapp.data.remote.api.GeocodingApi
+import com.thebugbusters.noriweatherapp.data.remote.api.MetarApi
 import com.thebugbusters.noriweatherapp.data.remote.api.WeatherApi
 import com.thebugbusters.noriweatherapp.data.repository.DataStoreSettingsRepository
 import com.thebugbusters.noriweatherapp.data.repository.AndroidLocationRepository
 import com.thebugbusters.noriweatherapp.data.repository.GeocodingRepositoryImpl
 import com.thebugbusters.noriweatherapp.data.repository.RoomFavoritesRepository
+import com.thebugbusters.noriweatherapp.data.repository.StationReadingsSource
 import com.thebugbusters.noriweatherapp.data.repository.WeatherRepositoryImpl
 import com.thebugbusters.noriweatherapp.data.repository.settingsDataStore
 import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
@@ -39,13 +45,16 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import okhttp3.OkHttpClient
 import retrofit2.Retrofit
+import java.util.concurrent.TimeUnit
 
 /** Nomes dos clientes Retrofit, um por host da Open-Meteo. */
 object RetrofitQualifiers {
     val Forecast = named("forecast")
     val AirQuality = named("airQuality")
     val Geocoding = named("geocoding")
+    val AviationWeather = named("aviationWeather")
 }
 
 val coreModule = module {
@@ -58,10 +67,12 @@ val networkModule = module {
     single(RetrofitQualifiers.Forecast) { createRetrofit(OpenMeteo.FORECAST_BASE_URL, get(), get()) }
     single(RetrofitQualifiers.AirQuality) { createRetrofit(OpenMeteo.AIR_QUALITY_BASE_URL, get(), get()) }
     single(RetrofitQualifiers.Geocoding) { createRetrofit(OpenMeteo.GEOCODING_BASE_URL, get(), get()) }
+    single(RetrofitQualifiers.AviationWeather) { createRetrofit(AviationWeather.BASE_URL, get(), get()) }
 
     single<WeatherApi> { get<Retrofit>(RetrofitQualifiers.Forecast).create(WeatherApi::class.java) }
     single<AirQualityApi> { get<Retrofit>(RetrofitQualifiers.AirQuality).create(AirQualityApi::class.java) }
     single<GeocodingApi> { get<Retrofit>(RetrofitQualifiers.Geocoding).create(GeocodingApi::class.java) }
+    single<MetarApi> { get<Retrofit>(RetrofitQualifiers.AviationWeather).create(MetarApi::class.java) }
 }
 
 val databaseModule = module {
@@ -83,7 +94,8 @@ val authModule = module {
  * DataStore e localização pelo LocationManager do sistema.
  */
 val dataModule = module {
-    single<WeatherRepository> { WeatherRepositoryImpl(get(), get(), get(), get()) }
+    single { StationReadingsSource(get()) }
+    single<WeatherRepository> { WeatherRepositoryImpl(get(), get(), get(), get(), stations = get()) }
     single<GeocodingRepository> { GeocodingRepositoryImpl(get(), get()) }
     single<FavoritesRepository> { RoomFavoritesRepository(get(), get()) }
     single<LocationRepository> { AndroidLocationRepository(androidContext(), get(), get()) }
@@ -91,11 +103,32 @@ val dataModule = module {
     single<SettingsRepository> { DataStoreSettingsRepository(androidContext().settingsDataStore, get()) }
 }
 
-/** Trocar por `FallbackAssistant(GeminiAssistant(...), RuleBasedAssistant())` na fase 5. */
+/**
+ * Com `GEMINI_API_KEY` no `local.properties`, o chat usa o Gemini e cai para as regras se ele
+ * falhar. Sem chave, usa só as regras.
+ */
 val aiModule = module {
-    single<AiAssistant> { RuleBasedAssistant() }
+    single<AiAssistant> {
+        val rules = RuleBasedAssistant()
+        if (BuildConfig.GEMINI_API_KEY.isBlank()) return@single rules
+        val identity = AndroidAppIdentity(androidContext())
+        val gemini = GeminiAssistant(
+            // Respostas em streaming demoram mais que a Open-Meteo para começar.
+            client = get<OkHttpClient>().newBuilder()
+                .readTimeout(GEMINI_READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .build(),
+            json = get(),
+            apiKey = BuildConfig.GEMINI_API_KEY,
+            model = BuildConfig.GEMINI_MODEL,
+            ioDispatcher = get<AppDispatchers>().io,
+            appHeaders = { identity.headers },
+        )
+        FallbackAssistant(primary = gemini, fallback = rules)
+    }
     singleOf(::WeatherContextBuilder)
 }
+
+private const val GEMINI_READ_TIMEOUT_SECONDS = 30L
 
 val viewModelModule = module {
     viewModelOf(::AppViewModel)

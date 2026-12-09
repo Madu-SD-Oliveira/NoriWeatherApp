@@ -23,7 +23,9 @@ import com.thebugbusters.noriweatherapp.domain.model.DailyForecast
 import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
+import com.thebugbusters.noriweatherapp.domain.rules.ObservedTemperature
 import com.thebugbusters.noriweatherapp.domain.rules.firstRainHour
+import com.thebugbusters.noriweatherapp.domain.rules.withObservation
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -41,6 +43,8 @@ class WeatherRepositoryImpl(
     private val airQualityApi: AirQualityApi,
     private val weatherCacheDao: WeatherCacheDao,
     private val dispatchers: AppDispatchers,
+    /** `null` desliga a medição das estações (temperatura e condição ficam as do modelo). */
+    private val stations: StationReadingsSource? = null,
 ) : WeatherRepository {
 
     /**
@@ -88,23 +92,30 @@ class WeatherRepositoryImpl(
     override suspend fun currentConditions(cities: List<City>): DataResult<Map<Long, CurrentSnapshot>> {
         if (cities.isEmpty()) return DataResult.Success(emptyMap())
         return runCatchingData {
-            val response = withContext(dispatchers.io) {
-                weatherApi.getCurrentForMany(
-                    latitudes = cities.joinToString(",") { it.latitude.toString() },
-                    longitudes = cities.joinToString(",") { it.longitude.toString() },
-                )
+            val (response, readings) = withContext(dispatchers.io) {
+                coroutineScope {
+                    val readings = async {
+                        stations?.nearAll(cities.map { it.latitude to it.longitude })
+                    }
+                    val response = weatherApi.getCurrentForMany(
+                        latitudes = cities.joinToString(",") { it.latitude.toString() },
+                        longitudes = cities.joinToString(",") { it.longitude.toString() },
+                    )
+                    response to readings.await()
+                }
             }
+            val now = Instant.now()
             val forecasts = NetworkJson.decodeForecastList(response)
             // A resposta segue a ordem das coordenadas; tamanho diferente é resposta inesperada.
             if (forecasts.size != cities.size) {
                 throw SerializationException("Esperava ${cities.size} cidades e vieram ${forecasts.size}")
             }
             cities.zip(forecasts)
-                .mapNotNull { (city, forecast) ->
+                .mapIndexedNotNull { index, (city, forecast) ->
                     // Sem temperatura ou condição, a cidade fica sem valor: melhor que 0 °C inventado.
-                    val current = forecast.current ?: return@mapNotNull null
-                    val temperature = current.temperature ?: return@mapNotNull null
-                    val code = current.weatherCode ?: return@mapNotNull null
+                    val current = forecast.current ?: return@mapIndexedNotNull null
+                    val temperature = current.temperature ?: return@mapIndexedNotNull null
+                    val code = current.weatherCode ?: return@mapIndexedNotNull null
                     val localTime = current.time?.let(::parseDateTime)
                     val daily = forecast.daily
                     val todayIndex = localTime?.toLocalDate()?.toString()
@@ -128,6 +139,14 @@ class WeatherRepositoryImpl(
                                 localTime,
                             )
                         },
+                    ).withObservation(
+                        ObservedTemperature.pick(
+                            readings = readings?.getOrNull(index).orEmpty(),
+                            latitude = city.latitude,
+                            longitude = city.longitude,
+                            elevation = forecast.elevation,
+                            now = now,
+                        ),
                     )
                 }
                 .toMap()
@@ -144,7 +163,20 @@ class WeatherRepositoryImpl(
                 as? DataResult.Success)?.data
         }
 
-        mapToDomainWeather(city, forecastDeferred.await(), airQualityDeferred.await())
+        val readingsDeferred = async(dispatchers.io) {
+            stations?.near(city.latitude, city.longitude).orEmpty()
+        }
+
+        val forecast = forecastDeferred.await()
+        val weather = mapToDomainWeather(city, forecast, airQualityDeferred.await())
+        val observation = ObservedTemperature.pick(
+            readings = readingsDeferred.await(),
+            latitude = city.latitude,
+            longitude = city.longitude,
+            elevation = forecast.elevation,
+            now = weather.fetchedAt,
+        )
+        weather.withObservation(observation)
     }
 
     private fun mapToDomainWeather(
