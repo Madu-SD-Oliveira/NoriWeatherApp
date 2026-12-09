@@ -71,12 +71,12 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 | Seletor Manhã/Tarde/Noite: o período atual mostra agora, os outros a previsão das 9h, 15h e 21h | ✅ |
 | Tema claro e escuro, salvo no aparelho | ✅ |
 | Skeleton com shimmer durante o carregamento e tela de erro com "Tentar de novo" | ✅ |
-| Busca de cidades por nome, com a geocodificação da Open-Meteo | ✅ |
+| Busca de cidades por nome, com a geocodificação da Open-Meteo, capitais sugeridas com o campo vazio e filtros por clima | ✅ |
 | Cidades favoritas salvas no aparelho, com temperatura, condição, período local, mínima e máxima e uma dica de cada uma, numa requisição só | ✅ |
 | Fundo em gradiente pela condição do tempo e pelo período do dia, com as paletas do design system | ✅ |
 | Chat Clima IA (resposta por regras, sem IA ainda) | 🧪 |
 | Escolher a cidade da tela Clima (hoje fixa em São Paulo) | ⏳ |
-| Localização atual (com permissão) | ⏳ |
+| Localização atual (com permissão): na Busca, pelo chip "Local atual"; na tela Clima, ainda não | 🧪 |
 | Detalhes: umidade, vento e rajadas, pressão, visibilidade, qualidade do ar, nascer e pôr do sol | ⏳ |
 | Configurações: unidade (°C/°F), tamanho da fonte, idioma e preferências do assistente | ⏳ |
 | Dicas e chat com Gemini, com fallback automático para as regras | ⏳ |
@@ -89,7 +89,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 
 ## Status do projeto
 
-*Atualizado em 08/12/2026.* Esta seção é atualizada a cada PR que muda o que o app faz. Os detalhes de cada tarefa estão em [`docs/PLANO_IMPLEMENTACAO.md`](docs/PLANO_IMPLEMENTACAO.md).
+*Atualizado em 09/12/2026.* Esta seção é atualizada a cada PR que muda o que o app faz. Os detalhes de cada tarefa estão em [`docs/PLANO_IMPLEMENTACAO.md`](docs/PLANO_IMPLEMENTACAO.md).
 
 ### Já feito
 
@@ -98,7 +98,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Tela Clima com dados reais (fase 2 concluída):** repositório offline-first (mostra o cache e atualiza pela rede), aviso de dado antigo ou de falha na atualização, pull-to-refresh, próximas 24 horas com rolagem e curva de temperatura, seletor Manhã/Tarde/Noite com a previsão de cada período e fundo com as paletas do design system.
 - **Regras do domínio:** Janela seca (`BestWindow`), dicas do dia (`TipRules`) e conversão de unidades, com testes. As regras devolvem só dados; os textos ficam no `strings.xml` e a tela os monta com `UiText`.
 - **Ícone animado:** a condição do período escolhido aparece em uma animação Lottie no topo da tela Clima, na versão noturna antes do nascer e depois do pôr do sol.
-- **Busca:** cidades pela geocodificação da Open-Meteo, com debounce.
+- **Busca:** visual do protótipo. Com o campo vazio, mostra capitais sugeridas; ao digitar, cidades pela geocodificação da Open-Meteo, com debounce. Cada cartão mostra a condição (ícone e brilho com a paleta do design system, lua à noite), o período local, um resumo ("Chuva às 17h", "Parcialmente nublado") e a temperatura, numa única requisição para todos, e pode ser salvo nas favoritas. Chips e o botão de filtros filtram por clima (Todas, Sol, Chuva, Nublado), e o filtro é mantido quando o Android encerra o app. O chip "Local atual" pede a permissão de localização aproximada e coloca a cidade do aparelho no topo da lista.
 - **Favoritas (fase 3 concluída):** salvas no Room, na ordem em que foram salvas e separadas por dono; previsão de todas numa única requisição à Open-Meteo. Visual do protótipo: período e condição, temperatura grande, dica do momento ("Chuva às 17h • Leve guarda-chuva"), barra de mínima e máxima e brilho com a paleta da condição. Arrastar o cartão para o lado remove, com "Desfazer"; pull-to-refresh, aviso quando a atualização falha e estado vazio com "Buscar cidade".
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
@@ -230,7 +230,7 @@ Os testes unitários ficam em `app/src/test` e cobrem hoje:
 - regras de Janela seca, dicas do dia e conversão de unidades;
 - repositório da previsão (cache, falha na rede, campos ausentes e `null` nas séries da API, condição de várias cidades numa requisição) e `HomeViewModel` (indicador de refresh);
 - favoritas: repositório do Room (dono da sessão e ordem), dica rápida de cada cidade (`QuickTip`) e `FavoritesViewModel` (estado vazio, falha no refresh, valores mantidos ao remover uma cidade e montagem do cartão);
-- `SearchViewModel` (debounce, favoritas e erro), com tempo virtual do `runTest`.
+- `SearchViewModel` (debounce, capitais sugeridas, favoritas, filtros de clima, erro na previsão, filtro salvo, "Local atual" e resumo de cada cidade), com tempo virtual do `runTest`.
 
 ```bash
 ./gradlew :app:testDebugUnitTest

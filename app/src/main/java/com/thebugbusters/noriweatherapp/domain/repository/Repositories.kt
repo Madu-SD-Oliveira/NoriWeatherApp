@@ -31,6 +31,14 @@ interface GeocodingRepository {
     suspend fun search(query: String): DataResult<List<City>>
 }
 
+interface LocationRepository {
+    /**
+     * Cidade onde o aparelho está, pela localização aproximada. `null` sem permissão,
+     * com a localização desligada ou se nenhuma cidade for encontrada.
+     */
+    suspend fun currentCity(): City?
+}
+
 interface FavoritesRepository {
     fun observeFavorites(): Flow<List<City>>
 

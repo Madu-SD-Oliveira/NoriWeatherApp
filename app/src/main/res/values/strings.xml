@@ -120,16 +120,28 @@
     </string-array>
 
     <!-- Busca -->
-    <string name="search_empty_query">Digite o nome de uma cidade para ver o clima.</string>
     <string name="search_no_results">Nenhuma cidade encontrada com esse nome.</string>
+    <string name="search_no_filter_results">Nenhuma cidade encontrada com esse clima agora.</string>
     <string name="favorite_add">Salvar %1$s nas favoritas</string>
     <string name="favorite_remove">Remover %1$s das favoritas</string>
     <string name="search_title">Explorar cidades</string>
     <string name="search_subtitle">Clima ao vivo por região e horário</string>
     <string name="search_hint">Buscar cidade ou estado…</string>
-    <string name="search_filters_cd">Filtrar cidades</string>
     <string name="search_clear_cd">Limpar busca</string>
+    <string name="search_filters_cd">Filtrar cidades</string>
+    <string name="search_filters_title">Filtrar por clima</string>
     <string name="search_filter_current_location">Local atual</string>
+    <string name="search_location_permission_denied">Permita o acesso à localização para ver o clima de onde você está.</string>
+    <string name="search_location_unavailable">Não foi possível descobrir sua cidade. Confira se a localização está ligada.</string>
+    <string name="search_summary_raining">Chovendo agora</string>
+    <string name="search_summary_storm">Tempestade agora</string>
+    <string name="search_summary_rain_now">Chuva prevista agora</string>
+    <string name="search_summary_rain_at">Chuva às %1$dh</string>
+    <string name="search_summary_clear">Céu limpo</string>
+    <string name="search_summary_partly_cloudy">Parcialmente nublado</string>
+    <string name="search_summary_cloudy">Nublado</string>
+    <string name="search_summary_fog">Neblina</string>
+    <string name="search_summary_snow">Neve</string>
     <string name="search_filter_all">Todas</string>
     <string name="search_filter_sunny">Sol</string>
     <string name="search_filter_rain">Chuva</string>
