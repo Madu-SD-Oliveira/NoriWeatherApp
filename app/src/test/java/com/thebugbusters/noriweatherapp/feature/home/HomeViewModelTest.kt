@@ -3,7 +3,11 @@ package com.thebugbusters.noriweatherapp.feature.home
 import androidx.lifecycle.SavedStateHandle
 import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.core.common.UiState
+import com.thebugbusters.noriweatherapp.data.fake.FakeCities
+import com.thebugbusters.noriweatherapp.data.fake.FakeLocationRepository
+import com.thebugbusters.noriweatherapp.data.fake.FakeSettingsRepository
 import com.thebugbusters.noriweatherapp.data.fake.FakeWeatherRepository
+import com.thebugbusters.noriweatherapp.domain.city.ActiveCityResolver
 import com.thebugbusters.noriweatherapp.domain.model.City
 import com.thebugbusters.noriweatherapp.domain.model.DefaultCity
 import com.thebugbusters.noriweatherapp.domain.model.Weather
@@ -22,6 +26,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -46,7 +51,7 @@ class HomeViewModelTest {
     fun `indicador de refresh so para quando a rede responde`() = runTest(dispatcher) {
         val weather = sampleWeather()
         val repository = CacheThenNetwork(weather, networkDelayMs = 1_000)
-        val viewModel = HomeViewModel(repository, SavedStateHandle())
+        val viewModel = HomeViewModel(repository, resolver(), SavedStateHandle())
         backgroundScope.launch { viewModel.uiState.collect {} }
         advanceUntilIdle()
 
@@ -68,7 +73,7 @@ class HomeViewModelTest {
                 emit(DataResult.Success(weather, isStale = true, refreshFailed = true))
             }
         }
-        val viewModel = HomeViewModel(repository, SavedStateHandle())
+        val viewModel = HomeViewModel(repository, resolver(), SavedStateHandle())
         backgroundScope.launch { viewModel.uiState.collect {} }
         advanceUntilIdle()
 
@@ -76,6 +81,30 @@ class HomeViewModelTest {
         assertTrue(state.refreshFailed)
         assertTrue(state.minutesSinceUpdate != null)
     }
+
+    @Test
+    fun `escolher outra cidade busca a previsao dela`() = runTest(dispatcher) {
+        val requested = mutableListOf<City>()
+        val repository = object : WeatherRepository by FakeWeatherRepository() {
+            override fun observeWeather(city: City): Flow<DataResult<Weather>> {
+                requested += city
+                return FakeWeatherRepository().observeWeather(city)
+            }
+        }
+        val settings = FakeSettingsRepository()
+        val viewModel = HomeViewModel(repository, ActiveCityResolver(settings, FakeLocationRepository(null)), SavedStateHandle())
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        val recife = FakeCities.all.first { it.name == "Recife" }
+        settings.setSelectedCity(recife)
+        advanceUntilIdle()
+
+        assertEquals(listOf(DefaultCity, recife), requested)
+        assertEquals("Recife", (viewModel.uiState.value as UiState.Success).data.city)
+    }
+
+    private fun resolver() = ActiveCityResolver(FakeSettingsRepository(), FakeLocationRepository(null))
 
     private suspend fun sampleWeather(): Weather =
         (FakeWeatherRepository().observeWeather(DefaultCity)

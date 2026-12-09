@@ -16,6 +16,7 @@ import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
 import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
 import com.thebugbusters.noriweatherapp.domain.repository.GeocodingRepository
 import com.thebugbusters.noriweatherapp.domain.repository.LocationRepository
+import com.thebugbusters.noriweatherapp.domain.repository.SettingsRepository
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
 import com.thebugbusters.noriweatherapp.feature.home.SkyCondition
 import com.thebugbusters.noriweatherapp.feature.home.dayPeriodForHour
@@ -45,6 +46,7 @@ class SearchViewModel(
     private val weatherRepository: WeatherRepository,
     private val favoritesRepository: FavoritesRepository,
     private val locationRepository: LocationRepository,
+    private val settingsRepository: SettingsRepository,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -78,7 +80,7 @@ class SearchViewModel(
 
     /** Texto curto conta como campo vazio: mostra as sugestões em vez de buscar. */
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-    private val baseCities: Flow<UiState<List<City>>> =
+    private val baseCities: Flow<UiState<CityList>> =
         combine(
             query.map { it.trim().takeIf { q -> q.length >= MIN_QUERY_LENGTH }.orEmpty() }
                 .distinctUntilChanged()
@@ -87,20 +89,22 @@ class SearchViewModel(
         ) { q, _ -> q }
             .flatMapLatest { q ->
                 if (q.isEmpty()) {
-                    flowOf<UiState<List<City>>>(UiState.Success(SuggestedCities))
+                    flowOf<UiState<CityList>>(UiState.Success(CityList(SuggestedCities, isSuggestion = true)))
                 } else {
-                    flow<UiState<List<City>>> {
+                    flow<UiState<CityList>> {
                         emit(UiState.Loading)
-                        emit(geocodingRepository.search(q).toUiState(isEmpty = { it.isEmpty() }))
+                        val result = geocodingRepository.search(q).toUiState(isEmpty = { it.isEmpty() })
+                        emit(if (result is UiState.Success) UiState.Success(CityList(result.data, isSuggestion = false), result.isStale) else result.withoutData())
                     }
                 }
             }
 
     /** A cidade do aparelho, se o chip estiver ligado, entra no topo sem repetir. */
-    private val cities: Flow<UiState<List<City>>> =
+    private val cities: Flow<UiState<CityList>> =
         combine(baseCities, currentCity, isCurrentLocationSelected) { result, here, selected ->
             if (result is UiState.Success && selected && here != null) {
-                UiState.Success(listOf(here) + result.data.filterNot { it.id == here.id }, result.isStale)
+                val others = result.data.cities.filterNot { it.id == here.id }
+                UiState.Success(result.data.copy(cities = listOf(here) + others), result.isStale)
             } else {
                 result
             }
@@ -116,11 +120,11 @@ class SearchViewModel(
             when (result) {
                 is UiState.Success -> flow<UiState<CitiesWithConditions>> {
                     // As cidades aparecem logo, com o que já se sabe; a previsão chega em seguida.
-                    emit(UiState.Success(result.data to knownSnapshots, result.isStale))
-                    val snapshots = loadConditions(result.data)
+                    emit(UiState.Success(CitiesWithConditions(result.data, knownSnapshots), result.isStale))
+                    val snapshots = loadConditions(result.data.cities)
                     if (snapshots.isNotEmpty()) {
                         knownSnapshots = knownSnapshots + snapshots
-                        emit(UiState.Success(result.data to knownSnapshots, result.isStale))
+                        emit(UiState.Success(CitiesWithConditions(result.data, knownSnapshots), result.isStale))
                     }
                 }
                 UiState.Loading -> flowOf(UiState.Loading)
@@ -138,13 +142,16 @@ class SearchViewModel(
         ) { result, favorites, filter, here ->
             when (result) {
                 is UiState.Success -> {
-                    val (cityList, snapshots) = result.data
+                    val (list, snapshots) = result.data
                     val favoriteIds = favorites.mapTo(mutableSetOf()) { it.id }
-                    val items = cityList.map { city ->
+                    val items = list.cities.map { city ->
                         city.toItem(
                             snapshot = snapshots[city.id],
                             isFavorite = city.id in favoriteIds,
                             isCurrentLocation = city.id == here?.id,
+                            // Na busca há homônimos pelo mundo (Lisboa, Portugal e Lisboa, Brasil):
+                            // o lugar diferencia. As capitais sugeridas seguem o protótipo, sem ele.
+                            showPlace = !list.isSuggestion,
                         )
                     }
                     UiState.Success(SearchUiState(items.filter { filter.matches(it.condition) }), result.isStale)
@@ -215,6 +222,16 @@ class SearchViewModel(
         retryRequests.value++
     }
 
+    /**
+     * Torna [item] a cidade da tela Clima. A do «Local atual» volta ao automático, para a tela
+     * seguir o aparelho quando ele mudar de cidade.
+     */
+    fun selectCity(item: CitySearchItem) {
+        viewModelScope.launch {
+            settingsRepository.setSelectedCity(if (item.isCurrentLocation) null else item.city)
+        }
+    }
+
     fun toggleFavorite(item: CitySearchItem) {
         viewModelScope.launch {
             if (item.isFavorite) {
@@ -235,10 +252,27 @@ class SearchViewModel(
     }
 }
 
-private typealias CitiesWithConditions = Pair<List<City>, Map<Long, CurrentSnapshot>>
+/** Cidades da lista e se são as capitais sugeridas (campo vazio) ou o resultado de uma busca. */
+private data class CityList(val cities: List<City>, val isSuggestion: Boolean)
 
-private fun City.toItem(snapshot: CurrentSnapshot?, isFavorite: Boolean, isCurrentLocation: Boolean) = CitySearchItem(
+private data class CitiesWithConditions(val list: CityList, val snapshots: Map<Long, CurrentSnapshot>)
+
+/** Loading, Empty e Error não carregam dados: muda só o tipo. */
+private fun <T> UiState<*>.withoutData(): UiState<T> = when (this) {
+    UiState.Loading -> UiState.Loading
+    UiState.Empty -> UiState.Empty
+    is UiState.Error -> this
+    is UiState.Success -> error("Success tem dados")
+}
+
+private fun City.toItem(
+    snapshot: CurrentSnapshot?,
+    isFavorite: Boolean,
+    isCurrentLocation: Boolean,
+    showPlace: Boolean,
+) = CitySearchItem(
     city = this,
+    place = if (showPlace) listOfNotNull(region, country).distinct().joinToString(", ").ifBlank { null } else null,
     condition = snapshot?.condition?.toSkyCondition(),
     isNight = snapshot?.isDay == false,
     period = snapshot?.localTime?.let { dayPeriodForHour(it.hour) },

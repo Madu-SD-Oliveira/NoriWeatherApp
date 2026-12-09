@@ -25,6 +25,7 @@ import com.thebugbusters.noriweatherapp.data.repository.RoomFavoritesRepository
 import com.thebugbusters.noriweatherapp.data.repository.WeatherRepositoryImpl
 import com.thebugbusters.noriweatherapp.data.repository.settingsDataStore
 import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
+import com.thebugbusters.noriweatherapp.domain.city.ActiveCityResolver
 import com.thebugbusters.noriweatherapp.domain.repository.LocationRepository
 import com.thebugbusters.noriweatherapp.domain.repository.GeocodingRepository
 import com.thebugbusters.noriweatherapp.domain.repository.SettingsRepository
@@ -86,6 +87,7 @@ val dataModule = module {
     single<GeocodingRepository> { GeocodingRepositoryImpl(get(), get()) }
     single<FavoritesRepository> { RoomFavoritesRepository(get(), get()) }
     single<LocationRepository> { AndroidLocationRepository(androidContext(), get(), get()) }
+    singleOf(::ActiveCityResolver)
     single<SettingsRepository> { DataStoreSettingsRepository(androidContext().settingsDataStore, get()) }
 }
 

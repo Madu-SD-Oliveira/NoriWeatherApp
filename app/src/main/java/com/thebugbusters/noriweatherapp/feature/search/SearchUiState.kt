@@ -37,6 +37,8 @@ data class CitySearchItem(
     val period: DayPeriod? = null,
     /** Ex.: «Chuva às 17h», «Parcialmente nublado». */
     val summary: UiText? = null,
+    /** Região e país, nos resultados da busca, para diferenciar cidades com o mesmo nome. */
+    val place: String? = null,
     val temperature: Int? = null,
     val isFavorite: Boolean = false,
     val isCurrentLocation: Boolean = false,

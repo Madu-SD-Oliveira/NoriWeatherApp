@@ -11,6 +11,7 @@ import com.thebugbusters.noriweatherapp.core.common.uiText
 import com.thebugbusters.noriweatherapp.domain.model.City
 import com.thebugbusters.noriweatherapp.domain.model.CurrentSnapshot
 import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
+import com.thebugbusters.noriweatherapp.domain.repository.SettingsRepository
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
 import com.thebugbusters.noriweatherapp.domain.rules.QuickTip
 import com.thebugbusters.noriweatherapp.feature.home.DayPeriod
@@ -60,6 +61,7 @@ data class FavoritesUiState(
 class FavoritesViewModel(
     private val favoritesRepository: FavoritesRepository,
     private val weatherRepository: WeatherRepository,
+    private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
     /** Cada valor novo busca de novo a previsão de todas as favoritas. */
@@ -110,6 +112,11 @@ class FavoritesViewModel(
 
     fun remove(cityId: Long) {
         viewModelScope.launch { favoritesRepository.remove(cityId) }
+    }
+
+    /** Abre a cidade na tela Clima: ela passa a ser a cidade escolhida. */
+    fun select(city: City) {
+        viewModelScope.launch { settingsRepository.setSelectedCity(city) }
     }
 
     /** «Desfazer» depois de remover: a cidade volta para o fim da lista. */

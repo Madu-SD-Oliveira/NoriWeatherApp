@@ -93,13 +93,14 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 - [x] Pull to refresh e estado vazio com ação; aviso quando a atualização falha, mantendo os últimos valores
 - [x] Visual do protótipo (`Favoritas.png`): cabeçalho com contagem e botão "+", cartões com período e condição, dica (`QuickTip`), barra de mínima e máxima na mesma escala e brilho da condição; remover arrastando, com "Desfazer"
 
-✅ Concluída. Reordenar arrastando não entrou: a ordem é a de inclusão. Dependem da fase 4: abrir uma favorita na tela Clima e o cartão "Local atual" do protótipo (localização do aparelho).
+✅ Concluída. Reordenar arrastando não entrou: a ordem é a de inclusão. Abrir uma favorita na tela Clima e o "Local atual" entraram junto com a localização da fase 4.
 
 ### Fase 4 — Detalhes, localização e Configurações (dia 5)
 
 - [ ] Detalhes: cards de umidade, vento e rajadas, pressão, visibilidade, IQA (com classificação) e sol
-- [ ] Localização: `ACCESS_COARSE_LOCATION`, pedida ao tocar em «Localização atual»; `FusedLocationProvider.getCurrentLocation`; sem permissão, cidade padrão e orientação ao usuário
-  - Adiantado na Busca: chip «Local atual» com `AndroidLocationRepository` (`LocationManager` do sistema, sem Play Services, e nome da cidade pelo `Geocoder`). Falta usar na tela Clima.
+- [x] Localização: `ACCESS_COARSE_LOCATION`, pedida ao tocar em «Localização atual»; `FusedLocationProvider.getCurrentLocation`; sem permissão, cidade padrão e orientação ao usuário
+  - Feito com `AndroidLocationRepository` (`LocationManager` do sistema, sem Play Services, e nome da cidade pelo `Geocoder`): chip «Local atual» na Busca e cidade automática da tela Clima. A permissão é pedida pela Busca; a tela Clima só usa se já foi dada.
+- [x] Cidade escolhida no DataStore (Busca e Favoritas), com a ordem escolhida → localização → São Paulo (`ActiveCityResolver`)
 - [ ] Configurações no DataStore: unidade, tamanho da fonte, idioma, `aiPreferences`, `themeMode`, ligados ao tema
 - [ ] Atribuição ao Open-Meteo em Configurações
 

@@ -7,7 +7,7 @@ import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.core.common.UiState
 import com.thebugbusters.noriweatherapp.core.common.map
 import com.thebugbusters.noriweatherapp.core.common.toUiState
-import com.thebugbusters.noriweatherapp.domain.model.DefaultCity
+import com.thebugbusters.noriweatherapp.domain.city.ActiveCityResolver
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -15,7 +15,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.stateIn
@@ -25,6 +27,7 @@ import java.time.LocalDateTime
 
 class HomeViewModel(
     private val weatherRepository: WeatherRepository,
+    private val activeCityResolver: ActiveCityResolver,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -35,10 +38,13 @@ class HomeViewModel(
     val isRefreshing: StateFlow<Boolean> = refreshing.asStateFlow()
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val uiState: StateFlow<UiState<HomeUiState>> = refreshRequests
-        .flatMapLatest {
-            // TODO(fase 4): cidade escolhida (DataStore) ou localização do aparelho.
-            weatherRepository.observeWeather(DefaultCity)
+    val uiState: StateFlow<UiState<HomeUiState>> =
+        // Trocar de cidade ou atualizar resolve a cidade de novo (no automático, a
+        // localização pode ter mudado) e refaz a coleta da previsão.
+        combine(activeCityResolver.selectedCity, refreshRequests) { selected, _ -> selected }
+        .mapLatest { selected -> activeCityResolver.resolve(selected) }
+        .flatMapLatest { city ->
+            weatherRepository.observeWeather(city)
                 // O repositório emite o cache antes da rede: o indicador só para quando
                 // a coleta termina (rede respondeu ou falhou). Cancelada por um novo
                 // refresh, não mexe no indicador, que pertence à coleta seguinte.

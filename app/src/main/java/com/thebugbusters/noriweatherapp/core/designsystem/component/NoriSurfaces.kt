@@ -24,17 +24,31 @@ import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 @Composable
 fun NoriCard(
     modifier: Modifier = Modifier,
+    /** Com valor, o cartão inteiro é clicável (ripple no formato do cartão). */
+    onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val colors = NoriTheme.colors
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = AppRoundedXl,
-        color = colors.cardContainer,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, colors.cardBorder),
-        content = content,
-    )
+    if (onClick == null) {
+        Surface(
+            modifier = modifier.fillMaxWidth(),
+            shape = AppRoundedXl,
+            color = colors.cardContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = BorderStroke(1.dp, colors.cardBorder),
+            content = content,
+        )
+    } else {
+        Surface(
+            onClick = onClick,
+            modifier = modifier.fillMaxWidth(),
+            shape = AppRoundedXl,
+            color = colors.cardContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = BorderStroke(1.dp, colors.cardBorder),
+            content = content,
+        )
+    }
 }
 
 /** Superfície translúcida para elementos sobre o gradiente atmosférico. */
