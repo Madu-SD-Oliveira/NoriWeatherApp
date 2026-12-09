@@ -102,7 +102,7 @@ class GeminiAssistant(
                     val line = source.readUtf8Line() ?: break
                     if (!line.startsWith(SSE_DATA)) continue
                     val event = json.decodeFromString(GeminiResponse.serializer(), line.removePrefix(SSE_DATA).trim())
-                    event.promptFeedback?.blockReason?.let { throw GeminiException(BLOCKED) }
+                    event.throwIfFailed()
                     val text = event.visibleText()
                     if (text.isNotEmpty()) {
                         emit(ChatChunk(text, isFinal = false))
@@ -128,8 +128,17 @@ class GeminiAssistant(
     }
 
     private fun GeminiResponse.requireText(): String {
-        promptFeedback?.blockReason?.let { throw GeminiException(BLOCKED) }
+        throwIfFailed()
         return visibleText().ifBlank { throw GeminiException(EMPTY_REPLY) }
+    }
+
+    /**
+     * O stream pode trazer um erro no meio (ex.: modelo sobrecarregado) no lugar de texto.
+     * Ignorar esse evento cortaria a resposta sem aviso.
+     */
+    private fun GeminiResponse.throwIfFailed() {
+        error?.let { throw GeminiException(it.code ?: STREAM_ERROR) }
+        promptFeedback?.blockReason?.let { throw GeminiException(BLOCKED) }
     }
 
     private data class TipsCacheKey(val ctx: WeatherContext, val prefs: AiPreferences)
@@ -146,6 +155,7 @@ class GeminiAssistant(
         /** Códigos internos de [GeminiException] que não são HTTP. */
         const val EMPTY_REPLY = -1
         const val BLOCKED = -2
+        const val STREAM_ERROR = -3
 
         private val JsonMediaType = "application/json".toMediaType()
     }
@@ -153,6 +163,7 @@ class GeminiAssistant(
 
 /**
  * Falha do Gemini. [code] é o HTTP (429 = cota gratuita esgotada, 400/403 = chave ou
- * modelo inválido) ou [GeminiAssistant.EMPTY_REPLY] / [GeminiAssistant.BLOCKED].
+ * modelo inválido, 503 = modelo sobrecarregado) ou [GeminiAssistant.EMPTY_REPLY],
+ * [GeminiAssistant.BLOCKED] e [GeminiAssistant.STREAM_ERROR].
  */
 class GeminiException(val code: Int) : RuntimeException("Gemini falhou (código $code)")

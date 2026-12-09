@@ -38,6 +38,14 @@ data class GeminiGenerationConfig(
 data class GeminiResponse(
     val candidates: List<GeminiCandidate> = emptyList(),
     val promptFeedback: GeminiPromptFeedback? = null,
+    val error: GeminiError? = null,
+)
+
+@Serializable
+data class GeminiError(
+    val code: Int? = null,
+    val message: String? = null,
+    val status: String? = null,
 )
 
 @Serializable

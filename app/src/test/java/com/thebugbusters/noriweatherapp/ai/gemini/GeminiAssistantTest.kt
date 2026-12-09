@@ -127,6 +127,20 @@ class GeminiAssistantTest {
     }
 
     @Test
+    fun `erro no meio do stream vira excecao em vez de cortar a resposta calado`() = runTest {
+        val overloaded = """{"error":{"code":503,"message":"The model is overloaded.","status":"UNAVAILABLE"}}"""
+        server.enqueue(sse(chunk("Sim,"), overloaded))
+        val received = mutableListOf<String>()
+
+        val error = runCatching {
+            assistant.chat(history("Oi"), context, prefs).collect { received += it.text }
+        }.exceptionOrNull()
+
+        assertEquals(listOf("Sim,"), received)
+        assertEquals(503, (error as GeminiException).code)
+    }
+
+    @Test
     fun `resposta vazia vira erro para o fallback assumir`() = runTest {
         server.enqueue(sse(thought("só pensei")))
 
