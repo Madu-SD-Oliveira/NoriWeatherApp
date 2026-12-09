@@ -179,8 +179,10 @@ fun CitySearchCard(
                         PeriodBadge(label = stringResource(period.labelRes), warm = item.isWarmBadge)
                     }
                 }
-                val subtitle = item.summary?.asString()
-                    ?: listOfNotNull(item.city.region, item.city.country).joinToString(", ")
+                // Na busca, o lugar vem antes: é ele que diferencia cidades com o mesmo nome, e se
+                // a linha for cortada o ícone ainda mostra a condição.
+                val subtitle = listOfNotNull(item.place, item.summary?.asString()).joinToString(" • ")
+                    .ifBlank { listOfNotNull(item.city.region, item.city.country).joinToString(", ") }
                 if (subtitle.isNotBlank()) {
                     Text(
                         text = subtitle,

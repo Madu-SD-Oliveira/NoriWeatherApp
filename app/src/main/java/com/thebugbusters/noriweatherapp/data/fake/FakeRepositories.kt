@@ -1,18 +1,24 @@
 package com.thebugbusters.noriweatherapp.data.fake
 
 import com.thebugbusters.noriweatherapp.core.common.DataResult
+import com.thebugbusters.noriweatherapp.domain.model.AiInterest
 import com.thebugbusters.noriweatherapp.domain.model.AirQuality
+import com.thebugbusters.noriweatherapp.domain.model.AppTheme
 import com.thebugbusters.noriweatherapp.domain.model.City
 import com.thebugbusters.noriweatherapp.domain.model.CurrentSnapshot
 import com.thebugbusters.noriweatherapp.domain.model.CurrentWeather
 import com.thebugbusters.noriweatherapp.domain.model.DailyForecast
 import com.thebugbusters.noriweatherapp.domain.model.DefaultCity
 import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
+import com.thebugbusters.noriweatherapp.domain.model.TemperatureUnit
+import com.thebugbusters.noriweatherapp.domain.model.TextSize
+import com.thebugbusters.noriweatherapp.domain.model.UserPreferences
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
 import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
-import com.thebugbusters.noriweatherapp.domain.repository.LocationRepository
 import com.thebugbusters.noriweatherapp.domain.repository.GeocodingRepository
+import com.thebugbusters.noriweatherapp.domain.repository.LocationRepository
+import com.thebugbusters.noriweatherapp.domain.repository.SettingsRepository
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -159,4 +165,22 @@ class FakeFavoritesRepository(
 /** Localização fixa para previews e testes: [city] `null` simula permissão negada ou GPS desligado. */
 class FakeLocationRepository(var city: City? = FakeCities.SaoPaulo) : LocationRepository {
     override suspend fun currentCity(): City? = city
+}
+
+/** Preferências em memória para previews e testes. */
+class FakeSettingsRepository(initial: UserPreferences = UserPreferences()) : SettingsRepository {
+    private val state = MutableStateFlow(initial)
+    override val preferences: Flow<UserPreferences> = state.asStateFlow()
+
+    override suspend fun setUnit(unit: TemperatureUnit) = state.update { it.copy(unit = unit) }
+
+    override suspend fun setTextSize(textSize: TextSize) = state.update { it.copy(textSize = textSize) }
+
+    override suspend fun setLanguage(languageTag: String) = state.update { it.copy(languageTag = languageTag) }
+
+    override suspend fun setSelectedCity(city: City?) = state.update { it.copy(selectedCity = city) }
+
+    override suspend fun setAiInterests(interests: Set<AiInterest>) = state.update { it.copy(aiInterests = interests) }
+
+    override suspend fun setTheme(theme: AppTheme) = state.update { it.copy(theme = theme) }
 }

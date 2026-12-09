@@ -56,7 +56,8 @@ interface SettingsRepository {
 
     suspend fun setLanguage(languageTag: String)
 
-    suspend fun setSelectedCity(cityId: Long?)
+    /** `null` volta ao automático: localização do aparelho ou, sem ela, a cidade padrão. */
+    suspend fun setSelectedCity(city: City?)
 
     suspend fun setAiInterests(interests: Set<AiInterest>)
 

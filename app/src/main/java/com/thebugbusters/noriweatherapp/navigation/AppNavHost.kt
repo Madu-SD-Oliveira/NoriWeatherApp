@@ -82,15 +82,14 @@ fun AppNavHost(
             composable<WeatherRoute.Search> {
                 SearchScreen(
                     contentPadding = innerPadding,
-                    onSelectCity = { city ->
-                        navController.navigate(WeatherRoute.WeatherDetails(locationName = city.name))
-                    },
+                    onCitySelected = { navigateToTopLevel(WeatherRoute.Home) },
                 )
             }
             composable<WeatherRoute.Favorites> {
                 FavoritesScreen(
                     contentPadding = innerPadding,
                     onSearchCities = { navigateToTopLevel(WeatherRoute.Search) },
+                    onCitySelected = { navigateToTopLevel(WeatherRoute.Home) },
                 )
             }
             composable<WeatherRoute.AiChat> { ChatScreen(contentPadding = innerPadding) }

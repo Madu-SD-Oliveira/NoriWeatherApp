@@ -72,7 +72,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun SearchScreen(
     contentPadding: PaddingValues,
-    onSelectCity: (City) -> Unit,
+    onCitySelected: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SearchViewModel = koinViewModel(),
 ) {
@@ -123,7 +123,10 @@ fun SearchScreen(
             onSelectFilter = viewModel::selectFilter,
             onToggleCurrentLocation = onToggleCurrentLocation,
             onToggleFavorite = viewModel::toggleFavorite,
-            onSelectCity = onSelectCity,
+            onSelectCity = { item ->
+                viewModel.selectCity(item)
+                onCitySelected()
+            },
             onRetry = viewModel::retry,
             contentPadding = contentPadding,
         )
@@ -148,7 +151,7 @@ fun SearchContent(
     onSelectFilter: (SearchFilter) -> Unit,
     onToggleCurrentLocation: () -> Unit,
     onToggleFavorite: (CitySearchItem) -> Unit,
-    onSelectCity: (City) -> Unit,
+    onSelectCity: (CitySearchItem) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
@@ -227,7 +230,7 @@ fun SearchContent(
                         items(state.data.results, key = { it.city.id }) { item ->
                             CitySearchCard(
                                 item = item,
-                                onClick = { onSelectCity(item.city) },
+                                onClick = { onSelectCity(item) },
                                 onToggleFavorite = { onToggleFavorite(item) },
                                 modifier = Modifier.animateItem(),
                             )

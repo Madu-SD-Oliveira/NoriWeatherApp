@@ -6,13 +6,13 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
-import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.thebugbusters.noriweatherapp.auth.SessionManager
 import com.thebugbusters.noriweatherapp.domain.model.AiInterest
 import com.thebugbusters.noriweatherapp.domain.model.AppTheme
+import com.thebugbusters.noriweatherapp.domain.model.City
 import com.thebugbusters.noriweatherapp.domain.model.TemperatureUnit
 import com.thebugbusters.noriweatherapp.domain.model.TextSize
 import com.thebugbusters.noriweatherapp.domain.model.UserPreferences
@@ -23,7 +23,30 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import java.io.IOException
+
+private val json = Json { ignoreUnknownKeys = true }
+
+/** Formato salvo da cidade escolhida. Separado de [City] para o domínio não depender de serialização. */
+@Serializable
+private data class StoredCity(
+    val id: Long,
+    val name: String,
+    val region: String? = null,
+    val country: String? = null,
+    val latitude: Double,
+    val longitude: Double,
+    val timezone: String? = null,
+) {
+    fun toCity() = City(id, name, region, country, latitude, longitude, timezone)
+
+    companion object {
+        fun from(city: City) =
+            StoredCity(city.id, city.name, city.region, city.country, city.latitude, city.longitude, city.timezone)
+    }
+}
 
 val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
@@ -57,8 +80,12 @@ class DataStoreSettingsRepository(
         this[Keys.language(owner)] = languageTag
     }
 
-    override suspend fun setSelectedCity(cityId: Long?) = edit { owner ->
-        if (cityId == null) remove(Keys.selectedCityId(owner)) else this[Keys.selectedCityId(owner)] = cityId
+    override suspend fun setSelectedCity(city: City?) = edit { owner ->
+        if (city == null) {
+            remove(Keys.selectedCity(owner))
+        } else {
+            this[Keys.selectedCity(owner)] = json.encodeToString(StoredCity.serializer(), StoredCity.from(city))
+        }
     }
 
     override suspend fun setAiInterests(interests: Set<AiInterest>) = edit { owner ->
@@ -80,13 +107,17 @@ class DataStoreSettingsRepository(
             unit = enumOrDefault(this[Keys.unit(owner)], defaults.unit),
             textSize = enumOrDefault(this[Keys.fontScale(owner)], defaults.textSize),
             languageTag = this[Keys.language(owner)] ?: defaults.languageTag,
-            selectedCityId = this[Keys.selectedCityId(owner)],
+            selectedCity = this[Keys.selectedCity(owner)]?.let(::decodeCity),
             aiInterests = this[Keys.aiPreferences(owner)]
                 ?.mapNotNullTo(mutableSetOf()) { name -> AiInterest.entries.firstOrNull { it.name == name } }
                 ?: defaults.aiInterests,
             theme = enumOrDefault(this[Keys.themeMode(owner)], defaults.theme),
         )
     }
+
+    /** Valor corrompido ou de outra versão: volta ao automático em vez de quebrar. */
+    private fun decodeCity(value: String): City? =
+        runCatching { json.decodeFromString(StoredCity.serializer(), value).toCity() }.getOrNull()
 
     private inline fun <reified E : Enum<E>> enumOrDefault(name: String?, default: E): E =
         enumValues<E>().firstOrNull { it.name == name } ?: default
@@ -95,7 +126,8 @@ class DataStoreSettingsRepository(
         fun unit(owner: String) = stringPreferencesKey("${owner}_unit")
         fun fontScale(owner: String) = stringPreferencesKey("${owner}_fontScale")
         fun language(owner: String) = stringPreferencesKey("${owner}_language")
-        fun selectedCityId(owner: String) = longPreferencesKey("${owner}_selectedCityId")
+        /** A cidade inteira em JSON: a previsão precisa das coordenadas, não só do id. */
+        fun selectedCity(owner: String) = stringPreferencesKey("${owner}_selectedCity")
         fun aiPreferences(owner: String) = stringSetPreferencesKey("${owner}_aiPreferences")
         fun themeMode(owner: String) = stringPreferencesKey("${owner}_themeMode")
     }

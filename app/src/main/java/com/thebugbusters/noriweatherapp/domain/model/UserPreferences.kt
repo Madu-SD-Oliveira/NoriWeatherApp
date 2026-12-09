@@ -13,7 +13,8 @@ data class UserPreferences(
     val unit: TemperatureUnit = TemperatureUnit.CELSIUS,
     val textSize: TextSize = TextSize.DEFAULT,
     val languageTag: String = DEFAULT_LANGUAGE_TAG,
-    val selectedCityId: Long? = null,
+    /** Cidade escolhida na Busca ou nas Favoritas; `null` segue a localização do aparelho. */
+    val selectedCity: City? = null,
     val aiInterests: Set<AiInterest> = emptySet(),
     val theme: AppTheme = AppTheme.SYSTEM,
 ) {

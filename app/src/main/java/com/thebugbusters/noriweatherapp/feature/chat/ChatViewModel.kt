@@ -10,7 +10,7 @@ import com.thebugbusters.noriweatherapp.ai.WeatherContextBuilder
 import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.core.common.ErrorType
 import com.thebugbusters.noriweatherapp.core.common.UiState
-import com.thebugbusters.noriweatherapp.domain.model.DefaultCity
+import com.thebugbusters.noriweatherapp.domain.city.ActiveCityResolver
 import com.thebugbusters.noriweatherapp.domain.repository.SettingsRepository
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
 import kotlinx.coroutines.CancellationException
@@ -33,6 +33,7 @@ class ChatViewModel(
     private val weatherRepository: WeatherRepository,
     private val settingsRepository: SettingsRepository,
     private val contextBuilder: WeatherContextBuilder,
+    private val activeCityResolver: ActiveCityResolver,
 ) : ViewModel() {
 
     private val messages = MutableStateFlow<List<ChatMessage>>(emptyList())
@@ -56,8 +57,8 @@ class ChatViewModel(
 
         viewModelScope.launch {
             try {
-                // TODO(fase 4): cidade escolhida pelo usuário em vez da cidade padrão.
-                val weather = when (val result = weatherRepository.observeWeather(DefaultCity).first()) {
+                val city = activeCityResolver.current()
+                val weather = when (val result = weatherRepository.observeWeather(city).first()) {
                     is DataResult.Success -> result
                     is DataResult.Failure -> {
                         failure.value = result.error

@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -101,6 +102,7 @@ private val CityTemperatureStyle = HeroTemperatureStyle.copy(
 fun FavoritesScreen(
     contentPadding: PaddingValues,
     onSearchCities: () -> Unit,
+    onCitySelected: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel = koinViewModel(),
 ) {
@@ -149,6 +151,10 @@ fun FavoritesScreen(
                 is UiState.Success -> FavoritesList(
                     state = state.data,
                     onAdd = onSearchCities,
+                    onOpen = { city ->
+                        viewModel.select(city)
+                        onCitySelected()
+                    },
                     onRemove = onRemove,
                     contentPadding = contentPadding,
                 )
@@ -172,6 +178,7 @@ fun FavoritesScreen(
 private fun FavoritesList(
     state: FavoritesUiState,
     onAdd: () -> Unit,
+    onOpen: (City) -> Unit,
     onRemove: (City) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -215,6 +222,7 @@ private fun FavoritesList(
                     item = item,
                     scaleMin = scaleMin,
                     scaleMax = scaleMax,
+                    onOpen = { onOpen(item.city) },
                     onRemove = { onRemove(item.city) },
                 )
             }
@@ -304,6 +312,7 @@ private fun FavoriteCard(
     item: FavoriteItem,
     scaleMin: Int?,
     scaleMax: Int?,
+    onOpen: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -320,11 +329,15 @@ private fun FavoriteCard(
         stringResource(R.string.favorite_row_loading_description, item.city.name)
     }
     val removeLabel = stringResource(R.string.favorite_remove, item.city.name)
+    val openLabel = stringResource(R.string.favorite_open)
     val glow = item.condition.glowColor()
 
     NoriCard(
+        onClick = onOpen,
         modifier = modifier.clearAndSetSemantics {
             contentDescription = description
+            // clearAndSetSemantics apaga o clique do cartão: o leitor de tela recebe de novo aqui.
+            onClick(label = openLabel) { onOpen(); true }
             customActions = listOf(CustomAccessibilityAction(removeLabel) { onRemove(); true })
         },
     ) {
@@ -492,6 +505,7 @@ private fun FavoritesListPreview() {
                 ),
             ),
             onAdd = {},
+            onOpen = {},
             onRemove = {},
             contentPadding = PaddingValues(),
         )
