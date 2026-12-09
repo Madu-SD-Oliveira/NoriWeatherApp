@@ -10,12 +10,10 @@ import com.thebugbusters.noriweatherapp.data.local.dto.toCacheDto
 import com.thebugbusters.noriweatherapp.data.local.dto.toDomainWeather
 import com.thebugbusters.noriweatherapp.data.local.entity.WeatherCacheEntity
 import com.thebugbusters.noriweatherapp.data.remote.api.AirQualityApi
-import com.thebugbusters.noriweatherapp.data.remote.api.MetarApi
 import com.thebugbusters.noriweatherapp.data.remote.api.WeatherApi
 import com.thebugbusters.noriweatherapp.data.remote.api.decodeForecastList
 import com.thebugbusters.noriweatherapp.data.remote.dto.AirQualityResponseDto
 import com.thebugbusters.noriweatherapp.data.remote.dto.WeatherForecastResponseDto
-import com.thebugbusters.noriweatherapp.data.remote.dto.toReading
 import com.thebugbusters.noriweatherapp.data.remote.mapper.mapWmoCodeToWeatherCondition
 import com.thebugbusters.noriweatherapp.domain.model.AirQuality
 import com.thebugbusters.noriweatherapp.domain.model.City
@@ -23,7 +21,6 @@ import com.thebugbusters.noriweatherapp.domain.model.CurrentSnapshot
 import com.thebugbusters.noriweatherapp.domain.model.CurrentWeather
 import com.thebugbusters.noriweatherapp.domain.model.DailyForecast
 import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
-import com.thebugbusters.noriweatherapp.domain.model.StationReading
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
 import com.thebugbusters.noriweatherapp.domain.rules.ObservedTemperature
@@ -40,18 +37,14 @@ import kotlinx.serialization.encodeToString
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.util.Locale
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.max
 
 class WeatherRepositoryImpl(
     private val weatherApi: WeatherApi,
     private val airQualityApi: AirQualityApi,
     private val weatherCacheDao: WeatherCacheDao,
     private val dispatchers: AppDispatchers,
-    /** `null` desliga a medição das estações (a temperatura fica a do modelo). */
-    private val metarApi: MetarApi? = null,
+    /** `null` desliga a medição das estações (temperatura e condição ficam as do modelo). */
+    private val stations: StationReadingsSource? = null,
 ) : WeatherRepository {
 
     /**
@@ -99,23 +92,30 @@ class WeatherRepositoryImpl(
     override suspend fun currentConditions(cities: List<City>): DataResult<Map<Long, CurrentSnapshot>> {
         if (cities.isEmpty()) return DataResult.Success(emptyMap())
         return runCatchingData {
-            val response = withContext(dispatchers.io) {
-                weatherApi.getCurrentForMany(
-                    latitudes = cities.joinToString(",") { it.latitude.toString() },
-                    longitudes = cities.joinToString(",") { it.longitude.toString() },
-                )
+            val (response, readings) = withContext(dispatchers.io) {
+                coroutineScope {
+                    val readings = async {
+                        stations?.nearAll(cities.map { it.latitude to it.longitude })
+                    }
+                    val response = weatherApi.getCurrentForMany(
+                        latitudes = cities.joinToString(",") { it.latitude.toString() },
+                        longitudes = cities.joinToString(",") { it.longitude.toString() },
+                    )
+                    response to readings.await()
+                }
             }
+            val now = Instant.now()
             val forecasts = NetworkJson.decodeForecastList(response)
             // A resposta segue a ordem das coordenadas; tamanho diferente é resposta inesperada.
             if (forecasts.size != cities.size) {
                 throw SerializationException("Esperava ${cities.size} cidades e vieram ${forecasts.size}")
             }
             cities.zip(forecasts)
-                .mapNotNull { (city, forecast) ->
+                .mapIndexedNotNull { index, (city, forecast) ->
                     // Sem temperatura ou condição, a cidade fica sem valor: melhor que 0 °C inventado.
-                    val current = forecast.current ?: return@mapNotNull null
-                    val temperature = current.temperature ?: return@mapNotNull null
-                    val code = current.weatherCode ?: return@mapNotNull null
+                    val current = forecast.current ?: return@mapIndexedNotNull null
+                    val temperature = current.temperature ?: return@mapIndexedNotNull null
+                    val code = current.weatherCode ?: return@mapIndexedNotNull null
                     val localTime = current.time?.let(::parseDateTime)
                     val daily = forecast.daily
                     val todayIndex = localTime?.toLocalDate()?.toString()
@@ -139,6 +139,14 @@ class WeatherRepositoryImpl(
                                 localTime,
                             )
                         },
+                    ).withObservation(
+                        ObservedTemperature.pick(
+                            readings = readings?.getOrNull(index).orEmpty(),
+                            latitude = city.latitude,
+                            longitude = city.longitude,
+                            elevation = forecast.elevation,
+                            now = now,
+                        ),
                     )
                 }
                 .toMap()
@@ -155,7 +163,9 @@ class WeatherRepositoryImpl(
                 as? DataResult.Success)?.data
         }
 
-        val readingsDeferred = async(dispatchers.io) { stationReadings(city) }
+        val readingsDeferred = async(dispatchers.io) {
+            stations?.near(city.latitude, city.longitude).orEmpty()
+        }
 
         val forecast = forecastDeferred.await()
         val weather = mapToDomainWeather(city, forecast, airQualityDeferred.await())
@@ -167,25 +177,6 @@ class WeatherRepositoryImpl(
             now = weather.fetchedAt,
         )
         weather.withObservation(observation)
-    }
-
-    /**
-     * Boletins das estações em volta da cidade. São opcionais: sem estação, sem internet ou com
-     * resposta estranha, fica a temperatura do modelo (o cancelamento é repassado).
-     */
-    private suspend fun stationReadings(city: City): List<StationReading> {
-        val api = metarApi ?: return emptyList()
-        val latDelta = ObservedTemperature.MAX_DISTANCE_KM / KM_PER_DEGREE
-        // Perto dos polos o grau de longitude encolhe; o máximo evita dividir por quase zero.
-        val lonDelta = latDelta / max(abs(cos(Math.toRadians(city.latitude))), MIN_COS_LATITUDE)
-        val bbox = listOf(
-            (city.latitude - latDelta).coerceAtLeast(-90.0),
-            city.longitude - lonDelta,
-            (city.latitude + latDelta).coerceAtMost(90.0),
-            city.longitude + lonDelta,
-        ).joinToString(",") { String.format(Locale.US, "%.3f", it) }
-        val result = runCatchingData { api.getMetars(bbox).orEmpty().mapNotNull { it.toReading() } }
-        return (result as? DataResult.Success)?.data.orEmpty()
     }
 
     private fun mapToDomainWeather(
@@ -260,7 +251,5 @@ class WeatherRepositoryImpl(
 
     private companion object {
         private const val CACHE_STALE_THRESHOLD_MS = 30 * 60 * 1000L // 30 minutos
-        private const val KM_PER_DEGREE = 111.0
-        private const val MIN_COS_LATITUDE = 0.1
     }
 }

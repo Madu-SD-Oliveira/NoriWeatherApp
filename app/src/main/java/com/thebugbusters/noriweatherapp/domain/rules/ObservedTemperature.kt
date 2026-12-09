@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.domain.rules
 
+import com.thebugbusters.noriweatherapp.domain.model.CurrentSnapshot
 import com.thebugbusters.noriweatherapp.domain.model.StationObservation
 import com.thebugbusters.noriweatherapp.domain.model.StationReading
 import com.thebugbusters.noriweatherapp.domain.model.Weather
@@ -79,6 +80,7 @@ object ObservedTemperature {
                     temperature = reading.temperature,
                     observedAt = reading.observedAt,
                     distanceKm = distance,
+                    condition = reading.condition,
                 )
             }
 
@@ -93,9 +95,9 @@ object ObservedTemperature {
 }
 
 /**
- * Troca a temperatura atual pela medida em [observation]. A sensação térmica acompanha a
- * diferença; a hora atual da previsão horária (o "Agora" da lista) passa a mostrar o medido; e a
- * máxima e a mínima de hoje se ajustam para não ficarem abaixo ou acima do que foi medido.
+ * Troca a temperatura e a condição atuais pelas medidas em [observation]. A sensação térmica
+ * acompanha a diferença; a hora atual da previsão horária (o "Agora" da lista) passa a mostrar o
+ * medido; e a máxima e a mínima de hoje se ajustam para não ficarem abaixo ou acima do medido.
  */
 fun Weather.withObservation(observation: StationObservation?): Weather {
     if (observation == null) return this
@@ -107,6 +109,7 @@ fun Weather.withObservation(observation: StationObservation?): Weather {
         current = current.copy(
             temperature = observation.temperature,
             feelsLike = current.feelsLike + delta,
+            condition = observation.condition ?: current.condition,
             observation = observation,
         ),
         hourly = hourly.map { hour ->
@@ -115,6 +118,7 @@ fun Weather.withObservation(observation: StationObservation?): Weather {
             } else {
                 hour.copy(
                     temperature = observation.temperature,
+                    condition = observation.condition ?: hour.condition,
                     feelsLike = hour.feelsLike?.plus(observation.temperature - hour.temperature),
                 )
             }
@@ -129,5 +133,17 @@ fun Weather.withObservation(observation: StationObservation?): Weather {
                 )
             }
         },
+    )
+}
+
+/** O mesmo que [Weather.withObservation], para o resumo de uma cidade (Busca e Favoritas). */
+fun CurrentSnapshot.withObservation(observation: StationObservation?): CurrentSnapshot {
+    if (observation == null) return this
+    return copy(
+        temperature = observation.temperature,
+        condition = observation.condition ?: condition,
+        min = min?.let { min(it, observation.temperature) },
+        max = max?.let { max(it, observation.temperature) },
+        observation = observation,
     )
 }

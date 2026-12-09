@@ -1,6 +1,7 @@
 package com.thebugbusters.noriweatherapp.data.remote.dto
 
 import com.thebugbusters.noriweatherapp.domain.model.StationReading
+import com.thebugbusters.noriweatherapp.domain.rules.metarCondition
 import kotlinx.serialization.Serializable
 import java.time.Instant
 
@@ -17,6 +18,10 @@ data class MetarDto(
     val lon: Double? = null,
     /** Em metros. */
     val elev: Double? = null,
+    /** Tempo presente, ex.: "+TSRA HZ", "VCSH". */
+    val wxString: String? = null,
+    /** Maior cobertura de nuvens: CLR, FEW, SCT, BKN, OVC, CAVOK… */
+    val cover: String? = null,
 )
 
 /** Boletim sem estação, posição, hora ou temperatura não serve: vira `null`. */
@@ -28,4 +33,5 @@ fun MetarDto.toReading(): StationReading? = StationReading(
     elevation = elev,
     temperature = temp ?: return null,
     observedAt = Instant.ofEpochSecond(obsTime ?: return null),
+    condition = metarCondition(wxString, cover),
 )

@@ -1,6 +1,7 @@
 package com.thebugbusters.noriweatherapp.domain.rules
 
 import com.thebugbusters.noriweatherapp.domain.model.City
+import com.thebugbusters.noriweatherapp.domain.model.CurrentSnapshot
 import com.thebugbusters.noriweatherapp.domain.model.CurrentWeather
 import com.thebugbusters.noriweatherapp.domain.model.DailyForecast
 import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
@@ -130,5 +131,46 @@ class ObservedTemperatureTest {
         assertEquals(23.0, result.daily[1].tempMax, 0.0)
         assertEquals(observation, result.current.observation)
         assertSame(weather, weather.withObservation(null))
+    }
+
+    @Test
+    fun `condicao medida substitui a do modelo, e sem condicao fica a do modelo`() {
+        val zone = ZoneId.of("America/Sao_Paulo")
+        val weather = Weather(
+            city = City(1L, "São Paulo", null, "Brasil", -23.55, -46.63, zone.id),
+            current = CurrentWeather(23.7, 25.4, WeatherCondition.THUNDERSTORM, true, 80, 10.0, null, null, null),
+            hourly = listOf(
+                HourlyForecast(
+                    LocalDateTime.now(zone).truncatedTo(ChronoUnit.HOURS), 23.0, 80, WeatherCondition.THUNDERSTORM, 1.0,
+                ),
+            ),
+            daily = emptyList(),
+            airQuality = null,
+            fetchedAt = now,
+        )
+        val cloudy = StationObservation("SBSP", "Congonhas", 24.0, now, 9.0, WeatherCondition.CLOUDY)
+
+        val result = weather.withObservation(cloudy)
+
+        assertEquals(WeatherCondition.CLOUDY, result.current.condition)
+        assertEquals(WeatherCondition.CLOUDY, result.hourly.single().condition)
+        assertEquals(
+            WeatherCondition.THUNDERSTORM,
+            weather.withObservation(cloudy.copy(condition = null)).current.condition,
+        )
+    }
+
+    @Test
+    fun `resumo da cidade recebe temperatura, condicao e ajusta minima e maxima`() {
+        val snapshot = CurrentSnapshot(22.4, WeatherCondition.THUNDERSTORM, isDay = true, min = 19.0, max = 23.0)
+        val observation = StationObservation("SBSP", "Congonhas", 24.0, now, 9.0, WeatherCondition.CLOUDY)
+
+        val result = snapshot.withObservation(observation)
+
+        assertEquals(24.0, result.temperature, 0.0)
+        assertEquals(WeatherCondition.CLOUDY, result.condition)
+        assertEquals(24.0, result.max!!, 0.0)
+        assertEquals(19.0, result.min!!, 0.0)
+        assertSame(snapshot, snapshot.withObservation(null))
     }
 }

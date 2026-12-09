@@ -102,7 +102,8 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
   - Feito com `AndroidLocationRepository` (`LocationManager` do sistema, sem Play Services, e nome da cidade pelo `Geocoder`): chip «Local atual» na Busca e cidade automática da tela Clima. A permissão é pedida pela Busca; a tela Clima só usa se já foi dada.
 - [x] Cidade escolhida no DataStore (Busca e Favoritas), com a ordem escolhida → localização → São Paulo (`ActiveCityResolver`)
 - [x] Temperatura de agora medida pela estação mais próxima (METAR do Aviation Weather Center): até 25 km, até 90 min e até 300 m de diferença de altitude; idade pesa como distância (10 min = 1 km). Sensação, "Agora" das próximas horas e máxima e mínima de hoje acompanham (`ObservedTemperature`)
-  - Falta: Busca e Favoritas (hoje com a previsão do modelo) e a condição do tempo (ícone) pela medição
+  - Busca e Favoritas também usam a medição (`StationReadingsSource`: uma consulta por cidade, 6 em paralelo, cache de 5 min, limite de 5 s com resultado parcial)
+  - Condição do tempo pelo boletim (`metarCondition`): TS, SN, RA/SH, DZ, FG e cobertura de nuvens; VC e RE não contam
 - [ ] Configurações no DataStore: unidade, tamanho da fonte, idioma, `aiPreferences`, `themeMode`, ligados ao tema
 - [ ] Atribuição ao Open-Meteo em Configurações
 

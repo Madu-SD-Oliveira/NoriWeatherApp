@@ -27,6 +27,7 @@ import com.thebugbusters.noriweatherapp.data.repository.DataStoreSettingsReposit
 import com.thebugbusters.noriweatherapp.data.repository.AndroidLocationRepository
 import com.thebugbusters.noriweatherapp.data.repository.GeocodingRepositoryImpl
 import com.thebugbusters.noriweatherapp.data.repository.RoomFavoritesRepository
+import com.thebugbusters.noriweatherapp.data.repository.StationReadingsSource
 import com.thebugbusters.noriweatherapp.data.repository.WeatherRepositoryImpl
 import com.thebugbusters.noriweatherapp.data.repository.settingsDataStore
 import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
@@ -93,7 +94,8 @@ val authModule = module {
  * DataStore e localização pelo LocationManager do sistema.
  */
 val dataModule = module {
-    single<WeatherRepository> { WeatherRepositoryImpl(get(), get(), get(), get(), metarApi = get()) }
+    single { StationReadingsSource(get()) }
+    single<WeatherRepository> { WeatherRepositoryImpl(get(), get(), get(), get(), stations = get()) }
     single<GeocodingRepository> { GeocodingRepositoryImpl(get(), get()) }
     single<FavoritesRepository> { RoomFavoritesRepository(get(), get()) }
     single<LocationRepository> { AndroidLocationRepository(androidContext(), get(), get()) }

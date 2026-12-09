@@ -47,6 +47,7 @@ data class StationObservationCacheDto(
     val temperature: Double,
     val observedAtEpochMillis: Long,
     val distanceKm: Double,
+    val condition: String? = null,
 )
 
 @Serializable
@@ -119,6 +120,7 @@ fun Weather.toCacheDto(): WeatherCacheDto = WeatherCacheDto(
             temperature = it.temperature,
             observedAtEpochMillis = it.observedAt.toEpochMilli(),
             distanceKm = it.distanceKm,
+            condition = it.condition?.name,
         )
     },
 )
@@ -150,6 +152,7 @@ fun WeatherCacheDto.toDomainWeather(): Weather = Weather(
                 temperature = it.temperature,
                 observedAt = Instant.ofEpochMilli(it.observedAtEpochMillis),
                 distanceKm = it.distanceKm,
+                condition = it.condition?.let { name -> runCatching { WeatherCondition.valueOf(name) }.getOrNull() },
             )
         },
     ),
