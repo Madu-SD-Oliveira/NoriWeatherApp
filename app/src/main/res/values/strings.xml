@@ -87,6 +87,57 @@
     <string name="rain_chance">%1$d%%</string>
     <string name="weekly_row_description">%1$s: %2$s, chuva %3$d%%, mínima %4$d°, máxima %5$d°</string>
 
+    <!-- Detalhes do clima -->
+    <string name="details_title">Detalhes do clima</string>
+    <string name="details_subtitle">%1$s • Hoje, %2$s</string>
+    <string name="details_temperature">%1$d°C</string>
+    <string name="details_back">Voltar</string>
+    <string name="details_unavailable">—</string>
+    <string name="details_humidity">Umidade relativa</string>
+    <string name="details_percent">%1$d%%</string>
+    <string name="details_dew_point">Ponto de orvalho %1$d°</string>
+    <string name="details_wind">Vento e rajadas</string>
+    <string name="details_speed_kmh">%1$d km/h</string>
+    <string name="details_gusts">Rajadas %1$d km/h</string>
+    <string name="details_pressure">Pressão atmosférica</string>
+    <string name="details_pressure_hpa">%1$d hPa</string>
+    <string name="details_visibility">Visibilidade</string>
+    <string name="details_distance_km">%1$d km</string>
+    <string name="details_distance_km_decimal">%1$.1f km</string>
+    <string name="details_air_quality">Qualidade do ar</string>
+    <string name="details_aqi_value">%1$s (IQA %2$d)</string>
+    <string name="details_sunrise">Nascer do sol</string>
+    <string name="details_sunset">Pôr do sol</string>
+    <string name="direction_north">Norte</string>
+    <string name="direction_northeast">Nordeste</string>
+    <string name="direction_east">Leste</string>
+    <string name="direction_southeast">Sudeste</string>
+    <string name="direction_south">Sul</string>
+    <string name="direction_southwest">Sudoeste</string>
+    <string name="direction_west">Oeste</string>
+    <string name="direction_northwest">Noroeste</string>
+    <string name="pressure_rising">Em alta</string>
+    <string name="pressure_rising_slightly">Em alta leve</string>
+    <string name="pressure_steady">Estável</string>
+    <string name="pressure_falling_slightly">Em queda leve</string>
+    <string name="pressure_falling">Em queda</string>
+    <string name="visibility_excellent">Visibilidade excelente</string>
+    <string name="visibility_good">Boa visibilidade</string>
+    <string name="visibility_light_fog">Neblina leve</string>
+    <string name="visibility_dense_fog">Neblina densa</string>
+    <string name="aqi_good">Boa</string>
+    <string name="aqi_moderate">Moderada</string>
+    <string name="aqi_unhealthy_sensitive">Ruim para sensíveis</string>
+    <string name="aqi_unhealthy">Ruim</string>
+    <string name="aqi_very_unhealthy">Muito ruim</string>
+    <string name="aqi_hazardous">Perigosa</string>
+    <string name="aqi_good_advice">Ar limpo para caminhadas e corridas ao ar livre.</string>
+    <string name="aqi_moderate_advice">Ar aceitável. Pessoas sensíveis devem evitar esforço prolongado.</string>
+    <string name="aqi_unhealthy_sensitive_advice">Crianças, idosos e pessoas com asma devem reduzir atividades ao ar livre.</string>
+    <string name="aqi_unhealthy_advice">Evite esforço prolongado ao ar livre.</string>
+    <string name="aqi_very_unhealthy_advice">Evite atividades ao ar livre e mantenha as janelas fechadas.</string>
+    <string name="aqi_hazardous_advice">Fique em ambientes fechados sempre que possível.</string>
+
     <!-- Condições -->
     <string name="condition_sunny">Ensolarado</string>
     <string name="condition_partly_cloudy">Parcialmente nublado</string>

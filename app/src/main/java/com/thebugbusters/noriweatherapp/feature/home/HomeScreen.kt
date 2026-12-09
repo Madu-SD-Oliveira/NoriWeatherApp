@@ -52,7 +52,7 @@ fun HomeScreen(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenWeekDetails: (city: String) -> Unit,
+    onOpenWeekDetails: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: HomeViewModel = koinViewModel(),
@@ -96,7 +96,7 @@ fun HomeScreen(
                 onSelectHour = viewModel::selectHour,
                 onToggleTheme = onToggleTheme,
                 onOpenSettings = onOpenSettings,
-                onOpenWeekDetails = { onOpenWeekDetails(state.data.city) },
+                onOpenWeekDetails = onOpenWeekDetails,
                 contentPadding = contentPadding,
             )
         }

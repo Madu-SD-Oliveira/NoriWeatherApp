@@ -7,6 +7,9 @@ import kotlinx.serialization.Serializable
 
 sealed interface WeatherRoute {
     @Serializable
+    data object WeatherGraph : WeatherRoute
+
+    @Serializable
     data object Home : WeatherRoute
 
     @Serializable
@@ -19,9 +22,7 @@ sealed interface WeatherRoute {
     data object AiChat : WeatherRoute
 
     @Serializable
-    data class WeatherDetails(
-        val locationName: String,
-    ) : WeatherRoute
+    data object WeatherDetails : WeatherRoute
 
     @Serializable
     data object Settings : WeatherRoute
@@ -35,7 +36,7 @@ data class TopLevelDestination(
 
 val topLevelDestinations = listOf(
     TopLevelDestination(
-        route = WeatherRoute.Home,
+        route = WeatherRoute.WeatherGraph,
         labelRes = R.string.nav_weather,
         iconRes = R.drawable.ic_partly_cloudy_day_fill1,
     ),
