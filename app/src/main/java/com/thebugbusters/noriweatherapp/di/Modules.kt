@@ -4,8 +4,11 @@ import androidx.room.Room
 import com.thebugbusters.noriweatherapp.AppViewModel
 import com.thebugbusters.noriweatherapp.BuildConfig
 import com.thebugbusters.noriweatherapp.ai.AiAssistant
+import com.thebugbusters.noriweatherapp.ai.FallbackAssistant
 import com.thebugbusters.noriweatherapp.ai.RuleBasedAssistant
 import com.thebugbusters.noriweatherapp.ai.WeatherContextBuilder
+import com.thebugbusters.noriweatherapp.ai.gemini.AndroidAppIdentity
+import com.thebugbusters.noriweatherapp.ai.gemini.GeminiAssistant
 import com.thebugbusters.noriweatherapp.auth.AuthRepository
 import com.thebugbusters.noriweatherapp.auth.GuestAuthRepository
 import com.thebugbusters.noriweatherapp.auth.SessionManager
@@ -39,7 +42,9 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import okhttp3.OkHttpClient
 import retrofit2.Retrofit
+import java.util.concurrent.TimeUnit
 
 /** Nomes dos clientes Retrofit, um por host da Open-Meteo. */
 object RetrofitQualifiers {
@@ -91,11 +96,32 @@ val dataModule = module {
     single<SettingsRepository> { DataStoreSettingsRepository(androidContext().settingsDataStore, get()) }
 }
 
-/** Trocar por `FallbackAssistant(GeminiAssistant(...), RuleBasedAssistant())` na fase 5. */
+/**
+ * Com `GEMINI_API_KEY` no `local.properties`, o chat usa o Gemini e cai para as regras se ele
+ * falhar. Sem chave, usa só as regras.
+ */
 val aiModule = module {
-    single<AiAssistant> { RuleBasedAssistant() }
+    single<AiAssistant> {
+        val rules = RuleBasedAssistant()
+        if (BuildConfig.GEMINI_API_KEY.isBlank()) return@single rules
+        val identity = AndroidAppIdentity(androidContext())
+        val gemini = GeminiAssistant(
+            // Respostas em streaming demoram mais que a Open-Meteo para começar.
+            client = get<OkHttpClient>().newBuilder()
+                .readTimeout(GEMINI_READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .build(),
+            json = get(),
+            apiKey = BuildConfig.GEMINI_API_KEY,
+            model = BuildConfig.GEMINI_MODEL,
+            ioDispatcher = get<AppDispatchers>().io,
+            appHeaders = { identity.headers },
+        )
+        FallbackAssistant(primary = gemini, fallback = rules)
+    }
     singleOf(::WeatherContextBuilder)
 }
+
+private const val GEMINI_READ_TIMEOUT_SECONDS = 30L
 
 val viewModelModule = module {
     viewModelOf(::AppViewModel)
