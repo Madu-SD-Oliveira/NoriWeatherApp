@@ -6,6 +6,7 @@ import com.thebugbusters.noriweatherapp.core.common.ErrorType
 import com.thebugbusters.noriweatherapp.core.common.UiState
 import com.thebugbusters.noriweatherapp.data.fake.FakeCities
 import com.thebugbusters.noriweatherapp.data.fake.FakeFavoritesRepository
+import com.thebugbusters.noriweatherapp.data.fake.FakeWeatherRepository
 import com.thebugbusters.noriweatherapp.domain.model.City
 import com.thebugbusters.noriweatherapp.domain.repository.GeocodingRepository
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +46,7 @@ class SearchViewModelTest {
 
     @Test
     fun `digitar rapido busca so o ultimo texto`() = runTest(dispatcher) {
-        val viewModel = SearchViewModel(geocoding, FakeFavoritesRepository(), SavedStateHandle())
+        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), SavedStateHandle())
         backgroundScope.launch { viewModel.uiState.collect {} }
 
         viewModel.onQueryChange("Sa")
@@ -58,24 +59,24 @@ class SearchViewModelTest {
         assertEquals(listOf("São Paulo"), geocoding.queries)
         val state = viewModel.uiState.value
         assertTrue(state is UiState.Success)
-        assertEquals("São Paulo", (state as UiState.Success).data.single().city.name)
+        assertEquals("São Paulo", (state as UiState.Success).data.results.single().city.name)
     }
 
     @Test
     fun `resultado marca cidades que ja sao favoritas`() = runTest(dispatcher) {
-        val viewModel = SearchViewModel(geocoding, FakeFavoritesRepository(), SavedStateHandle())
+        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), SavedStateHandle())
         backgroundScope.launch { viewModel.uiState.collect {} }
 
         viewModel.onQueryChange("São Paulo")
         advanceUntilIdle()
 
-        val item = (viewModel.uiState.value as UiState.Success).data.single()
+        val item = (viewModel.uiState.value as UiState.Success).data.results.single()
         assertTrue(item.isFavorite)
     }
 
     @Test
     fun `texto curto nao busca e fica vazio`() = runTest(dispatcher) {
-        val viewModel = SearchViewModel(geocoding, FakeFavoritesRepository(), SavedStateHandle())
+        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), SavedStateHandle())
         backgroundScope.launch { viewModel.uiState.collect {} }
 
         viewModel.onQueryChange("S")
@@ -88,7 +89,7 @@ class SearchViewModelTest {
     @Test
     fun `erro da busca vira estado de erro`() = runTest(dispatcher) {
         geocoding.failWith = ErrorType.NoInternet
-        val viewModel = SearchViewModel(geocoding, FakeFavoritesRepository(), SavedStateHandle())
+        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), SavedStateHandle())
         backgroundScope.launch { viewModel.uiState.collect {} }
 
         viewModel.onQueryChange("Recife")

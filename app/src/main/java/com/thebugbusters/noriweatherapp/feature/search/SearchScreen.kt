@@ -1,86 +1,164 @@
 package com.thebugbusters.noriweatherapp.feature.search
 
+import CitySearchCard
+import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.common.UiState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.EmptyState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.ErrorState
+import com.thebugbusters.noriweatherapp.core.designsystem.component.SkeletonBlock
+import androidx.compose.ui.semantics.contentDescription
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
-import org.koin.compose.viewmodel.koinViewModel
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
+import com.thebugbusters.noriweatherapp.domain.model.City
+import com.thebugbusters.noriweatherapp.feature.home.SkyCondition
+import com.thebugbusters.noriweatherapp.feature.search.components.SearchBarField
+import com.thebugbusters.noriweatherapp.feature.search.components.SearchFilterRow
+import com.thebugbusters.noriweatherapp.feature.search.components.SearchHeader
+import org.koin.androidx.compose.koinViewModel
 
-/**
- * Busca de cidades (esqueleto funcional da fase 1).
- * O visual final do protótipo entra na fase 2 com o Dev Funcionalidades.
- */
 @Composable
 fun SearchScreen(
     contentPadding: PaddingValues,
+    onSelectCity: (City) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SearchViewModel = koinViewModel(),
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val spacing = NoriTheme.spacing
 
-    Column(
+    SearchContent(
+        query = query,
+        uiState = uiState,
+        onQueryChange = viewModel::onQueryChange,
+        onSelectFilter = viewModel::selectFilter,
+        onSelectCurrentLocation = viewModel::selectCurrentLocation,
+        onOpenFilters = viewModel::openFilters,
+        onToggleFavorite = viewModel::toggleFavorite,
+        onSelectCity = onSelectCity,
+        onRetry = viewModel::retry,
+        contentPadding = contentPadding,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun SearchContent(
+    query: String,
+    uiState: UiState<SearchUiState>,
+    onQueryChange: (String) -> Unit,
+    onSelectFilter: (SearchFilter) -> Unit,
+    onSelectCurrentLocation: () -> Unit,
+    onOpenFilters: () -> Unit,
+    onToggleFavorite: (CitySearchItem) -> Unit,
+    onSelectCity: (City) -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+) {
+    val spacing = NoriTheme.spacing
+    val currentState = (uiState as? UiState.Success)?.data ?: SearchUiState(query = query)
+
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(contentPadding)
-            .padding(top = spacing.gutterMd),
+            .background(MaterialTheme.colorScheme.background),
     ) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = viewModel::onQueryChange,
-            label = { Text(stringResource(R.string.search_hint)) },
-            leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
-            singleLine = true,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = spacing.pageMargin),
-        )
-        when (val state = uiState) {
-            UiState.Loading -> LinearProgressIndicator(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = spacing.pageMargin, vertical = spacing.gutterLg),
-            )
-            UiState.Empty -> EmptyState(
-                message = stringResource(
-                    if (query.isBlank()) R.string.search_empty_query else R.string.search_no_results,
+                .height(240.dp)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            NoriTheme.colors.dryStart.copy(alpha = 0.14f),
+                            Color.Transparent,
+                        ),
+                    ),
                 ),
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = contentPadding.calculateTopPadding() + spacing.gutterMd),
+            verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+        ) {
+            SearchHeader(
+                onOpenFilters = onOpenFilters,
+                modifier = Modifier
+                    .padding(horizontal = spacing.pageMargin)
+                    .semantics { heading() },
             )
-            is UiState.Error -> ErrorState(type = state.type, onRetry = viewModel::retry)
-            is UiState.Success -> LazyColumn(
-                contentPadding = PaddingValues(vertical = spacing.gutterMd),
-            ) {
-                items(state.data, key = { it.city.id }) { item ->
-                    SearchResultRow(item = item, onToggleFavorite = { viewModel.toggleFavorite(item) })
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                        modifier = Modifier.padding(horizontal = spacing.pageMargin),
-                    )
+
+            SearchBarField(
+                query = query,
+                onQueryChange = onQueryChange,
+                modifier = Modifier.padding(horizontal = spacing.pageMargin),
+            )
+
+            SearchFilterRow(
+                selectedFilter = currentState.selectedFilter,
+                isCurrentLocationSelected = currentState.isCurrentLocationSelected,
+                onSelectCurrentLocation = onSelectCurrentLocation,
+                onSelectFilter = onSelectFilter,
+            )
+
+            when (val state = uiState) {
+                UiState.Loading -> SearchSkeleton(
+                    modifier = Modifier.padding(horizontal = spacing.pageMargin),
+                )
+                UiState.Empty -> EmptyState(
+                    message = stringResource(
+                        if (query.isBlank()) R.string.search_empty_query else R.string.search_no_results,
+                    ),
+                    modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
+                )
+                is UiState.Error -> ErrorState(
+                    type = state.type,
+                    onRetry = onRetry,
+                    modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
+                )
+                is UiState.Success -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = spacing.pageMargin,
+                        end = spacing.pageMargin,
+                        top = spacing.gutterXs,
+                        bottom = contentPadding.calculateBottomPadding() + spacing.gutterXl,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+                ) {
+                    items(state.data.results, key = { it.city.id }) { item ->
+                        CitySearchCard(
+                            item = item,
+                            onClick = { onSelectCity(item.city) },
+                            onToggleFavorite = { onToggleFavorite(item) },
+                        )
+                    }
                 }
             }
         }
@@ -88,31 +166,97 @@ fun SearchScreen(
 }
 
 @Composable
-private fun SearchResultRow(
-    item: CitySearchItem,
-    onToggleFavorite: () -> Unit,
-) {
-    ListItem(
-        supportingContent = {
-            Text(listOfNotNull(item.city.region, item.city.country).joinToString(", "))
-        },
-        trailingContent = {
-            IconButton(onClick = onToggleFavorite) {
-                Icon(
-                    painter = painterResource(
-                        if (item.isFavorite) R.drawable.ic_bookmark_fill1 else R.drawable.ic_bookmark,
-                    ),
-                    contentDescription = stringResource(
-                        if (item.isFavorite) R.string.favorite_remove else R.string.favorite_add,
-                        item.city.name,
-                    ),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.padding(horizontal = NoriTheme.spacing.gutterSm),
+fun SearchSkeleton(modifier: Modifier = Modifier) {
+    val spacing = NoriTheme.spacing
+    val loadingDescription = stringResource(R.string.loading)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = loadingDescription },
+        verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
     ) {
-        Text(item.city.name)
+        repeat(4) {
+            SkeletonBlock(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(84.dp),
+                shape = MaterialTheme.shapes.extraLarge,
+            )
+        }
+    }
+}
+
+@Preview(name = "SearchSkeleton — Light", showBackground = true)
+@Preview(
+    name = "SearchSkeleton — Dark",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun SearchSkeletonPreview() {
+    NoriWeatherAppTheme {
+        SearchSkeleton(modifier = Modifier.padding(16.dp))
+    }
+}
+
+@Preview(name = "Buscar — claro", showBackground = true, heightDp = 880)
+@Preview(
+    name = "Buscar — escuro",
+    showBackground = true,
+    heightDp = 880,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
+)
+@Composable
+private fun SearchContentPreview() {
+    NoriWeatherAppTheme {
+        SearchContent(
+            query = "São",
+            uiState = UiState.Success(
+                SearchUiState(
+                    query = "São",
+                    selectedFilter = SearchFilter.ALL,
+                    isCurrentLocationSelected = false,
+                    results = listOf(
+                        CitySearchItem(
+                            city = City(
+                                id = 1L,
+                                name = "São Paulo",
+                                region = "SP",
+                                country = "Brasil",
+                                latitude = -23.5505,
+                                longitude = -46.6333,
+                            ),
+                            isFavorite = true,
+                            condition = SkyCondition.RAIN,
+                            periodLabel = "Tarde",
+                            summary = "Chuva às 17h",
+                            temperature = 18,
+                        ),
+                        CitySearchItem(
+                            city = City(
+                                id = 2L,
+                                name = "Rio de Janeiro",
+                                region = "RJ",
+                                country = "Brasil",
+                                latitude = -22.9068,
+                                longitude = -43.1729,
+                            ),
+                            isFavorite = false,
+                            condition = SkyCondition.SUNNY,
+                            periodLabel = "Tarde",
+                            summary = "Sol forte • UV alto",
+                            temperature = 29,
+                        ),
+                    ),
+                ),
+            ),
+            onQueryChange = {},
+            onSelectFilter = {},
+            onSelectCurrentLocation = {},
+            onOpenFilters = {},
+            onToggleFavorite = {},
+            onSelectCity = {},
+            onRetry = {},
+        )
     }
 }

@@ -120,11 +120,20 @@
     </string-array>
 
     <!-- Busca -->
-    <string name="search_hint">Buscar cidade</string>
     <string name="search_empty_query">Digite o nome de uma cidade para ver o clima.</string>
     <string name="search_no_results">Nenhuma cidade encontrada com esse nome.</string>
     <string name="favorite_add">Salvar %1$s nas favoritas</string>
     <string name="favorite_remove">Remover %1$s das favoritas</string>
+    <string name="search_title">Explorar cidades</string>
+    <string name="search_subtitle">Clima ao vivo por região e horário</string>
+    <string name="search_hint">Buscar cidade ou estado…</string>
+    <string name="search_filters_cd">Filtrar cidades</string>
+    <string name="search_clear_cd">Limpar busca</string>
+    <string name="search_filter_current_location">Local atual</string>
+    <string name="search_filter_all">Todas</string>
+    <string name="search_filter_sunny">Sol</string>
+    <string name="search_filter_rain">Chuva</string>
+    <string name="search_filter_cloudy">Nublado</string>
 
     <!-- Favoritas -->
     <string name="favorites_empty">Você ainda não salvou nenhuma cidade.</string>
