@@ -13,6 +13,7 @@ import com.thebugbusters.noriweatherapp.auth.AuthRepository
 import com.thebugbusters.noriweatherapp.auth.GuestAuthRepository
 import com.thebugbusters.noriweatherapp.auth.SessionManager
 import com.thebugbusters.noriweatherapp.core.common.AppDispatchers
+import com.thebugbusters.noriweatherapp.core.network.AviationWeather
 import com.thebugbusters.noriweatherapp.core.network.NetworkJson
 import com.thebugbusters.noriweatherapp.core.network.OpenMeteo
 import com.thebugbusters.noriweatherapp.core.network.createOkHttpClient
@@ -20,6 +21,7 @@ import com.thebugbusters.noriweatherapp.core.network.createRetrofit
 import com.thebugbusters.noriweatherapp.data.local.AppDatabase
 import com.thebugbusters.noriweatherapp.data.remote.api.AirQualityApi
 import com.thebugbusters.noriweatherapp.data.remote.api.GeocodingApi
+import com.thebugbusters.noriweatherapp.data.remote.api.MetarApi
 import com.thebugbusters.noriweatherapp.data.remote.api.WeatherApi
 import com.thebugbusters.noriweatherapp.data.repository.DataStoreSettingsRepository
 import com.thebugbusters.noriweatherapp.data.repository.AndroidLocationRepository
@@ -51,6 +53,7 @@ object RetrofitQualifiers {
     val Forecast = named("forecast")
     val AirQuality = named("airQuality")
     val Geocoding = named("geocoding")
+    val AviationWeather = named("aviationWeather")
 }
 
 val coreModule = module {
@@ -63,10 +66,12 @@ val networkModule = module {
     single(RetrofitQualifiers.Forecast) { createRetrofit(OpenMeteo.FORECAST_BASE_URL, get(), get()) }
     single(RetrofitQualifiers.AirQuality) { createRetrofit(OpenMeteo.AIR_QUALITY_BASE_URL, get(), get()) }
     single(RetrofitQualifiers.Geocoding) { createRetrofit(OpenMeteo.GEOCODING_BASE_URL, get(), get()) }
+    single(RetrofitQualifiers.AviationWeather) { createRetrofit(AviationWeather.BASE_URL, get(), get()) }
 
     single<WeatherApi> { get<Retrofit>(RetrofitQualifiers.Forecast).create(WeatherApi::class.java) }
     single<AirQualityApi> { get<Retrofit>(RetrofitQualifiers.AirQuality).create(AirQualityApi::class.java) }
     single<GeocodingApi> { get<Retrofit>(RetrofitQualifiers.Geocoding).create(GeocodingApi::class.java) }
+    single<MetarApi> { get<Retrofit>(RetrofitQualifiers.AviationWeather).create(MetarApi::class.java) }
 }
 
 val databaseModule = module {
@@ -88,7 +93,7 @@ val authModule = module {
  * DataStore e localização pelo LocationManager do sistema.
  */
 val dataModule = module {
-    single<WeatherRepository> { WeatherRepositoryImpl(get(), get(), get(), get()) }
+    single<WeatherRepository> { WeatherRepositoryImpl(get(), get(), get(), get(), metarApi = get()) }
     single<GeocodingRepository> { GeocodingRepositoryImpl(get(), get()) }
     single<FavoritesRepository> { RoomFavoritesRepository(get(), get()) }
     single<LocationRepository> { AndroidLocationRepository(androidContext(), get(), get()) }

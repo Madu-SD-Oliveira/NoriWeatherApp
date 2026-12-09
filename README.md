@@ -67,6 +67,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 |---|---|
 | Tela Clima com previsão real da Open-Meteo: temperatura, sensação, máx/mín, dicas, Janela seca, próximas 24 horas e 7 dias | ✅ |
 | Cache offline da previsão, aviso "Atualizado há X min" e pull-to-refresh | ✅ |
+| Temperatura de agora medida pela estação mais próxima (boletins METAR de aeroportos), quando há uma a até 25 km com medição de até 90 min; senão, a previsão da Open-Meteo | ✅ |
 | Dicas do dia (roupa, saída, vento e UV) e Janela seca calculadas por regras | ✅ |
 | Seletor Manhã/Tarde/Noite: o período atual mostra agora, os outros a previsão das 9h, 15h e 21h | ✅ |
 | Tema claro e escuro, salvo no aparelho | ✅ |
@@ -101,6 +102,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Busca:** visual do protótipo. Com o campo vazio, mostra capitais sugeridas; ao digitar, cidades pela geocodificação da Open-Meteo, com debounce. Cada cartão mostra a condição (ícone e brilho com a paleta do design system, lua à noite), o período local, um resumo ("Chuva às 17h", "Parcialmente nublado") e a temperatura, numa única requisição para todos, e pode ser salvo nas favoritas. Chips e o botão de filtros filtram por clima (Todas, Sol, Chuva, Nublado), e o filtro é mantido quando o Android encerra o app. O chip "Local atual" pede a permissão de localização aproximada e coloca a cidade do aparelho no topo da lista. A busca cobre o mundo todo: nos resultados, região e país diferenciam cidades com o mesmo nome. Tocar numa cidade a abre na tela Clima.
 - **Cidade da tela Clima e do Clima IA:** a escolhida na Busca ou nas Favoritas, salva no DataStore com as coordenadas; sem escolha, a localização do aparelho (se a permissão foi dada); sem as duas, São Paulo. Tocar no cartão "Local atual" da Busca volta ao automático.
 - **Favoritas (fase 3 concluída):** salvas no Room, na ordem em que foram salvas e separadas por dono; previsão de todas numa única requisição à Open-Meteo. Visual do protótipo: período e condição, temperatura grande, dica do momento ("Chuva às 17h • Leve guarda-chuva"), barra de mínima e máxima e brilho com a paleta da condição. Arrastar o cartão para o lado remove, com "Desfazer"; pull-to-refresh, aviso quando a atualização falha e estado vazio com "Buscar cidade".
+- **Temperatura medida:** a temperatura atual da Open-Meteo vem de modelo e, num dia de tempestade, chegou a ficar 5 °C longe do que as estações mediam. A tela Clima agora usa a medição da estação mais próxima (boletins METAR do Aviation Weather Center, gratuitos e sem chave), quando há uma a até 25 km, com até 300 m de diferença de altitude e medição de até 90 minutos. Entre as estações válidas, cada 10 minutos de idade contam como 1 km a mais de distância. A sensação térmica, o "Agora" das próximas horas e a máxima e a mínima de hoje acompanham a medição. Sem estação perto, vale a previsão. Busca e Favoritas ainda mostram a previsão do modelo.
 - **Assistente com IA (Gemini):** o chat usa o Gemini (`gemini-3.5-flash-lite`, plano gratuito do Google AI Studio) pela API REST, com respostas em streaming. Vai para a IA só a cidade, a hora local, os números da previsão e os interesses, nunca as coordenadas. Sem chave, sem internet ou com a cota esgotada, o `FallbackAssistant` responde com as regras, que reconhecem o assunto da pergunta (chuva, roupa, atividade, UV, lavar roupa, vento). O histórico enviado é limitado às últimas 10 mensagens.
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
@@ -128,7 +130,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 | Injeção de dependência | Koin | 4.2.2 |
 | Testes | JUnit 4, MockK, coroutines-test, MockWebServer | — |
 | Build | Gradle 9.9.3 · Android Gradle Plugin 9.5.3 · R8 | — |
-| API de clima | [Open-Meteo](https://open-meteo.com/) (previsão, qualidade do ar e geocodificação) | — |
+| API de clima | [Open-Meteo](https://open-meteo.com/) (previsão, qualidade do ar e geocodificação) e [Aviation Weather Center](https://aviationweather.gov/data/api/) (temperatura medida nos aeroportos) | — |
 
 As versões ficam centralizadas em [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 
@@ -247,6 +249,7 @@ Os testes unitários ficam em `app/src/test` e cobrem hoje:
 - fallback do assistente de IA para as regras, respostas por regras do chat e `GeminiAssistant` com MockWebServer (streaming, chave no header, sem coordenadas no prompt, limite de histórico, cota esgotada, resposta vazia e cache das dicas);
 - mapper dos dados de clima para a tela Clima, incluindo a previsão de cada período, os textos das dicas e da Janela seca e a hora escolhida nas próximas horas;
 - regras de Janela seca, dicas do dia e conversão de unidades;
+- escolha da estação para a temperatura medida (distância, idade do boletim, altitude) e ajuste da sensação, da hora atual e da máxima e mínima; no repositório, medição recente aplicada, boletim velho ignorado, falha e resposta 204 das estações sem derrubar a previsão, e medição salva no cache;
 - repositório da previsão (cache, falha na rede, campos ausentes e `null` nas séries da API, condição de várias cidades numa requisição) e `HomeViewModel` (indicador de refresh);
 - favoritas: repositório do Room (dono da sessão e ordem), dica rápida de cada cidade (`QuickTip`) e `FavoritesViewModel` (estado vazio, falha no refresh, valores mantidos ao remover uma cidade e montagem do cartão);
 - ordem da cidade da tela Clima (`ActiveCityResolver`), cidade escolhida salva no DataStore e troca de cidade no `HomeViewModel`;
@@ -329,6 +332,7 @@ A Home é o exemplo de referência para as outras telas.
 ## Créditos
 
 - Dados meteorológicos: [Open-Meteo](https://open-meteo.com/), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Medições das estações: boletins METAR do [Aviation Weather Center](https://aviationweather.gov/) (NOAA, governo dos EUA), domínio público
 - Ícones: [Material Symbols](https://fonts.google.com/icons), do Google, licença Apache 2.0
 - Ícones de clima animados: [Meteocons](https://github.com/basmilius/weather-icons), de Bas Milius, licença MIT (texto da licença em `app/src/main/assets/licenses/meteocons.txt`)
 - Fonte: [Poppins](https://fonts.google.com/specimen/Poppins), licença SIL Open Font License 1.1

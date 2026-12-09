@@ -40,6 +40,33 @@ data class CurrentWeather(
     val pressure: Double?,
     /** Em metros. */
     val visibility: Double?,
+    /**
+     * Estação meteorológica cuja medição substituiu a temperatura prevista pelo modelo;
+     * `null` quando [temperature] é a previsão da Open-Meteo.
+     */
+    val observation: StationObservation? = null,
+)
+
+/** Temperatura medida por uma estação perto da cidade (boletim METAR de aeroporto). */
+data class StationObservation(
+    /** Código ICAO do aeroporto, ex.: SBGR. */
+    val stationId: String,
+    val stationName: String,
+    val temperature: Double,
+    val observedAt: Instant,
+    val distanceKm: Double,
+)
+
+/** Boletim de uma estação, antes de saber se serve para a cidade. */
+data class StationReading(
+    val stationId: String,
+    val stationName: String,
+    val latitude: Double,
+    val longitude: Double,
+    /** Em metros; `null` quando o boletim não informa. */
+    val elevation: Double?,
+    val temperature: Double,
+    val observedAt: Instant,
 )
 
 /**

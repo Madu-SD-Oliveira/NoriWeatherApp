@@ -7,6 +7,8 @@ import kotlinx.serialization.Serializable
 data class WeatherForecastResponseDto(
     val latitude: Double,
     val longitude: Double,
+    /** Altitude do ponto da previsão, em metros. */
+    val elevation: Double? = null,
     val timezone: String? = null,
     val current: CurrentWeatherDto? = null,
     val hourly: HourlyForecastDto? = null,
