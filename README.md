@@ -98,7 +98,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Tela Clima com dados reais (fase 2 concluída):** repositório offline-first (mostra o cache e atualiza pela rede), aviso de dado antigo ou de falha na atualização, pull-to-refresh, próximas 24 horas com rolagem e curva de temperatura, seletor Manhã/Tarde/Noite com a previsão de cada período e fundo com as paletas do design system.
 - **Regras do domínio:** Janela seca (`BestWindow`), dicas do dia (`TipRules`) e conversão de unidades, com testes. As regras devolvem só dados; os textos ficam no `strings.xml` e a tela os monta com `UiText`.
 - **Ícone animado:** a condição do período escolhido aparece em uma animação Lottie no topo da tela Clima, na versão noturna antes do nascer e depois do pôr do sol.
-- **Busca:** cidades pela geocodificação da Open-Meteo, com debounce.
+- **Busca:** cidades pela geocodificação da Open-Meteo, com debounce. Cada resultado mostra a temperatura e a condição atuais (uma única requisição para todos) e pode ser salvo nas favoritas. Chips filtram por clima (Todas, Sol, Chuva, Nublado), e o filtro escolhido é mantido quando o Android encerra o app.
 - **Favoritas (fase 3 concluída):** salvas no Room, na ordem em que foram salvas e separadas por dono; previsão de todas numa única requisição à Open-Meteo. Visual do protótipo: período e condição, temperatura grande, dica do momento ("Chuva às 17h • Leve guarda-chuva"), barra de mínima e máxima e brilho com a paleta da condição. Arrastar o cartão para o lado remove, com "Desfazer"; pull-to-refresh, aviso quando a atualização falha e estado vazio com "Buscar cidade".
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
@@ -230,7 +230,7 @@ Os testes unitários ficam em `app/src/test` e cobrem hoje:
 - regras de Janela seca, dicas do dia e conversão de unidades;
 - repositório da previsão (cache, falha na rede, campos ausentes e `null` nas séries da API, condição de várias cidades numa requisição) e `HomeViewModel` (indicador de refresh);
 - favoritas: repositório do Room (dono da sessão e ordem), dica rápida de cada cidade (`QuickTip`) e `FavoritesViewModel` (estado vazio, falha no refresh, valores mantidos ao remover uma cidade e montagem do cartão);
-- `SearchViewModel` (debounce, favoritas e erro), com tempo virtual do `runTest`.
+- `SearchViewModel` (debounce, favoritas, filtros de clima, erro na previsão e filtro salvo), com tempo virtual do `runTest`.
 
 ```bash
 ./gradlew :app:testDebugUnitTest

@@ -1,6 +1,5 @@
 package com.thebugbusters.noriweatherapp.feature.search
 
-import CitySearchCard
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +34,7 @@ import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 import com.thebugbusters.noriweatherapp.domain.model.City
 import com.thebugbusters.noriweatherapp.feature.home.SkyCondition
+import com.thebugbusters.noriweatherapp.feature.search.components.CitySearchCard
 import com.thebugbusters.noriweatherapp.feature.search.components.SearchBarField
 import com.thebugbusters.noriweatherapp.feature.search.components.SearchFilterRow
 import com.thebugbusters.noriweatherapp.feature.search.components.SearchHeader
@@ -43,20 +43,20 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun SearchScreen(
     contentPadding: PaddingValues,
-    onSelectCity: (City) -> Unit = {},
+    onSelectCity: (City) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SearchViewModel = koinViewModel(),
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
+    val selectedFilter by viewModel.selectedFilter.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     SearchContent(
         query = query,
+        selectedFilter = selectedFilter,
         uiState = uiState,
         onQueryChange = viewModel::onQueryChange,
         onSelectFilter = viewModel::selectFilter,
-        onSelectCurrentLocation = viewModel::selectCurrentLocation,
-        onOpenFilters = viewModel::openFilters,
         onToggleFavorite = viewModel::toggleFavorite,
         onSelectCity = onSelectCity,
         onRetry = viewModel::retry,
@@ -68,11 +68,10 @@ fun SearchScreen(
 @Composable
 fun SearchContent(
     query: String,
+    selectedFilter: SearchFilter,
     uiState: UiState<SearchUiState>,
     onQueryChange: (String) -> Unit,
     onSelectFilter: (SearchFilter) -> Unit,
-    onSelectCurrentLocation: () -> Unit,
-    onOpenFilters: () -> Unit,
     onToggleFavorite: (CitySearchItem) -> Unit,
     onSelectCity: (City) -> Unit,
     onRetry: () -> Unit,
@@ -80,7 +79,6 @@ fun SearchContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val spacing = NoriTheme.spacing
-    val currentState = (uiState as? UiState.Success)?.data ?: SearchUiState(query = query)
 
     Box(
         modifier = modifier
@@ -108,7 +106,6 @@ fun SearchContent(
             verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
         ) {
             SearchHeader(
-                onOpenFilters = onOpenFilters,
                 modifier = Modifier
                     .padding(horizontal = spacing.pageMargin)
                     .semantics { heading() },
@@ -121,9 +118,7 @@ fun SearchContent(
             )
 
             SearchFilterRow(
-                selectedFilter = currentState.selectedFilter,
-                isCurrentLocationSelected = currentState.isCurrentLocationSelected,
-                onSelectCurrentLocation = onSelectCurrentLocation,
+                selectedFilter = selectedFilter,
                 onSelectFilter = onSelectFilter,
             )
 
@@ -142,22 +137,29 @@ fun SearchContent(
                     onRetry = onRetry,
                     modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
                 )
-                is UiState.Success -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = spacing.pageMargin,
-                        end = spacing.pageMargin,
-                        top = spacing.gutterXs,
-                        bottom = contentPadding.calculateBottomPadding() + spacing.gutterXl,
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
-                ) {
-                    items(state.data.results, key = { it.city.id }) { item ->
-                        CitySearchCard(
-                            item = item,
-                            onClick = { onSelectCity(item.city) },
-                            onToggleFavorite = { onToggleFavorite(item) },
-                        )
+                is UiState.Success -> if (state.data.results.isEmpty()) {
+                    EmptyState(
+                        message = stringResource(R.string.search_no_filter_results),
+                        modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = spacing.pageMargin,
+                            end = spacing.pageMargin,
+                            top = spacing.gutterXs,
+                            bottom = contentPadding.calculateBottomPadding() + spacing.gutterXl,
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+                    ) {
+                        items(state.data.results, key = { it.city.id }) { item ->
+                            CitySearchCard(
+                                item = item,
+                                onClick = { onSelectCity(item.city) },
+                                onToggleFavorite = { onToggleFavorite(item) },
+                            )
+                        }
                     }
                 }
             }
@@ -211,11 +213,9 @@ private fun SearchContentPreview() {
     NoriWeatherAppTheme {
         SearchContent(
             query = "São",
+            selectedFilter = SearchFilter.ALL,
             uiState = UiState.Success(
                 SearchUiState(
-                    query = "São",
-                    selectedFilter = SearchFilter.ALL,
-                    isCurrentLocationSelected = false,
                     results = listOf(
                         CitySearchItem(
                             city = City(
@@ -252,8 +252,6 @@ private fun SearchContentPreview() {
             ),
             onQueryChange = {},
             onSelectFilter = {},
-            onSelectCurrentLocation = {},
-            onOpenFilters = {},
             onToggleFavorite = {},
             onSelectCity = {},
             onRetry = {},

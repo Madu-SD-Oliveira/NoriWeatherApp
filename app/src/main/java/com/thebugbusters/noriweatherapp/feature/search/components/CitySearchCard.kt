@@ -1,3 +1,5 @@
+package com.thebugbusters.noriweatherapp.feature.search.components
+
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -46,7 +48,7 @@ private data class CardConditionStyle(
 )
 
 @Composable
-private fun rememberCardConditionStyle(condition: SkyCondition): CardConditionStyle {
+private fun rememberCardConditionStyle(condition: SkyCondition?): CardConditionStyle {
     val noriColors = NoriTheme.colors
     return remember(condition, noriColors) {
         when (condition) {
@@ -64,7 +66,7 @@ private fun rememberCardConditionStyle(condition: SkyCondition): CardConditionSt
             )
             else -> CardConditionStyle(
                 tileColor = noriColors.liveIndicator,
-                glowColor = noriColors.atmosphereWarm,
+                glowColor = noriColors.temperatureWarm,
             )
         }
     }
@@ -106,12 +108,15 @@ fun CitySearchCard(
                     .size(48.dp)
                     .background(style.tileColor, MaterialTheme.shapes.large),
             ) {
-                Icon(
-                    painter = painterResource(item.condition.iconRes),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onTertiary,
-                    modifier = Modifier.size(24.dp),
-                )
+                // Sem ícone enquanto a condição carrega, para não sugerir um tempo que não sabemos.
+                item.condition?.let { condition ->
+                    Icon(
+                        painter = painterResource(condition.iconRes),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onTertiary,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
             }
 
             Column(

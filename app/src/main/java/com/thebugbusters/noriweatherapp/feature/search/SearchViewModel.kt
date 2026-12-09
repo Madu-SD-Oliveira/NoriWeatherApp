@@ -7,10 +7,13 @@ import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.core.common.UiState
 import com.thebugbusters.noriweatherapp.core.common.toUiState
 import com.thebugbusters.noriweatherapp.domain.model.City
+import com.thebugbusters.noriweatherapp.domain.model.CurrentSnapshot
 import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
 import com.thebugbusters.noriweatherapp.domain.repository.GeocodingRepository
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
 import com.thebugbusters.noriweatherapp.feature.home.SkyCondition
+import com.thebugbusters.noriweatherapp.feature.home.toSkyCondition
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -28,12 +31,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-
-/*data class CitySearchItem(
-    val city: City,
-    val isFavorite: Boolean,
-)*/
-
 class SearchViewModel(
     private val geocodingRepository: GeocodingRepository,
     private val weatherRepository: WeatherRepository,
@@ -43,9 +40,10 @@ class SearchViewModel(
 
     val query: StateFlow<String> = savedStateHandle.getStateFlow(KEY_QUERY, "")
 
+    /** Fica fora do [uiState] para o chip não voltar a «Todas» durante o carregamento. */
+    val selectedFilter: StateFlow<SearchFilter> = savedStateHandle.getStateFlow(KEY_FILTER, SearchFilter.ALL)
+
     private val retryRequests = MutableStateFlow(0)
-    private val selectedFilter = MutableStateFlow(SearchFilter.ALL)
-    private val currentLocationSelected = MutableStateFlow(false)
 
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     private val searchResults: Flow<UiState<List<City>>> =
@@ -64,36 +62,19 @@ class SearchViewModel(
                 }
             }
 
+    /**
+     * Cidades encontradas e as condições atuais de cada uma. Depende só do resultado da busca:
+     * salvar ou remover uma favorita não refaz a requisição nem apaga as temperaturas.
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val enrichedResults: Flow<UiState<List<CitySearchItem>>> =
-        combine(searchResults, favoritesRepository.observeFavorites()) { result, favorites ->
-            result to favorites.mapTo(mutableSetOf()) { it.id }
-        }.flatMapLatest { (result, favoriteIds) ->
+    private val resultsWithConditions: Flow<UiState<CitiesWithConditions>> =
+        searchResults.flatMapLatest { result ->
             when (result) {
-                is UiState.Success -> flow<UiState<List<CitySearchItem>>> {
-                    // Emite imediatamente as cidades (temperatura = null enquanto carrega)
-                    emit(
-                        UiState.Success(
-                            result.data.map { CitySearchItem(city = it, isFavorite = it.id in favoriteIds) },
-                            result.isStale,
-                        ),
-                    )
-                    // Busca temperaturas atuais em lote e atualiza os cards
-                    val temps = (weatherRepository.currentTemperatures(result.data) as? DataResult.Success)?.data
-                    if (temps != null) {
-                        emit(
-                            UiState.Success(
-                                result.data.map { city ->
-                                    CitySearchItem(
-                                        city = city,
-                                        isFavorite = city.id in favoriteIds,
-                                        temperature = temps[city.id]?.takeIf { it.isFinite() }?.roundToInt(),
-                                    )
-                                },
-                                result.isStale,
-                            ),
-                        )
-                    }
+                is UiState.Success -> flow<UiState<CitiesWithConditions>> {
+                    // As cidades aparecem logo; temperatura e condição chegam em seguida.
+                    emit(UiState.Success(result.data to emptyMap(), result.isStale))
+                    val snapshots = loadConditions(result.data)
+                    if (snapshots.isNotEmpty()) emit(UiState.Success(result.data to snapshots, result.isStale))
                 }
                 UiState.Loading -> flowOf(UiState.Loading)
                 UiState.Empty -> flowOf(UiState.Empty)
@@ -103,29 +84,16 @@ class SearchViewModel(
 
     val uiState: StateFlow<UiState<SearchUiState>> =
         combine(
-            enrichedResults,
+            resultsWithConditions,
+            favoritesRepository.observeFavorites(),
             selectedFilter,
-            currentLocationSelected,
-        ) { result, filter, isCurrentLocation ->
+        ) { result, favorites, filter ->
             when (result) {
                 is UiState.Success -> {
-                    val filtered = result.data.filter { item ->
-                        when (filter) {
-                            SearchFilter.ALL -> true
-                            SearchFilter.SUNNY -> item.condition == SkyCondition.SUNNY
-                            SearchFilter.RAIN -> item.condition == SkyCondition.RAIN
-                            SearchFilter.CLOUDY -> item.condition == SkyCondition.CLOUDY
-                        }
-                    }
-                    UiState.Success(
-                        SearchUiState(
-                            query = query.value,
-                            selectedFilter = filter,
-                            isCurrentLocationSelected = isCurrentLocation,
-                            results = filtered,
-                        ),
-                        result.isStale,
-                    )
+                    val (cities, snapshots) = result.data
+                    val favoriteIds = favorites.mapTo(mutableSetOf()) { it.id }
+                    val items = cities.map { city -> city.toItem(snapshots[city.id], city.id in favoriteIds) }
+                    UiState.Success(SearchUiState(items.filter { filter.matches(it.condition) }), result.isStale)
                 }
                 UiState.Loading -> UiState.Loading
                 UiState.Empty -> UiState.Empty
@@ -133,20 +101,21 @@ class SearchViewModel(
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UiState.Empty)
 
+    /** Falha ou exceção na previsão não derruba a busca: as cidades aparecem sem temperatura. */
+    private suspend fun loadConditions(cities: List<City>): Map<Long, CurrentSnapshot> = try {
+        (weatherRepository.currentConditions(cities) as? DataResult.Success)?.data.orEmpty()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        emptyMap()
+    }
+
     fun onQueryChange(value: String) {
         savedStateHandle[KEY_QUERY] = value
     }
 
     fun selectFilter(filter: SearchFilter) {
-        selectedFilter.value = filter
-    }
-
-    fun selectCurrentLocation() {
-        currentLocationSelected.value = !currentLocationSelected.value
-    }
-
-    fun openFilters() {
-        // TODO: abrir bottom sheet de filtros avanÃ§ados
+        savedStateHandle[KEY_FILTER] = filter
     }
 
     fun retry() {
@@ -165,8 +134,26 @@ class SearchViewModel(
 
     private companion object {
         const val KEY_QUERY = "query"
+        const val KEY_FILTER = "filter"
         const val DEBOUNCE_MS = 300L
         const val MIN_QUERY_LENGTH = 2
         const val STOP_TIMEOUT_MS = 5_000L
     }
+}
+
+private typealias CitiesWithConditions = Pair<List<City>, Map<Long, CurrentSnapshot>>
+
+private fun City.toItem(snapshot: CurrentSnapshot?, isFavorite: Boolean) = CitySearchItem(
+    city = this,
+    condition = snapshot?.condition?.toSkyCondition(),
+    temperature = snapshot?.temperature?.takeIf { it.isFinite() }?.roundToInt(),
+    isFavorite = isFavorite,
+)
+
+/** Sem condição (ainda carregando ou fora da resposta), a cidade só aparece em «Todas». */
+internal fun SearchFilter.matches(condition: SkyCondition?): Boolean = when (this) {
+    SearchFilter.ALL -> true
+    SearchFilter.SUNNY -> condition == SkyCondition.SUNNY
+    SearchFilter.CLOUDY -> condition == SkyCondition.PARTLY_CLOUDY || condition == SkyCondition.CLOUDY
+    SearchFilter.RAIN -> condition == SkyCondition.RAIN || condition == SkyCondition.STORM
 }

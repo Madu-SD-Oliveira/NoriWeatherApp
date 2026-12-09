@@ -79,7 +79,14 @@ fun AppNavHost(
                     contentPadding = innerPadding,
                 )
             }
-            composable<WeatherRoute.Search> { SearchScreen(contentPadding = innerPadding) }
+            composable<WeatherRoute.Search> {
+                SearchScreen(
+                    contentPadding = innerPadding,
+                    onSelectCity = { city ->
+                        navController.navigate(WeatherRoute.WeatherDetails(locationName = city.name))
+                    },
+                )
+            }
             composable<WeatherRoute.Favorites> {
                 FavoritesScreen(
                     contentPadding = innerPadding,

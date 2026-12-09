@@ -22,16 +22,15 @@ fun SearchFilter.labelRes(): Int = when (this) {
 
 data class CitySearchItem(
     val city: City,
-    val condition: SkyCondition = SkyCondition.SUNNY,
+    /** `null` enquanto a previsão carrega ou se a cidade não veio na resposta. */
+    val condition: SkyCondition? = null,
     val periodLabel: String? = null,      // ex.: "Tarde", "Manhã", "Noite"
     val summary: String? = null,          // ex.: "Chuva às 17h"
     val temperature: Int? = null,         // null enquanto carrega
     val isFavorite: Boolean = false,
 )
 
+/** Resultados já filtrados. Lista vazia: a busca achou cidades, mas nenhuma passa no filtro. */
 data class SearchUiState(
-    val query: String = "",
-    val selectedFilter: SearchFilter = SearchFilter.ALL,
-    val isCurrentLocationSelected: Boolean = false,
     val results: List<CitySearchItem> = emptyList(),
 )

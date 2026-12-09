@@ -1,13 +1,11 @@
 package com.thebugbusters.noriweatherapp.feature.search.components
 
 import android.content.res.Configuration
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -34,8 +32,6 @@ import com.thebugbusters.noriweatherapp.feature.search.labelRes
 @Composable
 fun SearchFilterRow(
     selectedFilter: SearchFilter,
-    isCurrentLocationSelected: Boolean,
-    onSelectCurrentLocation: () -> Unit,
     onSelectFilter: (SearchFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -47,28 +43,6 @@ fun SearchFilterRow(
         contentPadding = PaddingValues(horizontal = spacing.pageMargin),
         horizontalArrangement = Arrangement.spacedBy(spacing.gutterSm),
     ) {
-        item(key = "current_location") {
-            FilterChip(
-                selected = isCurrentLocationSelected,
-                onClick = onSelectCurrentLocation,
-                shape = CircleShape,
-                leadingIcon = {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .background(colors.dryStart, CircleShape),
-                    )
-                },
-                label = { Text(stringResource(R.string.search_filter_current_location)) },
-                colors = FilterChipDefaults.filterChipColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
-                border = null,
-            )
-        }
         items(SearchFilter.entries, key = { it.name }) { filter ->
             val selected = filter == selectedFilter
             FilterChip(
@@ -104,12 +78,8 @@ fun SearchFilterRow(
 @Composable
 private fun SearchFilterRowPreview() {
     NoriWeatherAppTheme {
-        val isDark = NoriTheme.colors.isDark
         var selectedFilter by remember {
             mutableStateOf(SearchFilter.entries.first())
-        }
-        var isCurrentLocationSelected by remember {
-            mutableStateOf(true)
         }
 
         Surface(
@@ -123,10 +93,6 @@ private fun SearchFilterRowPreview() {
             ) {
                 SearchFilterRow(
                     selectedFilter = selectedFilter,
-                    isCurrentLocationSelected = isCurrentLocationSelected,
-                    onSelectCurrentLocation = {
-                        isCurrentLocationSelected = !isCurrentLocationSelected
-                    },
                     onSelectFilter = { filter ->
                         selectedFilter = filter
                     },

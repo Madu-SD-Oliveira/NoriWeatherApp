@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.search.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -74,13 +75,12 @@ fun SearchBarField(
 }
 
 @Preview(
-    name = "SearchBarField - Light",
+    name = "SearchBarField — claro",
     showBackground = true,
 )
 @Composable
 private fun SearchBarFieldPreview() {
     NoriWeatherAppTheme {
-        val isDark = NoriTheme.colors.isDark
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
@@ -108,13 +108,13 @@ private fun SearchBarFieldPreview() {
 }
 
 @Preview(
-    name = "SearchBarField - Dark",
+    name = "SearchBarField — escuro",
     showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
 )
 @Composable
 private fun SearchBarFieldDarkPreview() {
     NoriWeatherAppTheme {
-        val isDark = NoriTheme.colors.isDark
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
