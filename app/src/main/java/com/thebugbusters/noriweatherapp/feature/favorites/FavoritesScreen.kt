@@ -239,7 +239,7 @@ private fun FavoritesHeader(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = NoriTheme.spacing.gutterXs),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -260,13 +260,13 @@ private fun FavoritesHeader(
             color = NoriTheme.colors.cardContainer,
             contentColor = MaterialTheme.colorScheme.onSurface,
             shadowElevation = 2.dp,
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier.size(44.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     painter = painterResource(R.drawable.ic_add),
                     contentDescription = stringResource(R.string.favorites_add),
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }
