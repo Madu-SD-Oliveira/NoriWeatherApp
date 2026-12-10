@@ -27,7 +27,7 @@ data class CurrentWeatherDto(
     @SerialName("apparent_temperature") val feelsLike: Double? = null,
     @SerialName("is_day") val isDay: Int? = null,
     @SerialName("weather_code") val weatherCode: Int? = null,
-    @SerialName("surface_pressure") val pressure: Double? = null,
+    @SerialName("pressure_msl") val pressure: Double? = null,
     @SerialName("wind_speed_10m") val windSpeed: Double? = null,
     @SerialName("wind_direction_10m") val windDirection: Int? = null,
     @SerialName("wind_gusts_10m") val windGusts: Double? = null,
@@ -45,7 +45,7 @@ data class HourlyForecastDto(
     @SerialName("precipitation_probability") val precipitationProbability: List<Int?> = emptyList(),
     @SerialName("weather_code") val weatherCode: List<Int?> = emptyList(),
     @SerialName("uv_index") val uvIndex: List<Double?> = emptyList(),
-    @SerialName("surface_pressure") val pressure: List<Double?> = emptyList(),
+    @SerialName("pressure_msl") val pressure: List<Double?> = emptyList(),
 )
 
 @Serializable

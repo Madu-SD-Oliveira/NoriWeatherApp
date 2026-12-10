@@ -37,6 +37,10 @@ data class CurrentWeather(
     val humidity: Int?,
     val windSpeed: Double,
     val windGusts: Double?,
+    /**
+     * Pressão ao nível do mar, em hPa (a que barômetros e boletins mostram). A da superfície
+     * cai com a altitude: em São Paulo, ~930 hPa.
+     */
     val pressure: Double?,
     /** Em metros. */
     val visibility: Double?,
@@ -85,7 +89,7 @@ data class HourlyForecast(
     val condition: WeatherCondition,
     val uvIndex: Double,
     val feelsLike: Double? = null,
-    /** Pressão na superfície, em hPa. */
+    /** Pressão ao nível do mar, em hPa. */
     val pressure: Double? = null,
 )
 
