@@ -26,8 +26,10 @@ import com.thebugbusters.noriweatherapp.core.designsystem.theme.tabular
 @Composable
 fun DetailsTopBar(
     city: String,
-    localTime: String,
-    temperature: Int,
+    /** `null` enquanto não há dados: o subtítulo mostra só a cidade. */
+    localTime: String?,
+    /** `null` enquanto não há dados: a temperatura não aparece. */
+    temperature: Int?,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -58,15 +60,17 @@ fun DetailsTopBar(
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                text = stringResource(R.string.details_subtitle, city, localTime),
+                text = localTime?.let { stringResource(R.string.details_subtitle, city, it) } ?: city,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(
-            text = stringResource(R.string.details_temperature, temperature),
-            style = MaterialTheme.typography.titleLarge.tabular(),
-            color = MaterialTheme.colorScheme.primary,
-        )
+        if (temperature != null) {
+            Text(
+                text = stringResource(R.string.details_temperature, temperature),
+                style = MaterialTheme.typography.titleLarge.tabular(),
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }

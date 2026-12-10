@@ -3,6 +3,7 @@ package com.thebugbusters.noriweatherapp.navigation
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.thebugbusters.noriweatherapp.R
+import com.thebugbusters.noriweatherapp.domain.model.City
 import kotlinx.serialization.Serializable
 
 sealed interface WeatherRoute {
@@ -21,8 +22,32 @@ sealed interface WeatherRoute {
     @Serializable
     data object AiChat : WeatherRoute
 
+    /**
+     * Detalhes da cidade que a tela Clima está mostrando. A cidade vai na rota para os
+     * Detalhes não resolverem outra por conta própria (no automático, a localização pode mudar).
+     */
     @Serializable
-    data object WeatherDetails : WeatherRoute
+    data class WeatherDetails(
+        val cityId: Long,
+        val name: String,
+        val region: String?,
+        val country: String?,
+        val latitude: Double,
+        val longitude: Double,
+        val timezone: String?,
+    ) : WeatherRoute {
+        constructor(city: City) : this(
+            cityId = city.id,
+            name = city.name,
+            region = city.region,
+            country = city.country,
+            latitude = city.latitude,
+            longitude = city.longitude,
+            timezone = city.timezone,
+        )
+
+        fun toCity() = City(cityId, name, region, country, latitude, longitude, timezone)
+    }
 
     @Serializable
     data object Settings : WeatherRoute

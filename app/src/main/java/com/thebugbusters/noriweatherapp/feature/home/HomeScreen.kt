@@ -33,6 +33,7 @@ import com.thebugbusters.noriweatherapp.core.common.UiState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.ErrorState
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
+import com.thebugbusters.noriweatherapp.domain.model.City
 import com.thebugbusters.noriweatherapp.feature.home.components.AdviceCard
 import com.thebugbusters.noriweatherapp.feature.home.components.AtmosphereBackground
 import com.thebugbusters.noriweatherapp.feature.home.components.CurrentWeatherHero
@@ -52,7 +53,7 @@ fun HomeScreen(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenWeekDetails: () -> Unit,
+    onOpenWeekDetails: (City) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: HomeViewModel = koinViewModel(),
@@ -96,7 +97,7 @@ fun HomeScreen(
                 onSelectHour = viewModel::selectHour,
                 onToggleTheme = onToggleTheme,
                 onOpenSettings = onOpenSettings,
-                onOpenWeekDetails = onOpenWeekDetails,
+                onOpenWeekDetails = { viewModel.detailsCity?.let(onOpenWeekDetails) },
                 contentPadding = contentPadding,
             )
         }

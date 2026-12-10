@@ -105,7 +105,8 @@
     <string name="details_distance_km">%1$d km</string>
     <string name="details_distance_km_decimal">%1$.1f km</string>
     <string name="details_air_quality">Qualidade do ar</string>
-    <string name="details_aqi_value">%1$s (IQA %2$d)</string>
+    <!-- Índice americano (US AQI), com as faixas dele; não é o IQA brasileiro. -->
+    <string name="details_aqi_value">%1$s (AQI EUA %2$d)</string>
     <string name="details_sunrise">Nascer do sol</string>
     <string name="details_sunset">Pôr do sol</string>
     <string name="direction_north">Norte</string>
