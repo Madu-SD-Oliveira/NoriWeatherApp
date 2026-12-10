@@ -2,7 +2,6 @@ package com.thebugbusters.noriweatherapp.feature.home.components
 
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -28,7 +26,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -50,36 +47,12 @@ private const val HIGH_RAIN_CHANCE = 50
 @Composable
 fun WeeklyForecastSection(
     days: List<DailyItem>,
-    onSeeDetails: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val weekMin = days.minOf { it.min }
     val weekMax = days.maxOf { it.max }
     Column(modifier = modifier) {
-        SectionHeader(
-            title = stringResource(R.string.weekly_title),
-            trailing = {
-                Row(
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.small)
-                        .clickable(role = Role.Button, onClick = onSeeDetails)
-                        .padding(start = 6.dp, top = 4.dp, bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.weekly_see_details),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Icon(
-                        painter = painterResource(R.drawable.ic_chevron_right),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            },
-        )
+        SectionHeader(title = stringResource(R.string.weekly_title))
         Spacer(Modifier.height(NoriTheme.spacing.gutterMd))
         NoriCard {
             Column(modifier = Modifier.padding(horizontal = NoriTheme.spacing.gutterLg)) {
@@ -241,7 +214,6 @@ private fun WeeklyForecastSectionPreview() {
     NoriWeatherAppTheme {
         WeeklyForecastSection(
             days = HomeSampleData.state.daily,
-            onSeeDetails = {},
         )
     }
 }

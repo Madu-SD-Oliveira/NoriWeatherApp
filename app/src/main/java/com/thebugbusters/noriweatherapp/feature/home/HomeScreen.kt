@@ -54,7 +54,7 @@ fun HomeScreen(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenWeekDetails: (City) -> Unit,
+    onOpenWeatherDetails: (City) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: HomeViewModel = koinViewModel(),
@@ -98,7 +98,7 @@ fun HomeScreen(
                 onSelectHour = viewModel::selectHour,
                 onToggleTheme = onToggleTheme,
                 onOpenSettings = onOpenSettings,
-                onOpenWeekDetails = { viewModel.detailsCity?.let(onOpenWeekDetails) },
+                onOpenWeatherDetails = { viewModel.detailsCity?.let(onOpenWeatherDetails) },
                 contentPadding = contentPadding,
             )
         }
@@ -117,7 +117,7 @@ fun HomeContent(
     onSelectHour: (LocalDateTime) -> Unit,
     onToggleTheme: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenWeekDetails: () -> Unit,
+    onOpenWeatherDetails: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -180,7 +180,7 @@ fun HomeContent(
                             conditions = it,
                             selectedPeriod = selectedPeriod,
                             onSelectPeriod = onSelectPeriod,
-                            modifier = Modifier.padding(bottom = sectionGap),
+                            onSeeDetails = onOpenWeatherDetails,
                         )
                     }
                 }
@@ -206,7 +206,6 @@ fun HomeContent(
             item(key = "weekly") {
                 WeeklyForecastSection(
                     days = state.daily,
-                    onSeeDetails = onOpenWeekDetails,
                     modifier = Modifier.padding(top = sectionGap),
                 )
             }
@@ -255,7 +254,7 @@ private fun HomeContentPreview() {
             onSelectHour = {},
             onToggleTheme = {},
             onOpenSettings = {},
-            onOpenWeekDetails = {},
+            onOpenWeatherDetails = {},
         )
     }
 }

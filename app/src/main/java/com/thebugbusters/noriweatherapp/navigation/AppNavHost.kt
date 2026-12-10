@@ -89,7 +89,7 @@ fun AppNavHost(
                         isDarkTheme = isDarkTheme,
                         onToggleTheme = onToggleTheme,
                         onOpenSettings = { navController.navigate(WeatherRoute.Settings) },
-                        onOpenWeekDetails = { city -> navController.navigate(WeatherRoute.WeatherDetails(city)) },
+                        onOpenWeatherDetails = { city -> navController.navigate(WeatherRoute.WeatherDetails(city)) },
                         contentPadding = innerPadding,
                     )
                 }
