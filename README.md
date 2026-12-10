@@ -78,7 +78,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 | Chat Clima IA com Gemini em streaming, usando a previsão real da cidade e os interesses da pessoa; sem chave ou se o Gemini falhar, responde por regras | ✅ |
 | Escolher a cidade da tela Clima tocando nela na Busca ou nas Favoritas; sem escolha, segue a localização do aparelho e, sem permissão, São Paulo | ✅ |
 | Localização atual (com permissão), na Busca e na tela Clima | ✅ |
-| Detalhes: umidade e ponto de orvalho, vento com direção e rajadas, pressão com tendência, visibilidade, qualidade do ar (índice americano, US AQI), nascer e pôr do sol | ✅ |
+| Detalhes: umidade e ponto de orvalho, vento com direção e rajadas, pressão ao nível do mar com tendência, visibilidade, qualidade do ar (índice americano, US AQI), nascer e pôr do sol | ✅ |
 | Configurações: unidade (°C/°F), tamanho da fonte, idioma e preferências do assistente | ⏳ |
 | Dicas do dia da tela Clima com Gemini (o assistente já gera; a tela ainda usa as regras) | 🚧 |
 | Ícone do app com o logo da Nori Weather | ✅ |
@@ -104,12 +104,12 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Favoritas (fase 3 concluída):** salvas no Room, na ordem em que foram salvas e separadas por dono; previsão de todas numa única requisição à Open-Meteo. Visual do protótipo: período e condição, temperatura grande, dica do momento ("Chuva às 17h • Leve guarda-chuva"), barra de mínima e máxima e brilho com a paleta da condição. Arrastar o cartão para o lado remove, com "Desfazer"; pull-to-refresh, aviso quando a atualização falha e estado vazio com "Buscar cidade".
 - **Temperatura medida:** a temperatura atual da Open-Meteo vem de modelo e, num dia de tempestade, chegou a ficar 5 °C longe do que as estações mediam. A tela Clima, a Busca e as Favoritas agora usam a medição da estação mais próxima (boletins METAR do Aviation Weather Center, gratuitos e sem chave), quando há uma a até 25 km, com até 300 m de diferença de altitude e medição de até 90 minutos. Entre as estações válidas, cada 10 minutos de idade contam como 1 km a mais de distância. A condição do tempo também vem do boletim: trovoada, chuva, garoa, neblina ou a cobertura de nuvens; fenômenos só nas vizinhanças (VC) ou recentes (RE) não contam. A sensação térmica, o "Agora" das próximas horas e a máxima e a mínima de hoje acompanham a medição. Na Busca e nas Favoritas é uma consulta pequena por cidade (uma área grande volta com estações faltando), no máximo 6 ao mesmo tempo, com cache de 5 minutos e limite de 5 s; a cidade que não responder a tempo fica com a previsão. Sem estação perto, vale a previsão.
 - **Assistente com IA (Gemini):** o chat usa o Gemini (`gemini-3.5-flash-lite`, plano gratuito do Google AI Studio) pela API REST, com respostas em streaming. Vai para a IA só a cidade, a hora local, os números da previsão e os interesses, nunca as coordenadas. Sem chave, sem internet ou com a cota esgotada, o `FallbackAssistant` responde com as regras, que reconhecem o assunto da pergunta (chuva, roupa, atividade, UV, lavar roupa, vento). O histórico enviado é limitado às últimas 10 mensagens.
-- **Detalhes ("Ver detalhes" na tela Clima):** cards de umidade com ponto de orvalho, vento com direção e rajadas, pressão com tendência, visibilidade, qualidade do ar (US AQI, com classificação e conselho) e nascer e pôr do sol. A tela abre para a cidade que a tela Clima está mostrando e usa os mesmos dados, sem nova requisição; a hora do cabeçalho atualiza a cada minuto. Não tem barra inferior: volta pelo botão do cabeçalho, que aparece também no carregamento e no erro. Escolher uma cidade na Busca ou nas Favoritas abre sempre a tela Clima.
+- **Detalhes ("Ver detalhes" na tela Clima):** cards de umidade com ponto de orvalho, vento com direção e rajadas, pressão ao nível do mar com tendência, visibilidade, qualidade do ar (US AQI, com classificação e conselho) e nascer e pôr do sol. A tela abre para a cidade que a tela Clima está mostrando e usa os mesmos dados, sem nova requisição; a hora do cabeçalho atualiza a cada minuto. Não tem barra inferior: volta pelo botão do cabeçalho, que aparece também no carregamento e no erro. Escolher uma cidade na Busca ou nas Favoritas abre sempre a tela Clima, do topo.
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
 ### Falta fazer
 
-- **Fase 4 — Configurações:** unidade, fonte, idioma e preferências do assistente.
+- **Fase 4 — Configurações:** unidade, fonte, idioma, preferências do assistente e atribuição à Open-Meteo. O botão de Configurações da tela Clima ainda abre um aviso de "em breve".
 - **Fase 5 — IA e polimento:** visual do chat com chips rápidos e histórico salvo em `chat_message`, dicas do dia da tela Clima com o Gemini e microanimações.
 - **Fase 6 — Qualidade e entrega:** testes de ViewModels e de UI, acessibilidade, tamanho do APK, splash e política de privacidade.
 
@@ -129,7 +129,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 | Banco local | Room (com KSP) | 2.8.5 |
 | Preferências | DataStore Preferences | 1.3.0 |
 | Injeção de dependência | Koin | 4.2.2 |
-| Testes | JUnit 4, MockK, coroutines-test, MockWebServer | — |
+| Testes | JUnit 4, MockK, coroutines-test, MockWebServer, Koin Test | — |
 | Build | Gradle 9.9.3 · Android Gradle Plugin 9.5.3 · R8 | — |
 | API de clima | [Open-Meteo](https://open-meteo.com/) (previsão, qualidade do ar e geocodificação) e [Aviation Weather Center](https://aviationweather.gov/data/api/) (temperatura medida nos aeroportos) | — |
 
@@ -153,13 +153,13 @@ UI (Compose) ──eventos──► ViewModel ──► Repository (interface) �
 
 `UiState` tem quatro estados: `Loading`, `Success` (com aviso de dado antigo), `Empty` e `Error`. Todas as telas tratam os quatro.
 
-Os repositórios são interfaces, o que permite trocar a implementação sem mexer nas telas. Previsão e busca usam a Open-Meteo, as favoritas usam o Room e as preferências, o DataStore. Os repositórios fake ficam só para previews e testes.
+Os repositórios são interfaces, o que permite trocar a implementação sem mexer nas telas. Previsão e busca usam a Open-Meteo, a temperatura medida vem dos boletins METAR do Aviation Weather Center, a localização vem do `LocationManager` do Android, as favoritas usam o Room e as preferências, o DataStore. Os repositórios fake ficam só para previews e testes.
 
 ### Estrutura de pacotes
 
 ```
 com.thebugbusters.noriweatherapp
-├── ai/              Assistente: AiAssistant, regras, fallback e contexto enviado à IA
+├── ai/              Assistente: AiAssistant, regras, fallback, contexto enviado à IA e Gemini (gemini/)
 ├── auth/            Sessão (convidado hoje; conta Google no futuro)
 ├── core/
 │   ├── common/      UiState, DataResult, ErrorType, dispatchers
@@ -168,14 +168,15 @@ com.thebugbusters.noriweatherapp
 ├── data/
 │   ├── fake/        Repositórios fake (previews e testes)
 │   ├── local/       Room: entidades, DAOs, banco e cache da previsão
-│   ├── remote/      APIs da Open-Meteo, DTOs e mapeamento dos códigos WMO
-│   └── repository/  Implementações: Open-Meteo (previsão e busca) e DataStore
+│   ├── remote/      APIs da Open-Meteo e do METAR, DTOs e mapeamento dos códigos WMO
+│   └── repository/  Implementações: previsão, busca, estações METAR, favoritas (Room), localização e DataStore
 ├── di/              Módulos do Koin
 ├── domain/
+│   ├── city/        Qual cidade a tela Clima mostra (ActiveCityResolver)
 │   ├── model/       Modelos (Weather, City, preferências)
 │   ├── repository/  Interfaces dos repositórios
-│   └── rules/       Regras: Janela seca, dicas do dia e unidades
-├── feature/         Uma pasta por tela: home, search, favorites, chat
+│   └── rules/       Regras: Janela seca, dicas do dia, unidades, métricas dos Detalhes e temperatura medida
+├── feature/         Uma pasta por tela: home, details, search, favorites, chat
 └── navigation/      Rotas, barra inferior e NavHost
 ```
 
@@ -250,8 +251,9 @@ Os testes unitários ficam em `app/src/test` e cobrem hoje:
 - fallback do assistente de IA para as regras, respostas por regras do chat e `GeminiAssistant` com MockWebServer (streaming, chave no header, sem coordenadas no prompt, limite de histórico, cota esgotada, resposta vazia e cache das dicas);
 - mapper dos dados de clima para a tela Clima, incluindo a previsão de cada período, os textos das dicas e da Janela seca e a hora escolhida nas próximas horas;
 - regras de Janela seca, dicas do dia e conversão de unidades;
+- métricas dos Detalhes (ponto de orvalho, direção do vento, tendência da pressão, faixas de visibilidade e de qualidade do ar), mapper da tela de Detalhes (incluindo a visibilidade perto de 10 km) e `WeatherDetailsViewModel` (cidade da rota, sem nova requisição depois do cache, tentar de novo);
 - escolha da estação para a temperatura medida (distância, idade do boletim, altitude), condição pelo boletim METAR e ajuste da sensação, da hora atual e da máxima e mínima; fonte das estações (cache, ordem das cidades, falha e tempo limite parcial); no repositório, medição recente aplicada (também na Busca e nas Favoritas), boletim velho ignorado, falha e resposta 204 das estações sem derrubar a previsão, e medição salva no cache;
-- repositório da previsão (cache, falha na rede, campos ausentes e `null` nas séries da API, condição de várias cidades numa requisição) e `HomeViewModel` (indicador de refresh);
+- repositório da previsão (cache, falha na rede, campos ausentes e `null` nas séries da API, condição de várias cidades numa requisição) e `HomeViewModel` (indicador de refresh e cidade que a tela Clima passa aos Detalhes);
 - favoritas: repositório do Room (dono da sessão e ordem), dica rápida de cada cidade (`QuickTip`) e `FavoritesViewModel` (estado vazio, falha no refresh, valores mantidos ao remover uma cidade e montagem do cartão);
 - ordem da cidade da tela Clima (`ActiveCityResolver`), cidade escolhida salva no DataStore e troca de cidade no `HomeViewModel`;
 - `SearchViewModel` (debounce, capitais sugeridas, homônimos, favoritas, filtros de clima, erro na previsão, filtro salvo, "Local atual" e resumo de cada cidade), com tempo virtual do `runTest`.
@@ -285,10 +287,13 @@ feature/home/
 ├── HomeMapper.kt          converte o modelo de domínio para o estado da tela
 └── components/            uma parte da tela por arquivo
     ├── HomeHeader.kt
+    ├── AnimatedWeatherIcon.kt
+    ├── StaleDataBanner.kt
     ├── AdviceCard.kt
     ├── DryWindowCard.kt
     ├── HourlyForecastSection.kt
     ├── WeeklyForecastSection.kt
+    ├── WeatherVisuals.kt
     └── HomeSkeleton.kt
 ```
 
@@ -311,7 +316,7 @@ A Home é o exemplo de referência para as outras telas.
 | 1 | Esqueleto: arquitetura, DI, Room, DataStore e as 4 abas com dados fake | ✅ |
 | 2 | Home e Busca com dados reais da Open-Meteo e cache offline | ✅ |
 | 3 | Favoritas no Room, com a temperatura de todas numa requisição só | ✅ |
-| 4 | Detalhes, localização e Configurações | ⏳ |
+| 4 | Detalhes, localização e Configurações | 🚧 |
 | 5 | IA (Gemini com fallback) e polimento visual | 🚧 |
 | 6 | Testes, acessibilidade, tamanho do APK e entrega | ⏳ |
 

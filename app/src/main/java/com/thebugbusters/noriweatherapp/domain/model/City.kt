@@ -13,7 +13,7 @@ data class City(
 
 /**
  * Cidade usada quando não há cidade escolhida nem permissão de localização (RF-02).
- * Decisão pendente da equipe no plano (seção 4, item 4); São Paulo é a sugestão.
+ * Decisão da equipe: São Paulo (plano, seção 4, item 4).
  */
 val DefaultCity = City(
     id = 3448439,

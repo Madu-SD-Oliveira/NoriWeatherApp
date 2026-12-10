@@ -1,7 +1,7 @@
 # Nori Weather — Plano de implementação
 
 Equipe The Bug Busters · Hackathon 2026 · Escola Nova Era Tech
-Base: *Requisitos Técnicos e Arquitetura v1.0 (03/12/2026)* · Última atualização: 08/12/2026
+Base: *Requisitos Técnicos e Arquitetura v1.0 (03/12/2026)* · Última atualização: 10/12/2026
 
 Este plano compara o requisito técnico com o estado atual do repositório e divide o trabalho em
 fases alinhadas ao cronograma de 10 dias. Atualize os checkboxes conforme as tarefas forem
@@ -16,17 +16,17 @@ concluídas.
 | 0 | Pacote `com.thebugbusters.noriweather` (seção 8) | O projeto usa `com.thebugbusters.noriweatherapp` | ✅ Decidido: manter `noriweatherapp` |
 | 1 | Pacotes `core/`, `data/`, `domain/`, `feature/`, `navigation/`, `di/` (seção 8) | ✅ Fase 0: `core/designsystem`, `feature/home` e `navigation/` criados | `data/`, `domain/`, `ai/`, `auth/` e `di/` nascem na fase 1 |
 | 2 | `NoriApp.kt` como `Application` que inicia o Koin | ✅ Fase 0: `NoriApp : Application` registrado no manifest; a raiz da UI virou `navigation/AppNavHost.kt` | `startKoin` entra na fase 1 |
-| 3 | Não usar Material Icons Extended (seção 6) | ✅ Fase 0: dependência removida; 16 ícones do Material Symbols (Apache 2.0) em `res/drawable/ic_*.xml` | Ícones de clima animados via Lottie no dia 8 |
+| 3 | Não usar Material Icons Extended (seção 6) | ✅ Fase 0: dependência removida; ícones do Material Symbols (Apache 2.0) em `res/drawable/ic_*.xml` | ✅ Ícones de clima animados com Lottie (Meteocons) no topo da tela Clima |
 | 4 | Embutir só 3 pesos de fonte (seção 10.1) | São 4 pesos: Light foi adicionado para a temperatura grande do Figma | ✅ Decidido: manter os 4 pesos. Light (~160 KB) só na temperatura de destaque, para ficar fiel ao Figma; a meta de 15 MB tem folga (release atual: 1,5 MB) |
-| 5 | Gradientes da seção 10.1 (`#FFB347 → #FF7E5F`…) | O código segue o design system (`#F2BA85 → #EE7B46`…), que bate com o Figma | ✅ Decidido: **cada clima tem uma paleta e cada período do dia uma tonalidade**. O design system é a fonte das cores. `WeatherGradients.brushFor(condition, period)` já modela isso, mas o `AtmosphereBackground` da Home ainda usa uma paleta fixa: ligar os dois na fase 2 |
-| 6 | Home com métricas (vento, UV), chips de dica, «Ver dicas do dia» e ilustração animada | O Figma tem abas Roupa/Saída/Vento & UV, Janela seca e seletor Manhã/Tarde/Noite | Seguir o Figma: cartão de dicas = RF-10, Janela seca = RF-09. O seletor Manhã/Tarde/Noite troca a tonalidade do período (ver item 5); falta definir quais dados ele mostra |
-| 7 | RF-03: previsão das próximas 24 h | 6 horas fixas | Rolagem horizontal com a curva acompanhando (fase 2) |
+| 5 | Gradientes da seção 10.1 (`#FFB347 → #FF7E5F`…) | O código segue o design system (`#F2BA85 → #EE7B46`…), que bate com o Figma | ✅ Decidido: **cada clima tem uma paleta e cada período do dia uma tonalidade**. O design system é a fonte das cores. `WeatherGradients.brushFor(condition, period)` modela isso e o `AtmosphereBackground` da Home usa essa paleta desde a fase 2 (PR #9) |
+| 6 | Home com métricas (vento, UV), chips de dica, «Ver dicas do dia» e ilustração animada | O Figma tem abas Roupa/Saída/Vento & UV, Janela seca e seletor Manhã/Tarde/Noite | Seguir o Figma: cartão de dicas = RF-10, Janela seca = RF-09. O seletor Manhã/Tarde/Noite troca a tonalidade do período (ver item 5) e mostra a previsão do período (decisão 3) |
+| 7 | RF-03: previsão das próximas 24 h | ✅ 24 horas em rolagem horizontal | Feito na fase 2, com a curva acompanhando |
 | 8 | R8 e shrink de recursos em release | ✅ Fase 0: `isMinifyEnabled` e `isShrinkResources` ativos; release testado no emulador (APK de 1,5 MB) | Revalidar a cada nova biblioteca |
 | 9 | Somente HTTPS | ✅ Fase 0: `usesCleartextTraffic="false"` + `network_security_config.xml` | — |
 | 10 | `targetSdk` = `compileSdk` = estável mais recente | target 36, compile 37 | Confirmar se a API 37 é estável e alinhar os dois |
-| 11 | Room com KSP | — | **Risco do dia 1:** confirmar a versão do KSP compatível com Kotlin 2.2.10 e AGP 9 |
-| 12 | Tema e tamanho da fonte salvos (DataStore) | `Typography.scale()` e `LocalFontSizeScale` existem sem uso; tema só em memória | Ligar ao DataStore no dia 5 |
-| 13 | Testes com Turbine (seção 14) | — | Avaliar o artigo citado no requisito. `StateFlow` de ViewModel pode ser testado sem Turbine (`backgroundScope` + `UnconfinedTestDispatcher`). Decidir no dia 1 |
+| 11 | Room com KSP | ✅ Room 2.8.5 com KSP 2.3.15, Kotlin 2.5.0 e AGP 9.5.3 | — |
+| 12 | Tema e tamanho da fonte salvos (DataStore) | Tema salvo no DataStore desde a fase 1; tamanho da fonte, unidade e idioma já têm chave no DataStore, mas ainda sem tela de Configurações | Ligar à tela de Configurações (fase 4) |
+| 13 | Testes com Turbine (seção 14) | Até agora sem Turbine: os testes coletam o `StateFlow` em `backgroundScope` | Avaliar o artigo citado no requisito. `StateFlow` de ViewModel pode ser testado sem Turbine (`backgroundScope` + `UnconfinedTestDispatcher`). Decidir no dia 1 |
 | 14 | Branches `feature/<nome>` | Branch atual: `feat/home-screen-weather` | Padronizar o prefixo (`feature/` ou `feat/`) |
 
 ---
@@ -47,7 +47,7 @@ concluídas.
 ### Fase 1 — Esqueleto (dia 1 · Tech Lead)
 
 - [x] `libs.versions.toml` com versões fixas: lifecycle-viewmodel-compose, lifecycle-runtime-compose, Retrofit, OkHttp + logging-interceptor, converter kotlinx-serialization, Room + KSP, DataStore Preferences, Koin (BOM, android, compose), play-services-location, core-splashscreen, lottie-compose
-  - location, splashscreen e lottie estão no catálogo, mas só entram em `dependencies` nas fases em que forem usadas
+  - location, splashscreen e lottie estão no catálogo, mas só entram em `dependencies` nas fases em que forem usadas. Hoje só o lottie entrou; a localização usa o `LocationManager` do sistema, sem Play Services
 - [x] Bibliotecas de teste: JUnit, MockK, coroutines-test, MockWebServer, Compose UI Test (+ Turbine, se aprovado)
   - Turbine ainda não entrou: os testes de ViewModel coletam o `StateFlow` em `backgroundScope` (ver `SearchViewModelTest`)
 - [x] `core/common`: `UiState`, `ErrorType`, `AppDispatchers`, mapeamento de exceção para `ErrorType`
@@ -99,6 +99,7 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 
 - [x] Detalhes: cards de umidade, vento e rajadas, pressão, visibilidade, IQA (com classificação) e sol
   - Feito no PR #17. O índice exibido é o americano (US AQI, da Open-Meteo), com as faixas dele: o rótulo é «AQI EUA», não «IQA», que é o índice brasileiro e tem outras faixas.
+  - Ajustes do review (PRs #18 e #19): os Detalhes abrem para a cidade da tela Clima e usam os dados que ela já carregou, sem barra inferior e com o voltar em todos os estados; pressão ao nível do mar (`pressure_msl`), não a da superfície; escolher outra cidade abre a tela Clima do topo.
 - [x] Localização: `ACCESS_COARSE_LOCATION`, pedida ao tocar em «Localização atual»; `FusedLocationProvider.getCurrentLocation`; sem permissão, cidade padrão e orientação ao usuário
   - Feito com `AndroidLocationRepository` (`LocationManager` do sistema, sem Play Services, e nome da cidade pelo `Geocoder`): chip «Local atual» na Busca e cidade automática da tela Clima. A permissão é pedida pela Busca; a tela Clima só usa se já foi dada.
 - [x] Cidade escolhida no DataStore (Busca e Favoritas), com a ordem escolhida → localização → São Paulo (`ActiveCityResolver`)
@@ -158,7 +159,7 @@ Dev UI e Dev Funcionalidades começam com as interfaces e os `UiState` prontos d
 1. **Pacote:** ✅ manter `com.thebugbusters.noriweatherapp` (o requisito cita `noriweather`; vale o nome do projeto).
 2. **Fonte Light:** ✅ manter os 4 pesos (Light só na temperatura de destaque).
 3. **Seletor Manhã/Tarde/Noite:** ✅ troca a tonalidade do fundo e mostra a previsão da hora representativa do período (9h, 15h e 21h). O período atual mostra o «agora»; um período que já passou mostra o dia seguinte.
-4. **Cidade padrão** quando a localização for negada (sugestão: São Paulo).
+4. **Cidade padrão:** ✅ São Paulo, quando não há cidade escolhida nem permissão de localização (`DefaultCity`).
 5. **Gemini:** ✅ REST direto com a chave em `local.properties`, sem biblioteca nova, restrita ao pacote e ao SHA-1 do app e com fallback para as regras. Para publicar na Play Store, migrar para o Firebase AI Logic com App Check (a chave não fica no APK) trocando só o `GeminiAssistant`.
 6. **Turbine:** usar ou testar `StateFlow` sem ele?
 7. **Prefixo de branches:** `feature/` (requisito) ou `feat/` (atual)?
