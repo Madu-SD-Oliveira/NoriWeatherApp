@@ -101,6 +101,9 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 - [x] Localização: `ACCESS_COARSE_LOCATION`, pedida ao tocar em «Localização atual»; `FusedLocationProvider.getCurrentLocation`; sem permissão, cidade padrão e orientação ao usuário
   - Feito com `AndroidLocationRepository` (`LocationManager` do sistema, sem Play Services, e nome da cidade pelo `Geocoder`): chip «Local atual» na Busca e cidade automática da tela Clima. A permissão é pedida pela Busca; a tela Clima só usa se já foi dada.
 - [x] Cidade escolhida no DataStore (Busca e Favoritas), com a ordem escolhida → localização → São Paulo (`ActiveCityResolver`)
+- [x] Temperatura de agora medida pela estação mais próxima (METAR do Aviation Weather Center): até 25 km, até 90 min e até 300 m de diferença de altitude; idade pesa como distância (10 min = 1 km). Sensação, "Agora" das próximas horas e máxima e mínima de hoje acompanham (`ObservedTemperature`)
+  - Busca e Favoritas também usam a medição (`StationReadingsSource`: uma consulta por cidade, 6 em paralelo, cache de 5 min, limite de 5 s com resultado parcial)
+  - Condição do tempo pelo boletim (`metarCondition`): TS, SN, RA/SH, DZ, FG e cobertura de nuvens; VC e RE não contam
 - [ ] Configurações no DataStore: unidade, tamanho da fonte, idioma, `aiPreferences`, `themeMode`, ligados ao tema
 - [ ] Atribuição ao Open-Meteo em Configurações
 
@@ -109,10 +112,14 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 ### Fase 5 — IA e polimento (dias 7–8)
 
 **Dia 7 — IA**
-- [ ] `WeatherContextBuilder` (sem coordenadas exatas)
-- [ ] `RuleBasedAssistant` completo, `GeminiAssistant` e `FallbackAssistant`
-- [ ] Cache das dicas por hash do contexto e limite de mensagens no cliente
-- [ ] Respostas em streaming
+- [x] `WeatherContextBuilder` (sem coordenadas exatas)
+- [x] `RuleBasedAssistant` completo, `GeminiAssistant` e `FallbackAssistant`
+  - Gemini pela API REST com o OkHttp do app (sem SDK). Chave `GEMINI_API_KEY` e modelo `GEMINI_MODEL` (padrão `gemini-3.5-flash-lite`) no `local.properties`; sem chave, o app usa só as regras
+  - A chave vai no header `x-goog-api-key` com `X-Android-Package` e `X-Android-Cert`, para poder ser restrita ao app no Google Cloud
+  - As regras do chat reconhecem o assunto (chuva, roupa, atividade, UV, lavar roupa, vento) e respondem com os números da previsão
+- [x] Cache das dicas por contexto (mesma hora e mesma previsão) e limite de 10 mensagens enviadas por pergunta
+- [x] Respostas em streaming (`streamGenerateContent?alt=sse`), canceladas junto com a coroutine
+- [ ] Dicas do dia da tela Clima com o Gemini (`dailyTips` pronto no assistente; a Home ainda usa `TipRules`)
 - [ ] Tela de Chat com chips rápidos e histórico em `chat_message`
 
 **Dia 8 — polimento**
@@ -151,6 +158,6 @@ Dev UI e Dev Funcionalidades começam com as interfaces e os `UiState` prontos d
 2. **Fonte Light:** ✅ manter os 4 pesos (Light só na temperatura de destaque).
 3. **Seletor Manhã/Tarde/Noite:** ✅ troca a tonalidade do fundo e mostra a previsão da hora representativa do período (9h, 15h e 21h). O período atual mostra o «agora»; um período que já passou mostra o dia seguinte.
 4. **Cidade padrão** quando a localização for negada (sugestão: São Paulo).
-5. **Gemini:** Firebase AI Logic (permite App Check) ou REST direto com a chave em `local.properties`?
+5. **Gemini:** ✅ REST direto com a chave em `local.properties`, sem biblioteca nova, restrita ao pacote e ao SHA-1 do app e com fallback para as regras. Para publicar na Play Store, migrar para o Firebase AI Logic com App Check (a chave não fica no APK) trocando só o `GeminiAssistant`.
 6. **Turbine:** usar ou testar `StateFlow` sem ele?
 7. **Prefixo de branches:** `feature/` (requisito) ou `feat/` (atual)?

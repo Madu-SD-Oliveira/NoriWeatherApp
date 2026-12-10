@@ -42,6 +42,36 @@ data class CurrentWeather(
     val visibility: Double?,
     /** Em graus, de onde o vento sopra (0 = norte). */
     val windDirection: Int? = null,
+    /**
+     * Estação meteorológica cuja medição substituiu a temperatura (e a condição, quando o
+     * boletim diz) prevista pelo modelo; `null` quando os valores são a previsão da Open-Meteo.
+     */
+    val observation: StationObservation? = null,
+)
+
+/** Temperatura medida por uma estação perto da cidade (boletim METAR de aeroporto). */
+data class StationObservation(
+    /** Código ICAO do aeroporto, ex.: SBGR. */
+    val stationId: String,
+    val stationName: String,
+    val temperature: Double,
+    val observedAt: Instant,
+    val distanceKm: Double,
+    /** Condição pelo boletim; `null` quando ele não diz o bastante (fica a do modelo). */
+    val condition: WeatherCondition? = null,
+)
+
+/** Boletim de uma estação, antes de saber se serve para a cidade. */
+data class StationReading(
+    val stationId: String,
+    val stationName: String,
+    val latitude: Double,
+    val longitude: Double,
+    /** Em metros; `null` quando o boletim não informa. */
+    val elevation: Double?,
+    val temperature: Double,
+    val observedAt: Instant,
+    val condition: WeatherCondition? = null,
 )
 
 /**
@@ -86,4 +116,6 @@ data class CurrentSnapshot(
     val max: Double? = null,
     /** Hora (0–23) em que a chuva começa nas próximas 12 horas; `null` se não houver. */
     val rainStartHour: Int? = null,
+    /** Estação cuja medição substituiu a temperatura e a condição do modelo. */
+    val observation: StationObservation? = null,
 )

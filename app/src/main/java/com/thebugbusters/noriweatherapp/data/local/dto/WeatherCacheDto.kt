@@ -5,6 +5,7 @@ import com.thebugbusters.noriweatherapp.domain.model.City
 import com.thebugbusters.noriweatherapp.domain.model.CurrentWeather
 import com.thebugbusters.noriweatherapp.domain.model.DailyForecast
 import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
+import com.thebugbusters.noriweatherapp.domain.model.StationObservation
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
 import kotlinx.serialization.Serializable
@@ -37,6 +38,18 @@ data class WeatherCacheDto(
     val airQualityAqi: Int?,
     val airQualityPm25: Double?,
     val fetchedAtEpochMillis: Long,
+    /** Ausente em caches gravados antes da medição das estações. */
+    val observation: StationObservationCacheDto? = null,
+)
+
+@Serializable
+data class StationObservationCacheDto(
+    val stationId: String,
+    val stationName: String,
+    val temperature: Double,
+    val observedAtEpochMillis: Long,
+    val distanceKm: Double,
+    val condition: String? = null,
 )
 
 @Serializable
@@ -106,6 +119,16 @@ fun Weather.toCacheDto(): WeatherCacheDto = WeatherCacheDto(
     airQualityAqi = airQuality?.usAqi,
     airQualityPm25 = airQuality?.pm25,
     fetchedAtEpochMillis = fetchedAt.toEpochMilli(),
+    observation = current.observation?.let {
+        StationObservationCacheDto(
+            stationId = it.stationId,
+            stationName = it.stationName,
+            temperature = it.temperature,
+            observedAtEpochMillis = it.observedAt.toEpochMilli(),
+            distanceKm = it.distanceKm,
+            condition = it.condition?.name,
+        )
+    },
 )
 
 fun WeatherCacheDto.toDomainWeather(): Weather = Weather(
@@ -129,6 +152,16 @@ fun WeatherCacheDto.toDomainWeather(): Weather = Weather(
         pressure = currentPressure,
         visibility = currentVisibility,
         windDirection = currentWindDirection,
+        observation = observation?.let {
+            StationObservation(
+                stationId = it.stationId,
+                stationName = it.stationName,
+                temperature = it.temperature,
+                observedAt = Instant.ofEpochMilli(it.observedAtEpochMillis),
+                distanceKm = it.distanceKm,
+                condition = it.condition?.let { name -> runCatching { WeatherCondition.valueOf(name) }.getOrNull() },
+            )
+        },
     ),
     hourly = hourlyList.map {
         HourlyForecast(

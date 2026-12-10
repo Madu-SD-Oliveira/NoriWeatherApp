@@ -67,6 +67,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 |---|---|
 | Tela Clima com previsão real da Open-Meteo: temperatura, sensação, máx/mín, dicas, Janela seca, próximas 24 horas e 7 dias | ✅ |
 | Cache offline da previsão, aviso "Atualizado há X min" e pull-to-refresh | ✅ |
+| Temperatura e condição de agora medidas pela estação mais próxima (boletins METAR de aeroportos), na tela Clima, na Busca e nas Favoritas, quando há uma a até 25 km com medição de até 90 min; senão, a previsão da Open-Meteo | ✅ |
 | Dicas do dia (roupa, saída, vento e UV) e Janela seca calculadas por regras | ✅ |
 | Seletor Manhã/Tarde/Noite: o período atual mostra agora, os outros a previsão das 9h, 15h e 21h | ✅ |
 | Tema claro e escuro, salvo no aparelho | ✅ |
@@ -74,12 +75,12 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 | Busca de cidades por nome, com a geocodificação da Open-Meteo, capitais sugeridas com o campo vazio e filtros por clima | ✅ |
 | Cidades favoritas salvas no aparelho, com temperatura, condição, período local, mínima e máxima e uma dica de cada uma, numa requisição só | ✅ |
 | Fundo em gradiente pela condição do tempo e pelo período do dia, com as paletas do design system | ✅ |
-| Chat Clima IA (resposta por regras, sem IA ainda) | 🧪 |
+| Chat Clima IA com Gemini em streaming, usando a previsão real da cidade e os interesses da pessoa; sem chave ou se o Gemini falhar, responde por regras | ✅ |
 | Escolher a cidade da tela Clima tocando nela na Busca ou nas Favoritas; sem escolha, segue a localização do aparelho e, sem permissão, São Paulo | ✅ |
 | Localização atual (com permissão), na Busca e na tela Clima | ✅ |
 | Detalhes: umidade, vento e rajadas, pressão, visibilidade, qualidade do ar, nascer e pôr do sol | ⏳ |
 | Configurações: unidade (°C/°F), tamanho da fonte, idioma e preferências do assistente | ⏳ |
-| Dicas e chat com Gemini, com fallback automático para as regras | ⏳ |
+| Dicas do dia da tela Clima com Gemini (o assistente já gera; a tela ainda usa as regras) | 🚧 |
 | Ícone do app com o logo da Nori Weather | ✅ |
 | Ícone de clima animado no topo da tela Clima (Lottie, versões de dia e de noite) | ✅ |
 
@@ -101,12 +102,14 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Busca:** visual do protótipo. Com o campo vazio, mostra capitais sugeridas; ao digitar, cidades pela geocodificação da Open-Meteo, com debounce. Cada cartão mostra a condição (ícone e brilho com a paleta do design system, lua à noite), o período local, um resumo ("Chuva às 17h", "Parcialmente nublado") e a temperatura, numa única requisição para todos, e pode ser salvo nas favoritas. Chips e o botão de filtros filtram por clima (Todas, Sol, Chuva, Nublado), e o filtro é mantido quando o Android encerra o app. O chip "Local atual" pede a permissão de localização aproximada e coloca a cidade do aparelho no topo da lista. A busca cobre o mundo todo: nos resultados, região e país diferenciam cidades com o mesmo nome. Tocar numa cidade a abre na tela Clima.
 - **Cidade da tela Clima e do Clima IA:** a escolhida na Busca ou nas Favoritas, salva no DataStore com as coordenadas; sem escolha, a localização do aparelho (se a permissão foi dada); sem as duas, São Paulo. Tocar no cartão "Local atual" da Busca volta ao automático.
 - **Favoritas (fase 3 concluída):** salvas no Room, na ordem em que foram salvas e separadas por dono; previsão de todas numa única requisição à Open-Meteo. Visual do protótipo: período e condição, temperatura grande, dica do momento ("Chuva às 17h • Leve guarda-chuva"), barra de mínima e máxima e brilho com a paleta da condição. Arrastar o cartão para o lado remove, com "Desfazer"; pull-to-refresh, aviso quando a atualização falha e estado vazio com "Buscar cidade".
+- **Temperatura medida:** a temperatura atual da Open-Meteo vem de modelo e, num dia de tempestade, chegou a ficar 5 °C longe do que as estações mediam. A tela Clima, a Busca e as Favoritas agora usam a medição da estação mais próxima (boletins METAR do Aviation Weather Center, gratuitos e sem chave), quando há uma a até 25 km, com até 300 m de diferença de altitude e medição de até 90 minutos. Entre as estações válidas, cada 10 minutos de idade contam como 1 km a mais de distância. A condição do tempo também vem do boletim: trovoada, chuva, garoa, neblina ou a cobertura de nuvens; fenômenos só nas vizinhanças (VC) ou recentes (RE) não contam. A sensação térmica, o "Agora" das próximas horas e a máxima e a mínima de hoje acompanham a medição. Na Busca e nas Favoritas é uma consulta pequena por cidade (uma área grande volta com estações faltando), no máximo 6 ao mesmo tempo, com cache de 5 minutos e limite de 5 s; a cidade que não responder a tempo fica com a previsão. Sem estação perto, vale a previsão.
+- **Assistente com IA (Gemini):** o chat usa o Gemini (`gemini-3.5-flash-lite`, plano gratuito do Google AI Studio) pela API REST, com respostas em streaming. Vai para a IA só a cidade, a hora local, os números da previsão e os interesses, nunca as coordenadas. Sem chave, sem internet ou com a cota esgotada, o `FallbackAssistant` responde com as regras, que reconhecem o assunto da pergunta (chuva, roupa, atividade, UV, lavar roupa, vento). O histórico enviado é limitado às últimas 10 mensagens.
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
 ### Falta fazer
 
 - **Fase 4 — Detalhes, localização e Configurações:** cards de umidade, vento, pressão, visibilidade, qualidade do ar e sol; localização atual; escolher a cidade da tela Clima (incluindo abrir uma favorita); unidade, fonte, idioma e preferências do assistente.
-- **Fase 5 — IA e polimento:** Gemini com fallback para as regras, histórico do chat e microanimações.
+- **Fase 5 — IA e polimento:** visual do chat com chips rápidos e histórico salvo em `chat_message`, dicas do dia da tela Clima com o Gemini e microanimações.
 - **Fase 6 — Qualidade e entrega:** testes de ViewModels e de UI, acessibilidade, tamanho do APK, splash e política de privacidade.
 
 ---
@@ -127,7 +130,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 | Injeção de dependência | Koin | 4.2.2 |
 | Testes | JUnit 4, MockK, coroutines-test, MockWebServer | — |
 | Build | Gradle 9.9.3 · Android Gradle Plugin 9.5.3 · R8 | — |
-| API de clima | [Open-Meteo](https://open-meteo.com/) (previsão, qualidade do ar e geocodificação) | — |
+| API de clima | [Open-Meteo](https://open-meteo.com/) (previsão, qualidade do ar e geocodificação) e [Aviation Weather Center](https://aviationweather.gov/data/api/) (temperatura medida nos aeroportos) | — |
 
 As versões ficam centralizadas em [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 
@@ -178,7 +181,7 @@ com.thebugbusters.noriweatherapp
 ### Segurança e privacidade
 
 - Somente HTTPS: tráfego em texto puro bloqueado pelo `network_security_config`.
-- Nenhuma chave no Git. A chave do Gemini, quando entrar, fica em `local.properties`.
+- Nenhuma chave no Git. A chave do Gemini fica em `local.properties` e vai no header da requisição, nunca na URL. Ela pode ser restrita no Google Cloud ao pacote e ao certificado do app (o app manda `X-Android-Package` e `X-Android-Cert`).
 - Logs de rede apenas em debug.
 - Os dados ficam no aparelho. Para a IA vai só o necessário (cidade, números da previsão e preferências), nunca as coordenadas exatas.
 
@@ -205,7 +208,24 @@ com.thebugbusters.noriweatherapp
 2. Abra a pasta no Android Studio e espere o **Gradle Sync** terminar.
 3. Escolha um emulador ou aparelho e clique em **Run ▶**.
 
-Não é preciso nenhuma chave de API: a Open-Meteo é gratuita e não usa chave. O app precisa de internet na primeira abertura; depois, mostra a última previsão salva quando estiver offline.
+Não é preciso nenhuma chave de API para rodar: a Open-Meteo é gratuita e não usa chave. O app precisa de internet na primeira abertura; depois, mostra a última previsão salva quando estiver offline.
+
+### Chave do Gemini (opcional)
+
+Sem chave, o chat Clima IA responde por regras. Para usar o Gemini:
+
+1. Entre no [Google AI Studio](https://aistudio.google.com/apikey) com uma conta Google e clique em **Create API key**. O plano gratuito não pede cartão.
+2. Coloque no `local.properties` da raiz do projeto (o arquivo não vai para o Git):
+
+   ```properties
+   GEMINI_API_KEY=sua_chave_aqui
+   # Opcional: outro modelo, por exemplo gemini-3.8-flash
+   # GEMINI_MODEL=gemini-3.5-flash-lite
+   ```
+
+3. Rode **Sync** e o app de novo.
+
+Cada pessoa da equipe usa a própria chave: os limites do plano gratuito são por projeto do Google Cloud e podem mudar; confira em **AI Studio → Rate limits**. Quando a cota acaba, o app volta para as regras sozinho.
 
 ### Pelo terminal
 
@@ -226,9 +246,10 @@ Os testes unitários ficam em `app/src/test` e cobrem hoje:
 
 - mapeamento de exceções para `ErrorType` (sem internet, timeout, 404, 5xx, JSON inesperado);
 - nova tentativa automática do OkHttp, com MockWebServer;
-- fallback do assistente de IA para as regras;
+- fallback do assistente de IA para as regras, respostas por regras do chat e `GeminiAssistant` com MockWebServer (streaming, chave no header, sem coordenadas no prompt, limite de histórico, cota esgotada, resposta vazia e cache das dicas);
 - mapper dos dados de clima para a tela Clima, incluindo a previsão de cada período, os textos das dicas e da Janela seca e a hora escolhida nas próximas horas;
 - regras de Janela seca, dicas do dia e conversão de unidades;
+- escolha da estação para a temperatura medida (distância, idade do boletim, altitude), condição pelo boletim METAR e ajuste da sensação, da hora atual e da máxima e mínima; fonte das estações (cache, ordem das cidades, falha e tempo limite parcial); no repositório, medição recente aplicada (também na Busca e nas Favoritas), boletim velho ignorado, falha e resposta 204 das estações sem derrubar a previsão, e medição salva no cache;
 - repositório da previsão (cache, falha na rede, campos ausentes e `null` nas séries da API, condição de várias cidades numa requisição) e `HomeViewModel` (indicador de refresh);
 - favoritas: repositório do Room (dono da sessão e ordem), dica rápida de cada cidade (`QuickTip`) e `FavoritesViewModel` (estado vazio, falha no refresh, valores mantidos ao remover uma cidade e montagem do cartão);
 - ordem da cidade da tela Clima (`ActiveCityResolver`), cidade escolhida salva no DataStore e troca de cidade no `HomeViewModel`;
@@ -290,7 +311,7 @@ A Home é o exemplo de referência para as outras telas.
 | 2 | Home e Busca com dados reais da Open-Meteo e cache offline | ✅ |
 | 3 | Favoritas no Room, com a temperatura de todas numa requisição só | ✅ |
 | 4 | Detalhes, localização e Configurações | ⏳ |
-| 5 | IA (Gemini com fallback) e polimento visual | ⏳ |
+| 5 | IA (Gemini com fallback) e polimento visual | 🚧 |
 | 6 | Testes, acessibilidade, tamanho do APK e entrega | ⏳ |
 
 ---
@@ -311,6 +332,7 @@ A Home é o exemplo de referência para as outras telas.
 ## Créditos
 
 - Dados meteorológicos: [Open-Meteo](https://open-meteo.com/), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Medições das estações: boletins METAR do [Aviation Weather Center](https://aviationweather.gov/) (NOAA, governo dos EUA), domínio público
 - Ícones: [Material Symbols](https://fonts.google.com/icons), do Google, licença Apache 2.0
 - Ícones de clima animados: [Meteocons](https://github.com/basmilius/weather-icons), de Bas Milius, licença MIT (texto da licença em `app/src/main/assets/licenses/meteocons.txt`)
 - Fonte: [Poppins](https://fonts.google.com/specimen/Poppins), licença SIL Open Font License 1.1
