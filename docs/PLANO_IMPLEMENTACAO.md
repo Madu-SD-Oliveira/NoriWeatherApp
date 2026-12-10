@@ -159,7 +159,7 @@ Dev UI e Dev Funcionalidades começam com as interfaces e os `UiState` prontos d
 1. **Pacote:** ✅ manter `com.thebugbusters.noriweatherapp` (o requisito cita `noriweather`; vale o nome do projeto).
 2. **Fonte Light:** ✅ manter os 4 pesos (Light só na temperatura de destaque).
 3. **Seletor Manhã/Tarde/Noite:** ✅ troca a tonalidade do fundo e mostra a previsão da hora representativa do período (9h, 15h e 21h). O período atual mostra o «agora»; um período que já passou mostra o dia seguinte.
-4. **Cidade padrão** quando a localização for negada (sugestão: São Paulo).
+4. **Cidade padrão:** ✅ São Paulo, quando não há cidade escolhida nem permissão de localização (`DefaultCity`).
 5. **Gemini:** ✅ REST direto com a chave em `local.properties`, sem biblioteca nova, restrita ao pacote e ao SHA-1 do app e com fallback para as regras. Para publicar na Play Store, migrar para o Firebase AI Logic com App Check (a chave não fica no APK) trocando só o `GeminiAssistant`.
 6. **Turbine:** usar ou testar `StateFlow` sem ele?
 7. **Prefixo de branches:** `feature/` (requisito) ou `feat/` (atual)?
