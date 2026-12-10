@@ -8,6 +8,7 @@ import com.thebugbusters.noriweatherapp.core.common.UiState
 import com.thebugbusters.noriweatherapp.core.common.map
 import com.thebugbusters.noriweatherapp.core.common.toUiState
 import com.thebugbusters.noriweatherapp.domain.city.ActiveCityResolver
+import com.thebugbusters.noriweatherapp.domain.model.City
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,6 +38,10 @@ class HomeViewModel(
     private val refreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = refreshing.asStateFlow()
 
+    /** Cidade do clima exibido agora; os Detalhes abrem para ela. `null` até o primeiro dado. */
+    private val shownCity = MutableStateFlow<City?>(null)
+    val detailsCity: City? get() = shownCity.value
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<UiState<HomeUiState>> =
         // Trocar de cidade ou atualizar resolve a cidade de novo (no automático, a
@@ -55,6 +60,7 @@ class HomeViewModel(
         .map { result ->
             when (result) {
             is DataResult.Success -> {
+                shownCity.value = result.data.city
                 val minutesAgo = Duration.between(result.data.fetchedAt, Instant.now())
                     .toMinutes()
                     .coerceAtLeast(1)

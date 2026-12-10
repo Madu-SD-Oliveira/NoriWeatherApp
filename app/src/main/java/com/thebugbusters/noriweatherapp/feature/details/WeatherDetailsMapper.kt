@@ -75,7 +75,8 @@ private fun Weather.pressureMetric(trend: PressureTrend?) = DetailMetric(
 )
 
 private fun CurrentWeather.visibilityMetric(): DetailMetric {
-    val km = visibility?.div(1_000)
+    // Arredonda antes de comparar: 9,96 km vira 10 km, não «10,0 km».
+    val km = visibility?.let { (it / 100).roundToInt() / 10.0 }
     return DetailMetric(
         label = uiText(R.string.details_visibility),
         value = when {

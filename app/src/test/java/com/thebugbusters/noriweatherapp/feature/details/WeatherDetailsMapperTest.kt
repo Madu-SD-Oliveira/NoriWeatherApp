@@ -55,6 +55,17 @@ class WeatherDetailsMapperTest {
         assertNull(state.sunTimes)
     }
 
+    @Test
+    fun `visibilidade quase 10 km arredonda para 10 km, sem casa decimal`() {
+        val base = weather()
+        fun visibility(meters: Double) =
+            base.copy(current = base.current.copy(visibility = meters)).toWeatherDetailsUiState(now).metrics[3].value
+
+        assertEquals(uiText(R.string.details_distance_km, 10), visibility(9_960.0))
+        assertEquals(uiText(R.string.details_distance_km_decimal, 9.9), visibility(9_940.0))
+        assertEquals(uiText(R.string.details_distance_km, 12), visibility(12_400.0))
+    }
+
     private fun weather() = Weather(
         city = DefaultCity,
         current = CurrentWeather(

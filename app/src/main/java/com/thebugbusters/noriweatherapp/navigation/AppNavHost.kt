@@ -21,6 +21,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.feature.chat.ChatScreen
 import com.thebugbusters.noriweatherapp.feature.details.WeatherDetailsScreen
@@ -41,7 +42,9 @@ fun AppNavHost(
     fun NavDestination?.isOn(destination: TopLevelDestination): Boolean =
         this?.hierarchy?.any { it.hasRoute(destination.route::class) } == true
 
-    val showBottomBar = topLevelDestinations.any { currentDestination.isOn(it) }
+    // Detalhes é uma tela de aprofundamento, com o próprio voltar: sem a barra inferior.
+    val showBottomBar = currentDestination?.hasRoute(WeatherRoute.WeatherDetails::class) != true &&
+        topLevelDestinations.any { currentDestination.isOn(it) }
 
     fun navigateToTopLevel(route: WeatherRoute) {
         navController.navigate(route) {
@@ -50,6 +53,17 @@ fun AppNavHost(
             }
             launchSingleTop = true
             restoreState = true
+        }
+    }
+
+    /**
+     * Cidade escolhida na Busca ou nas Favoritas: abre a Home da aba Clima. Não restaura a
+     * pilha salva da aba, que poderia trazer de volta os Detalhes da cidade anterior.
+     */
+    fun openWeatherHome() {
+        navController.navigate(WeatherRoute.Home) {
+            popUpTo(navController.graph.findStartDestination().id)
+            launchSingleTop = true
         }
     }
 
@@ -75,12 +89,13 @@ fun AppNavHost(
                         isDarkTheme = isDarkTheme,
                         onToggleTheme = onToggleTheme,
                         onOpenSettings = { navController.navigate(WeatherRoute.Settings) },
-                        onOpenWeekDetails = { navController.navigate(WeatherRoute.WeatherDetails) },
+                        onOpenWeekDetails = { city -> navController.navigate(WeatherRoute.WeatherDetails(city)) },
                         contentPadding = innerPadding,
                     )
                 }
-                composable<WeatherRoute.WeatherDetails> {
+                composable<WeatherRoute.WeatherDetails> { entry ->
                     WeatherDetailsScreen(
+                        city = entry.toRoute<WeatherRoute.WeatherDetails>().toCity(),
                         onBack = navController::navigateUp,
                         contentPadding = innerPadding,
                     )
@@ -89,14 +104,14 @@ fun AppNavHost(
             composable<WeatherRoute.Search> {
                 SearchScreen(
                     contentPadding = innerPadding,
-                    onCitySelected = { navigateToTopLevel(WeatherRoute.WeatherGraph) },
+                    onCitySelected = ::openWeatherHome,
                 )
             }
             composable<WeatherRoute.Favorites> {
                 FavoritesScreen(
                     contentPadding = innerPadding,
                     onSearchCities = { navigateToTopLevel(WeatherRoute.Search) },
-                    onCitySelected = { navigateToTopLevel(WeatherRoute.WeatherGraph) },
+                    onCitySelected = ::openWeatherHome,
                 )
             }
             composable<WeatherRoute.AiChat> { ChatScreen(contentPadding = innerPadding) }

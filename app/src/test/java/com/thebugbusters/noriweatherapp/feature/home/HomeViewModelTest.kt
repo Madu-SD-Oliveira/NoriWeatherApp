@@ -104,6 +104,16 @@ class HomeViewModelTest {
         assertEquals("Recife", (viewModel.uiState.value as UiState.Success).data.city)
     }
 
+    @Test
+    fun `detalhes abrem para a cidade do clima exibido`() = runTest(dispatcher) {
+        val viewModel = HomeViewModel(FakeWeatherRepository(), resolver(), SavedStateHandle())
+        assertEquals(null, viewModel.detailsCity)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        assertEquals(DefaultCity.id, viewModel.detailsCity?.id)
+    }
+
     private fun resolver() = ActiveCityResolver(FakeSettingsRepository(), FakeLocationRepository(null))
 
     private suspend fun sampleWeather(): Weather =

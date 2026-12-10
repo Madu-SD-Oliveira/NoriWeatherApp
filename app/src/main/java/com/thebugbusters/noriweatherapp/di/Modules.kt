@@ -32,6 +32,7 @@ import com.thebugbusters.noriweatherapp.data.repository.WeatherRepositoryImpl
 import com.thebugbusters.noriweatherapp.data.repository.settingsDataStore
 import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
 import com.thebugbusters.noriweatherapp.domain.city.ActiveCityResolver
+import com.thebugbusters.noriweatherapp.domain.model.City
 import com.thebugbusters.noriweatherapp.domain.repository.LocationRepository
 import com.thebugbusters.noriweatherapp.domain.repository.GeocodingRepository
 import com.thebugbusters.noriweatherapp.domain.repository.SettingsRepository
@@ -43,6 +44,7 @@ import com.thebugbusters.noriweatherapp.feature.home.HomeViewModel
 import com.thebugbusters.noriweatherapp.feature.search.SearchViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -134,7 +136,8 @@ private const val GEMINI_READ_TIMEOUT_SECONDS = 30L
 val viewModelModule = module {
     viewModelOf(::AppViewModel)
     viewModelOf(::HomeViewModel)
-    viewModelOf(::WeatherDetailsViewModel)
+    // A cidade vem da rota dos Detalhes: `koinViewModel { parametersOf(city) }`.
+    viewModel { (city: City) -> WeatherDetailsViewModel(city = city, weatherRepository = get()) }
     viewModelOf(::SearchViewModel)
     viewModelOf(::FavoritesViewModel)
     viewModelOf(::ChatViewModel)
