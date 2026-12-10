@@ -125,6 +125,7 @@ class FakeWeatherRepository : WeatherRepository {
                 windGusts = 24.0,
                 pressure = 1016.0,
                 visibility = 10_000.0,
+                windDirection = 135,
             ),
             hourly = hourly,
             daily = daily,

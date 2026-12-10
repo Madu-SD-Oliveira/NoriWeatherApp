@@ -19,10 +19,11 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.feature.chat.ChatScreen
+import com.thebugbusters.noriweatherapp.feature.details.WeatherDetailsScreen
 import com.thebugbusters.noriweatherapp.feature.favorites.FavoritesScreen
 import com.thebugbusters.noriweatherapp.feature.home.HomeScreen
 import com.thebugbusters.noriweatherapp.feature.search.SearchScreen
@@ -66,37 +67,40 @@ fun AppNavHost(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = WeatherRoute.Home,
+            startDestination = WeatherRoute.WeatherGraph,
         ) {
-            composable<WeatherRoute.Home> {
-                HomeScreen(
-                    isDarkTheme = isDarkTheme,
-                    onToggleTheme = onToggleTheme,
-                    onOpenSettings = { navController.navigate(WeatherRoute.Settings) },
-                    onOpenWeekDetails = { city ->
-                        navController.navigate(WeatherRoute.WeatherDetails(locationName = city))
-                    },
-                    contentPadding = innerPadding,
-                )
+            navigation<WeatherRoute.WeatherGraph>(startDestination = WeatherRoute.Home) {
+                composable<WeatherRoute.Home> {
+                    HomeScreen(
+                        isDarkTheme = isDarkTheme,
+                        onToggleTheme = onToggleTheme,
+                        onOpenSettings = { navController.navigate(WeatherRoute.Settings) },
+                        onOpenWeekDetails = { navController.navigate(WeatherRoute.WeatherDetails) },
+                        contentPadding = innerPadding,
+                    )
+                }
+                composable<WeatherRoute.WeatherDetails> {
+                    WeatherDetailsScreen(
+                        onBack = navController::navigateUp,
+                        contentPadding = innerPadding,
+                    )
+                }
             }
             composable<WeatherRoute.Search> {
                 SearchScreen(
                     contentPadding = innerPadding,
-                    onCitySelected = { navigateToTopLevel(WeatherRoute.Home) },
+                    onCitySelected = { navigateToTopLevel(WeatherRoute.WeatherGraph) },
                 )
             }
             composable<WeatherRoute.Favorites> {
                 FavoritesScreen(
                     contentPadding = innerPadding,
                     onSearchCities = { navigateToTopLevel(WeatherRoute.Search) },
-                    onCitySelected = { navigateToTopLevel(WeatherRoute.Home) },
+                    onCitySelected = { navigateToTopLevel(WeatherRoute.WeatherGraph) },
                 )
             }
             composable<WeatherRoute.AiChat> { ChatScreen(contentPadding = innerPadding) }
             composable<WeatherRoute.Settings> { ComingSoon(stringResource(R.string.settings_title)) }
-            composable<WeatherRoute.WeatherDetails> { entry ->
-                ComingSoon(entry.toRoute<WeatherRoute.WeatherDetails>().locationName)
-            }
         }
     }
 }

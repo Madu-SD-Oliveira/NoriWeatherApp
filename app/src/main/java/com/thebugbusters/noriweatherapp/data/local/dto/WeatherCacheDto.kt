@@ -31,6 +31,8 @@ data class WeatherCacheDto(
     val currentWindGusts: Double?,
     val currentPressure: Double?,
     val currentVisibility: Double?,
+    /** Ausente em caches gravados antes da direção do vento. */
+    val currentWindDirection: Int? = null,
     val hourlyList: List<HourlyForecastCacheDto>,
     val dailyList: List<DailyForecastCacheDto>,
     val airQualityAqi: Int?,
@@ -59,6 +61,8 @@ data class HourlyForecastCacheDto(
     val uvIndex: Double,
     /** Ausente em caches gravados antes da sensação por hora. */
     val feelsLike: Double? = null,
+    /** Ausente em caches gravados antes da pressão por hora. */
+    val pressure: Double? = null,
 )
 
 @Serializable
@@ -89,6 +93,7 @@ fun Weather.toCacheDto(): WeatherCacheDto = WeatherCacheDto(
     currentWindGusts = current.windGusts,
     currentPressure = current.pressure,
     currentVisibility = current.visibility,
+    currentWindDirection = current.windDirection,
     hourlyList = hourly.map {
         HourlyForecastCacheDto(
             timeIso = it.time.toString(),
@@ -97,6 +102,7 @@ fun Weather.toCacheDto(): WeatherCacheDto = WeatherCacheDto(
             condition = it.condition.name,
             uvIndex = it.uvIndex,
             feelsLike = it.feelsLike,
+            pressure = it.pressure,
         )
     },
     dailyList = daily.map {
@@ -145,6 +151,7 @@ fun WeatherCacheDto.toDomainWeather(): Weather = Weather(
         windGusts = currentWindGusts,
         pressure = currentPressure,
         visibility = currentVisibility,
+        windDirection = currentWindDirection,
         observation = observation?.let {
             StationObservation(
                 stationId = it.stationId,
@@ -164,6 +171,7 @@ fun WeatherCacheDto.toDomainWeather(): Weather = Weather(
             condition = runCatching { WeatherCondition.valueOf(it.condition) }.getOrDefault(WeatherCondition.CLEAR),
             uvIndex = it.uvIndex,
             feelsLike = it.feelsLike,
+            pressure = it.pressure,
         )
     },
     daily = dailyList.map {

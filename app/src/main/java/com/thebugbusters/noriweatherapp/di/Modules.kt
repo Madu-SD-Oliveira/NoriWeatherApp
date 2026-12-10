@@ -37,6 +37,7 @@ import com.thebugbusters.noriweatherapp.domain.repository.GeocodingRepository
 import com.thebugbusters.noriweatherapp.domain.repository.SettingsRepository
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
 import com.thebugbusters.noriweatherapp.feature.chat.ChatViewModel
+import com.thebugbusters.noriweatherapp.feature.details.WeatherDetailsViewModel
 import com.thebugbusters.noriweatherapp.feature.favorites.FavoritesViewModel
 import com.thebugbusters.noriweatherapp.feature.home.HomeViewModel
 import com.thebugbusters.noriweatherapp.feature.search.SearchViewModel
@@ -133,6 +134,7 @@ private const val GEMINI_READ_TIMEOUT_SECONDS = 30L
 val viewModelModule = module {
     viewModelOf(::AppViewModel)
     viewModelOf(::HomeViewModel)
+    viewModelOf(::WeatherDetailsViewModel)
     viewModelOf(::SearchViewModel)
     viewModelOf(::FavoritesViewModel)
     viewModelOf(::ChatViewModel)

@@ -5,7 +5,8 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.stringResource
 import com.thebugbusters.noriweatherapp.core.common.UiText
 
-/** Resolve o [UiText] com os recursos do idioma atual. */
+/** Resolve o [UiText] com os recursos do idioma atual; argumentos [UiText] são resolvidos também. */
 @Composable
 @ReadOnlyComposable
-fun UiText.asString(): String = stringResource(id, *args.toTypedArray())
+fun UiText.asString(): String =
+    stringResource(id, *args.map { if (it is UiText) it.asString() else it }.toTypedArray())

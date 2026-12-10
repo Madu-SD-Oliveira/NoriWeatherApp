@@ -198,6 +198,7 @@ class WeatherRepositoryImpl(
             windGusts = currentDto.windGusts,
             pressure = currentDto.pressure,
             visibility = currentDto.visibility,
+            windDirection = currentDto.windDirection,
         )
 
         // Horas e dias incompletos (null em algum campo) são descartados, não preenchidos.
@@ -210,6 +211,7 @@ class WeatherRepositoryImpl(
                     condition = mapWmoCodeToWeatherCondition(h.weatherCode.getOrNull(i) ?: return@mapNotNull null),
                     uvIndex = h.uvIndex.getOrNull(i) ?: return@mapNotNull null,
                     feelsLike = h.feelsLike.getOrNull(i),
+                    pressure = h.pressure.getOrNull(i),
                 )
             }
         }.orEmpty()

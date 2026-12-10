@@ -40,6 +40,8 @@ data class CurrentWeather(
     val pressure: Double?,
     /** Em metros. */
     val visibility: Double?,
+    /** Em graus, de onde o vento sopra (0 = norte). */
+    val windDirection: Int? = null,
     /**
      * Estação meteorológica cuja medição substituiu a temperatura (e a condição, quando o
      * boletim diz) prevista pelo modelo; `null` quando os valores são a previsão da Open-Meteo.
@@ -83,6 +85,8 @@ data class HourlyForecast(
     val condition: WeatherCondition,
     val uvIndex: Double,
     val feelsLike: Double? = null,
+    /** Pressão na superfície, em hPa. */
+    val pressure: Double? = null,
 )
 
 data class DailyForecast(
