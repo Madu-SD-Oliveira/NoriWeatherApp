@@ -78,7 +78,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 | Chat Clima IA com Gemini em streaming, usando a previsão real da cidade e os interesses da pessoa; sem chave ou se o Gemini falhar, responde por regras | ✅ |
 | Escolher a cidade da tela Clima tocando nela na Busca ou nas Favoritas; sem escolha, segue a localização do aparelho e, sem permissão, São Paulo | ✅ |
 | Localização atual (com permissão), na Busca e na tela Clima | ✅ |
-| Detalhes: umidade, vento e rajadas, pressão, visibilidade, qualidade do ar, nascer e pôr do sol | ⏳ |
+| Detalhes: umidade e ponto de orvalho, vento com direção e rajadas, pressão com tendência, visibilidade, qualidade do ar (índice americano, US AQI), nascer e pôr do sol | ✅ |
 | Configurações: unidade (°C/°F), tamanho da fonte, idioma e preferências do assistente | ⏳ |
 | Dicas do dia da tela Clima com Gemini (o assistente já gera; a tela ainda usa as regras) | 🚧 |
 | Ícone do app com o logo da Nori Weather | ✅ |
@@ -90,7 +90,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 
 ## Status do projeto
 
-*Atualizado em 09/12/2026.* Esta seção é atualizada a cada PR que muda o que o app faz. Os detalhes de cada tarefa estão em [`docs/PLANO_IMPLEMENTACAO.md`](docs/PLANO_IMPLEMENTACAO.md).
+*Atualizado em 10/12/2026.* Esta seção é atualizada a cada PR que muda o que o app faz. Os detalhes de cada tarefa estão em [`docs/PLANO_IMPLEMENTACAO.md`](docs/PLANO_IMPLEMENTACAO.md).
 
 ### Já feito
 
@@ -104,11 +104,12 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Favoritas (fase 3 concluída):** salvas no Room, na ordem em que foram salvas e separadas por dono; previsão de todas numa única requisição à Open-Meteo. Visual do protótipo: período e condição, temperatura grande, dica do momento ("Chuva às 17h • Leve guarda-chuva"), barra de mínima e máxima e brilho com a paleta da condição. Arrastar o cartão para o lado remove, com "Desfazer"; pull-to-refresh, aviso quando a atualização falha e estado vazio com "Buscar cidade".
 - **Temperatura medida:** a temperatura atual da Open-Meteo vem de modelo e, num dia de tempestade, chegou a ficar 5 °C longe do que as estações mediam. A tela Clima, a Busca e as Favoritas agora usam a medição da estação mais próxima (boletins METAR do Aviation Weather Center, gratuitos e sem chave), quando há uma a até 25 km, com até 300 m de diferença de altitude e medição de até 90 minutos. Entre as estações válidas, cada 10 minutos de idade contam como 1 km a mais de distância. A condição do tempo também vem do boletim: trovoada, chuva, garoa, neblina ou a cobertura de nuvens; fenômenos só nas vizinhanças (VC) ou recentes (RE) não contam. A sensação térmica, o "Agora" das próximas horas e a máxima e a mínima de hoje acompanham a medição. Na Busca e nas Favoritas é uma consulta pequena por cidade (uma área grande volta com estações faltando), no máximo 6 ao mesmo tempo, com cache de 5 minutos e limite de 5 s; a cidade que não responder a tempo fica com a previsão. Sem estação perto, vale a previsão.
 - **Assistente com IA (Gemini):** o chat usa o Gemini (`gemini-3.5-flash-lite`, plano gratuito do Google AI Studio) pela API REST, com respostas em streaming. Vai para a IA só a cidade, a hora local, os números da previsão e os interesses, nunca as coordenadas. Sem chave, sem internet ou com a cota esgotada, o `FallbackAssistant` responde com as regras, que reconhecem o assunto da pergunta (chuva, roupa, atividade, UV, lavar roupa, vento). O histórico enviado é limitado às últimas 10 mensagens.
+- **Detalhes ("Ver detalhes" na tela Clima):** cards de umidade com ponto de orvalho, vento com direção e rajadas, pressão com tendência, visibilidade, qualidade do ar (US AQI, com classificação e conselho) e nascer e pôr do sol. A tela abre para a cidade que a tela Clima está mostrando e usa os mesmos dados, sem nova requisição; a hora do cabeçalho atualiza a cada minuto. Não tem barra inferior: volta pelo botão do cabeçalho, que aparece também no carregamento e no erro. Escolher uma cidade na Busca ou nas Favoritas abre sempre a tela Clima.
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
 ### Falta fazer
 
-- **Fase 4 — Detalhes, localização e Configurações:** cards de umidade, vento, pressão, visibilidade, qualidade do ar e sol; localização atual; escolher a cidade da tela Clima (incluindo abrir uma favorita); unidade, fonte, idioma e preferências do assistente.
+- **Fase 4 — Configurações:** unidade, fonte, idioma e preferências do assistente.
 - **Fase 5 — IA e polimento:** visual do chat com chips rápidos e histórico salvo em `chat_message`, dicas do dia da tela Clima com o Gemini e microanimações.
 - **Fase 6 — Qualidade e entrega:** testes de ViewModels e de UI, acessibilidade, tamanho do APK, splash e política de privacidade.
 
