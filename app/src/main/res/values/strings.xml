@@ -224,9 +224,30 @@
     <string name="favorite_row_loading_description">%1$s: carregando a previsão</string>
 
     <!-- Chat -->
+    <string name="chat_title">Chat Clima IA</string>
+    <string name="chat_preferences">Preferências do chat</string>
+    <string name="chat_active_preferences">Preferências ativas: %1$s</string>
+    <string name="chat_no_preferences">Nenhuma preferência ativa</string>
+    <string name="chat_summary_title">Resumo inteligente de hoje</string>
+    <string name="chat_welcome_title">Seu assistente de clima</string>
     <string name="chat_empty">Pergunte sobre o clima: o que vestir, se leva guarda-chuva, a melhor hora para sair.</string>
-    <string name="chat_input_hint">Escreva sua pergunta</string>
+    <string name="chat_input_hint">Pergunte sobre roupas, rotina ou horários</string>
     <string name="chat_send">Enviar</string>
+    <string name="chat_save">Salvar</string>
+    <string name="chat_cancel">Cancelar</string>
+    <string name="chat_responding">Respondendo…</string>
+    <string name="chat_prompt_clothing">O que vestir?</string>
+    <string name="chat_prompt_skincare">Skincare hoje</string>
+    <string name="chat_prompt_bike">Bike hoje?</string>
+    <string name="chat_question_clothing">O que vestir hoje?</string>
+    <string name="chat_question_skincare">Que cuidados devo ter com a pele hoje?</string>
+    <string name="chat_question_bike">Qual o melhor horário para pedalar hoje?</string>
+    <string name="chat_interest_walking">Caminhada</string>
+    <string name="chat_interest_skincare">Skincare</string>
+    <string name="chat_interest_clothing">Roupas</string>
+    <string name="chat_interest_bike">Bicicleta</string>
+    <string name="chat_interest_running">Corrida</string>
+    <string name="chat_interest_laundry">Lavar roupa</string>
 
     <!-- Configurações -->
     <string name="settings_title">Configurações</string>

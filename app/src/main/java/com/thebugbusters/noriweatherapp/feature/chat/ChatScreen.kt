@@ -3,47 +3,42 @@ package com.thebugbusters.noriweatherapp.feature.chat
 import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.ai.ChatMessage
 import com.thebugbusters.noriweatherapp.ai.ChatRole
 import com.thebugbusters.noriweatherapp.core.common.ErrorType
 import com.thebugbusters.noriweatherapp.core.common.UiState
-import com.thebugbusters.noriweatherapp.core.designsystem.component.EmptyState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.messageRes
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
+import com.thebugbusters.noriweatherapp.domain.model.AiInterest
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Chat Clima IA (esqueleto funcional da fase 1; visual e chips na fase 5). */
 @Composable
 fun ChatScreen(
     contentPadding: PaddingValues,
@@ -53,140 +48,127 @@ fun ChatScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isResponding by viewModel.isResponding.collectAsStateWithLifecycle()
     val lastError by viewModel.lastError.collectAsStateWithLifecycle()
+    val overview by viewModel.overview.collectAsStateWithLifecycle()
+    val interests by viewModel.interests.collectAsStateWithLifecycle()
+    var showPreferences by rememberSaveable { mutableStateOf(false) }
 
     ChatContent(
-        uiState = uiState,
+        messages = (uiState as? UiState.Success)?.data.orEmpty(),
+        overview = overview,
+        interests = interests,
         isResponding = isResponding,
         lastError = lastError,
+        onOpenPreferences = { showPreferences = true },
         onSendMessage = viewModel::send,
         contentPadding = contentPadding,
         modifier = modifier,
     )
+
+    if (showPreferences) {
+        interests?.let { active ->
+            ChatPreferencesDialog(
+                interests = active,
+                onDismiss = { showPreferences = false },
+                onSave = {
+                    viewModel.updateInterests(it)
+                    showPreferences = false
+                },
+            )
+        }
+    }
 }
 
 @Composable
-fun ChatContent(
-    uiState: UiState<List<ChatMessage>>,
+private fun ChatContent(
+    messages: List<ChatMessage>,
+    overview: ChatOverview?,
+    interests: Set<AiInterest>?,
     isResponding: Boolean,
     lastError: ErrorType?,
+    onOpenPreferences: () -> Unit,
     onSendMessage: (String) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    var input by rememberSaveable { mutableStateOf("") }
     val spacing = NoriTheme.spacing
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(messages.lastOrNull()?.id) {
+        if (messages.isNotEmpty()) listState.scrollToItem(messages.size)
+    }
 
     Column(
         modifier = modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .padding(contentPadding)
-            // Desconta o espaço da barra inferior: com o teclado aberto só a altura dele conta.
             .consumeWindowInsets(contentPadding)
             .imePadding(),
     ) {
-        Box(modifier = Modifier.weight(1f)) {
-            when (val state = uiState) {
-                is UiState.Success -> LazyColumn(
-                    contentPadding = PaddingValues(spacing.pageMargin),
-                    verticalArrangement = Arrangement.spacedBy(spacing.gutterSm),
-                ) {
-                    items(state.data, key = { it.id }) { message -> MessageBubble(message) }
-                }
-                else -> EmptyState(message = stringResource(R.string.chat_empty))
+        ChatHeader(overview?.location, interests, onOpenPreferences)
+        HorizontalDivider()
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = spacing.pageMargin, vertical = spacing.gutterLg),
+            verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+        ) {
+            item(key = "summary") { ChatSummaryCard(overview?.summary) }
+            items(messages, key = { it.id }) { message -> ChatMessageBubble(message) }
+            if (isResponding) {
+                item(key = "responding") { ChatStatus(stringResource(R.string.chat_responding)) }
             }
         }
-        lastError?.let { error ->
-            Text(
-                text = stringResource(error.messageRes()),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
+        HorizontalDivider()
+        if (lastError != null) {
+            ChatStatus(
+                text = stringResource(lastError.messageRes()),
+                isError = true,
                 modifier = Modifier.padding(horizontal = spacing.pageMargin),
             )
         }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = spacing.pageMargin, vertical = spacing.gutterSm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedTextField(
-                value = input,
-                onValueChange = { input = it },
-                placeholder = { Text(stringResource(R.string.chat_input_hint)) },
-                modifier = Modifier.weight(1f),
-                maxLines = 4,
-            )
-            IconButton(
-                onClick = {
-                    onSendMessage(input)
-                    input = ""
-                },
-                enabled = input.isNotBlank() && !isResponding,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_send),
-                    contentDescription = stringResource(R.string.chat_send),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-        }
+        ChatComposer(isResponding = isResponding, onSendMessage = onSendMessage)
     }
 }
 
 @Composable
-private fun MessageBubble(message: ChatMessage) {
-    val isUser = message.role == ChatRole.USER
-    val colors = NoriTheme.colors
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = if (isUser) Alignment.CenterEnd else Alignment.CenterStart,
-    ) {
-        Text(
-            text = message.text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (isUser) colors.onAccentContainer else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier
-                .widthIn(max = 300.dp)
-                .background(
-                    color = if (isUser) colors.accentContainer else colors.cardContainer,
-                    shape = MaterialTheme.shapes.extraLarge,
-                )
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-        )
-    }
+private fun ChatStatus(text: String, modifier: Modifier = Modifier, isError: Boolean = false) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+            .padding(vertical = NoriTheme.spacing.gutterXs)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
-@Preview(name = "ChatScreen — Light", showBackground = true)
+@Preview(name = "Chat Clima IA — claro", showBackground = true, widthDp = 409, heightDp = 820)
 @Preview(
-    name = "ChatScreen — Dark",
+    name = "Chat Clima IA — escuro",
     showBackground = true,
-    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
+    widthDp = 409,
+    heightDp = 820,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
 )
 @Composable
 private fun ChatContentPreview() {
     NoriWeatherAppTheme {
         ChatContent(
-            uiState = UiState.Success(
-                listOf(
-                    ChatMessage(
-                        id = 1L,
-                        role = ChatRole.USER,
-                        text = "Preciso levar guarda-chuva hoje?",
-                        createdAtMillis = System.currentTimeMillis(),
-                    ),
-                    ChatMessage(
-                        id = 2L,
-                        role = ChatRole.ASSISTANT,
-                        text = "Sim! A previsão indica chuva a partir das 17h em São Paulo. Recomendo levar um guarda-chuva e casaco leve.",
-                        createdAtMillis = System.currentTimeMillis(),
-                    ),
-                ),
+            messages = listOf(
+                ChatMessage(1L, ChatRole.USER, "Posso fazer caminhada hoje às 16h30?", 0L),
+                ChatMessage(2L, ChatRole.ASSISTANT, "Melhor antecipar para antes das 15h30. A probabilidade de chuva sobe para 80% às 17h, com vento de 20 km/h.", 0L),
             ),
+            overview = ChatOverview(
+                location = "São Paulo, 18°C",
+                summary = "Manhã fresca e 80% de chance de chuva às 17h. Prefira caminhar antes das 15h e leve uma jaqueta impermeável.",
+            ),
+            interests = setOf(AiInterest.WALKING, AiInterest.SKINCARE, AiInterest.CLOTHING),
             isResponding = false,
             lastError = null,
+            onOpenPreferences = {},
             onSendMessage = {},
-            contentPadding = PaddingValues(0.dp),
+            contentPadding = PaddingValues(),
         )
     }
 }
-
