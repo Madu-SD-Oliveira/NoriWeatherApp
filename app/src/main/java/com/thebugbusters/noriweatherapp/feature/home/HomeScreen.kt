@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
@@ -129,7 +130,8 @@ fun HomeContent(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        val listState = rememberLazyListState()
+        // Cidade nova começa do topo; na mesma cidade, a posição volta (troca de aba, rotação).
+        val listState = rememberSaveable(state.city, saver = LazyListState.Saver) { LazyListState() }
         val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         val background = MaterialTheme.colorScheme.background
 
