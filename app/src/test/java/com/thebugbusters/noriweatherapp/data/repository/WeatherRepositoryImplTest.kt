@@ -357,7 +357,7 @@ class WeatherRepositoryImplTest {
               "latitude": -23.5, "longitude": -46.6, "timezone": "America/Sao_Paulo",
               "current": {
                 "temperature_2m": 21.4, "relative_humidity_2m": 70, "apparent_temperature": 21.0,
-                "is_day": 1, "weather_code": 45, "surface_pressure": null,
+                "is_day": 1, "weather_code": 45, "pressure_msl": null,
                 "wind_speed_10m": 8.0, "wind_gusts_10m": 15.0, "visibility": 200.0
               },
               "hourly": {
