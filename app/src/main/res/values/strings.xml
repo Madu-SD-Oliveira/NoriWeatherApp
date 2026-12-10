@@ -25,6 +25,7 @@
     <string name="home_feels_like">Sensação %1$d°</string>
     <string name="home_max">Máx %1$d°</string>
     <string name="home_min">Min %1$d°</string>
+    <string name="home_see_details">Ver detalhes</string>
 
     <!-- Home: dicas -->
     <string name="advice_clothing">Roupa</string>
@@ -83,7 +84,6 @@
 
     <!-- Home: semana -->
     <string name="weekly_title">Semana</string>
-    <string name="weekly_see_details">Ver detalhes</string>
     <string name="rain_chance">%1$d%%</string>
     <string name="weekly_row_description">%1$s: %2$s, chuva %3$d%%, mínima %4$d°, máxima %5$d°</string>
 

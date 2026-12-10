@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -133,6 +135,7 @@ fun CurrentWeatherHero(
     conditions: CurrentConditions,
     selectedPeriod: DayPeriod,
     onSelectPeriod: (DayPeriod) -> Unit,
+    onSeeDetails: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = NoriTheme.colors
@@ -244,6 +247,21 @@ fun CurrentWeatherHero(
             DotSeparator()
             Text(stringResource(R.string.home_min, conditions.min), style = style, color = color)
         }
+
+        TextButton(
+            onClick = onSeeDetails,
+            modifier = Modifier.padding(top = NoriTheme.spacing.gutterXs),
+            colors = ButtonDefaults.textButtonColors(contentColor = content.onGradient),
+        ) {
+            Text(text = stringResource(R.string.home_see_details))
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(start = NoriTheme.spacing.gutterXs)
+                    .size(18.dp),
+            )
+        }
     }
 }
 
@@ -288,6 +306,7 @@ private fun CurrentWeatherHeroPreview() {
             conditions = HomeSampleData.state.conditionsByPeriod.getValue(DayPeriod.AFTERNOON),
             selectedPeriod = DayPeriod.AFTERNOON,
             onSelectPeriod = {},
+            onSeeDetails = {},
         )
     }
 }
