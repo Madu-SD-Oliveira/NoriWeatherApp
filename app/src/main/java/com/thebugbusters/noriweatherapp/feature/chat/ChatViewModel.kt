@@ -11,23 +11,29 @@ import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.core.common.ErrorType
 import com.thebugbusters.noriweatherapp.core.common.UiState
 import com.thebugbusters.noriweatherapp.domain.city.ActiveCityResolver
+import com.thebugbusters.noriweatherapp.domain.model.AiInterest
 import com.thebugbusters.noriweatherapp.domain.repository.SettingsRepository
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
+import com.thebugbusters.noriweatherapp.domain.rules.UnitConverter
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * Chat Clima IA (esqueleto da fase 1). O histórico em Room, os chips rápidos e o Gemini
- * entram na fase 5; a tela já conversa com o [AiAssistant] configurado no Koin.
- */
+data class ChatOverview(val location: String, val summary: String?)
+
 class ChatViewModel(
     private val assistant: AiAssistant,
     private val weatherRepository: WeatherRepository,
@@ -47,6 +53,45 @@ class ChatViewModel(
     val uiState: StateFlow<UiState<List<ChatMessage>>> = messages
         .map { if (it.isEmpty()) UiState.Empty else UiState.Success(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UiState.Empty)
+
+    val interests: StateFlow<Set<AiInterest>?> = settingsRepository.preferences
+        .map { it.aiInterests }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val overview: StateFlow<ChatOverview?> = activeCityResolver.selectedCity
+        .mapLatest(activeCityResolver::resolve)
+        .flatMapLatest { city ->
+            weatherRepository.observeWeather(city)
+                .map { (it as? DataResult.Success)?.data }
+                .onStart { emit(null) }
+        }
+        .combine(settingsRepository.preferences.map { it.unit to it.aiInterests }.distinctUntilChanged()) { weather, prefs ->
+            weather?.let { it to prefs }
+        }
+        .mapLatest { data ->
+            if (data == null) return@mapLatest null
+            val (weather, prefs) = data
+            val (unit, activeInterests) = prefs
+            val tips = assistant.dailyTips(contextBuilder.build(weather), AiPreferences(activeInterests)).getOrNull()
+            ChatOverview(
+                location = "${weather.city.name}, ${UnitConverter.formatTemperature(weather.current.temperature, unit)}",
+                summary = tips?.let { (listOf(it.summary) + it.tips.take(1)).joinToString(" ") },
+            )
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    fun updateInterests(interests: Set<AiInterest>) {
+        viewModelScope.launch {
+            try {
+                settingsRepository.setAiInterests(interests)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                failure.value = ErrorType.Unknown
+            }
+        }
+    }
 
     fun send(text: String) {
         val question = text.trim().take(MAX_INPUT_LENGTH)
