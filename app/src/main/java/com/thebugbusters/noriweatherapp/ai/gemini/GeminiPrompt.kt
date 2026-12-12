@@ -17,7 +17,7 @@ internal class GeminiPrompt(private val json: Json) {
         system(
             """
             Você é o Nori, assistente do app de clima Nori Weather.
-            Responda em português do Brasil, em tom simpático e direto, com no máximo 4 frases curtas.
+            Responda em ${languageName(prefs.languageTag)}, em tom simpático e direto, com no máximo 4 frases curtas.
             Use SOMENTE os dados de previsão abaixo; se a pergunta pedir algo que eles não cobrem
             (outra cidade, outro dia além de hoje, notícias), diga que não tem esse dado.
             Transforme números em decisões: o que vestir, se leva guarda-chuva, a melhor hora para sair.
@@ -33,7 +33,7 @@ internal class GeminiPrompt(private val json: Json) {
         system(
             """
             Você é o Nori, assistente do app de clima Nori Weather.
-            Com base SOMENTE na previsão abaixo, escreva em português do Brasil:
+            Com base SOMENTE na previsão abaixo, escreva em ${languageName(prefs.languageTag)}:
             - "summary": uma frase curta resumindo o dia;
             - "tips": de 2 a 4 dicas práticas e curtas (roupa, guarda-chuva, melhor hora para sair, UV).
             Responda apenas com JSON no formato {"summary": "...", "tips": ["...", "..."]}.
@@ -68,6 +68,12 @@ internal class GeminiPrompt(private val json: Json) {
             "A pessoa se interessa por: ${prefs.interests.joinToString { it.label() }}. " +
                 "Quando fizer sentido, personalize as respostas para esses interesses."
         }
+
+    private fun languageName(tag: String): String = when (tag.take(2)) {
+        "es" -> "espanhol"
+        "en" -> "inglês"
+        else -> "português do Brasil"
+    }
 
     private fun AiInterest.label(): String = when (this) {
         AiInterest.WALKING -> "caminhada"

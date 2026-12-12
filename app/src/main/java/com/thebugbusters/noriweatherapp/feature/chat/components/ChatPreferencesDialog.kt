@@ -1,5 +1,6 @@
-package com.thebugbusters.noriweatherapp.feature.chat
+package com.thebugbusters.noriweatherapp.feature.chat.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,10 +22,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 import com.thebugbusters.noriweatherapp.domain.model.AiInterest
+import com.thebugbusters.noriweatherapp.feature.chat.labelRes
 
 @Composable
 internal fun ChatPreferencesDialog(
@@ -65,4 +69,17 @@ internal fun ChatPreferencesDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.chat_cancel)) }
         },
     )
+}
+
+@Preview(name = "ChatPreferencesDialog — Claro", showBackground = true)
+@Preview(name = "ChatPreferencesDialog — Escuro", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ChatPreferencesDialogPreview() {
+    NoriWeatherAppTheme {
+        ChatPreferencesDialog(
+            interests = setOf(AiInterest.WALKING, AiInterest.CLOTHING),
+            onDismiss = {},
+            onSave = {},
+        )
+    }
 }

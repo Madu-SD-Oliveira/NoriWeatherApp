@@ -39,7 +39,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 class GeminiAssistant(
     private val client: OkHttpClient,
     private val json: Json,
-    private val apiKey: String,
+    private val apiKeyProvider: suspend () -> String?,
     private val model: String,
     private val ioDispatcher: CoroutineDispatcher,
     private val baseUrl: String = BASE_URL,
@@ -51,6 +51,9 @@ class GeminiAssistant(
     private var tipsCache: Pair<TipsCacheKey, DailyTips>? = null
 
     override suspend fun dailyTips(ctx: WeatherContext, prefs: AiPreferences): Result<DailyTips> {
+        val apiKey = apiKeyProvider()?.takeIf { it.isNotBlank() }
+            ?: return Result.failure(GeminiException(MISSING_KEY))
+
         val key = TipsCacheKey(ctx.copy(localTime = ctx.localTime.substringBefore(':')), prefs)
         tipsCacheLock.withLock { tipsCache?.takeIf { it.first == key }?.let { return Result.success(it.second) } }
 
@@ -64,7 +67,7 @@ class GeminiAssistant(
             ),
         )
         val tips = withContext(ioDispatcher) {
-            newCall("generateContent", request).execute().use { response ->
+            newCall("generateContent", request, apiKey).execute().use { response ->
                 if (!response.isSuccessful) throw GeminiException(response.code)
                 val body = json.decodeFromString(GeminiResponse.serializer(), response.body.string())
                 val payload = json.decodeFromString(GeminiTipsPayload.serializer(), body.requireText())
@@ -81,6 +84,9 @@ class GeminiAssistant(
         ctx: WeatherContext,
         prefs: AiPreferences,
     ): Flow<ChatChunk> = flow {
+        val apiKey = apiKeyProvider()?.takeIf { it.isNotBlank() }
+            ?: throw GeminiException(MISSING_KEY)
+
         val request = GeminiRequest(
             systemInstruction = prompt.chatSystemInstruction(ctx, prefs),
             contents = prompt.chatContents(history),
@@ -89,7 +95,7 @@ class GeminiAssistant(
                 maxOutputTokens = MAX_OUTPUT_TOKENS,
             ),
         )
-        val call = newCall("streamGenerateContent?alt=sse", request)
+        val call = newCall("streamGenerateContent?alt=sse", request, apiKey)
         // A leitura do stream bloqueia: cancelar a coroutine precisa cancelar a chamada.
         val cancelHandle = currentCoroutineContext()[Job]?.invokeOnCompletion { call.cancel() }
         try {
@@ -117,7 +123,7 @@ class GeminiAssistant(
         }
     }.flowOn(ioDispatcher)
 
-    private fun newCall(method: String, body: GeminiRequest): Call {
+    private fun newCall(method: String, body: GeminiRequest, apiKey: String): Call {
         val request = Request.Builder()
             .url("${baseUrl.trimEnd('/')}/models/$model:$method")
             .header("x-goog-api-key", apiKey)
@@ -156,6 +162,7 @@ class GeminiAssistant(
         const val EMPTY_REPLY = -1
         const val BLOCKED = -2
         const val STREAM_ERROR = -3
+        const val MISSING_KEY = -4
 
         private val JsonMediaType = "application/json".toMediaType()
     }
@@ -164,6 +171,6 @@ class GeminiAssistant(
 /**
  * Falha do Gemini. [code] é o HTTP (429 = cota gratuita esgotada, 400/403 = chave ou
  * modelo inválido, 503 = modelo sobrecarregado) ou [GeminiAssistant.EMPTY_REPLY],
- * [GeminiAssistant.BLOCKED] e [GeminiAssistant.STREAM_ERROR].
+ * [GeminiAssistant.BLOCKED], [GeminiAssistant.STREAM_ERROR] e [GeminiAssistant.MISSING_KEY].
  */
 class GeminiException(val code: Int) : RuntimeException("Gemini falhou (código $code)")

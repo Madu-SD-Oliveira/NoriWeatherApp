@@ -42,3 +42,9 @@ data class ChatMessageEntity(
     val text: String,
     val createdAt: Long,
 )
+
+@Entity(tableName = "api_key")
+data class ApiKeyEntity(
+    @PrimaryKey val ownerId: String,
+    val apiKey: String,
+)
