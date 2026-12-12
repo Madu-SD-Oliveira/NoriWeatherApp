@@ -1,5 +1,7 @@
 package com.thebugbusters.noriweatherapp.domain.repository
 
+import com.thebugbusters.noriweatherapp.ai.ChatMessage
+import com.thebugbusters.noriweatherapp.ai.ChatRole
 import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.domain.model.AiInterest
 import com.thebugbusters.noriweatherapp.domain.model.AppTheme
@@ -62,4 +64,35 @@ interface SettingsRepository {
     suspend fun setAiInterests(interests: Set<AiInterest>)
 
     suspend fun setTheme(theme: AppTheme)
+
+    suspend fun setShowQuickPrompts(show: Boolean)
+}
+
+/**
+ * Histórico do chat salvo no aparelho (tabela `chat_message`), separado por dono.
+ * Guarda só as mensagens completas: a resposta em streaming entra quando termina.
+ */
+interface ChatHistoryRepository {
+    fun observeMessages(): Flow<List<ChatMessage>>
+
+    /** Salva e devolve a mensagem com o id gerado pelo banco. */
+    suspend fun add(role: ChatRole, text: String): ChatMessage
+
+    suspend fun clear()
+}
+
+/** Chave do Gemini que a pessoa salvou no app (tabela `api_key`), separada por dono. */
+interface ApiKeyRepository {
+    /** `null` quando a pessoa não salvou chave. */
+    suspend fun get(): String?
+
+    suspend fun save(key: String)
+
+    suspend fun delete()
+}
+
+/** Confere se uma chave do Gemini funciona, antes de salvar. */
+fun interface ApiKeyValidator {
+    /** `true` se a API aceitou a chave; `false` se recusou ou não respondeu. */
+    suspend fun isValid(key: String): Boolean
 }

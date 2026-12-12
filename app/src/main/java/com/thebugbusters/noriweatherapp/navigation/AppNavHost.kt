@@ -1,17 +1,9 @@
 package com.thebugbusters.noriweatherapp.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -22,7 +14,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.feature.chat.ChatScreen
 import com.thebugbusters.noriweatherapp.feature.details.WeatherDetailsScreen
 import com.thebugbusters.noriweatherapp.feature.favorites.FavoritesScreen
@@ -88,7 +79,6 @@ fun AppNavHost(
                     HomeScreen(
                         isDarkTheme = isDarkTheme,
                         onToggleTheme = onToggleTheme,
-                        onOpenSettings = { navController.navigate(WeatherRoute.Settings) },
                         onOpenWeatherDetails = { city -> navController.navigate(WeatherRoute.WeatherDetails(city)) },
                         contentPadding = innerPadding,
                     )
@@ -115,24 +105,6 @@ fun AppNavHost(
                 )
             }
             composable<WeatherRoute.AiChat> { ChatScreen(contentPadding = innerPadding) }
-            composable<WeatherRoute.Settings> { ComingSoon(stringResource(R.string.settings_title)) }
         }
-    }
-}
-
-/** Placeholder das telas que ainda não foram construídas. */
-@Composable
-private fun ComingSoon(title: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = "$title · ${stringResource(R.string.coming_soon)}",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
     }
 }

@@ -62,6 +62,16 @@ data class GeminiPromptFeedback(val blockReason: String? = null)
 data class GeminiTipsPayload(
     val summary: String = "",
     val tips: List<String> = emptyList(),
+    /** Uma dica por aba da tela Clima; faltando, a tela usa as regras naquela aba. */
+    val clothing: GeminiAdvicePayload? = null,
+    val outing: GeminiAdvicePayload? = null,
+    val windUv: GeminiAdvicePayload? = null,
+)
+
+@Serializable
+data class GeminiAdvicePayload(
+    val title: String = "",
+    val description: String = "",
 )
 
 /** Texto visível da resposta: junta as partes e descarta o raciocínio. */

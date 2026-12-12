@@ -1,8 +1,18 @@
 package com.thebugbusters.noriweatherapp.feature.home
 
 import androidx.lifecycle.SavedStateHandle
+import com.thebugbusters.noriweatherapp.R
+import com.thebugbusters.noriweatherapp.ai.AiAdvice
+import com.thebugbusters.noriweatherapp.ai.AiAssistant
+import com.thebugbusters.noriweatherapp.ai.AiPreferences
+import com.thebugbusters.noriweatherapp.ai.DailyTips
+import com.thebugbusters.noriweatherapp.ai.RuleBasedAssistant
+import com.thebugbusters.noriweatherapp.ai.TipSource
+import com.thebugbusters.noriweatherapp.ai.WeatherContext
+import com.thebugbusters.noriweatherapp.ai.WeatherContextBuilder
 import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.core.common.UiState
+import com.thebugbusters.noriweatherapp.core.common.uiText
 import com.thebugbusters.noriweatherapp.data.fake.FakeCities
 import com.thebugbusters.noriweatherapp.data.fake.FakeLocationRepository
 import com.thebugbusters.noriweatherapp.data.fake.FakeSettingsRepository
@@ -10,6 +20,7 @@ import com.thebugbusters.noriweatherapp.data.fake.FakeWeatherRepository
 import com.thebugbusters.noriweatherapp.domain.city.ActiveCityResolver
 import com.thebugbusters.noriweatherapp.domain.model.City
 import com.thebugbusters.noriweatherapp.domain.model.DefaultCity
+import com.thebugbusters.noriweatherapp.domain.model.TipCategory
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +62,7 @@ class HomeViewModelTest {
     fun `indicador de refresh so para quando a rede responde`() = runTest(dispatcher) {
         val weather = sampleWeather()
         val repository = CacheThenNetwork(weather, networkDelayMs = 1_000)
-        val viewModel = HomeViewModel(repository, resolver(), SavedStateHandle())
+        val viewModel = homeViewModel(repository, resolver())
         backgroundScope.launch { viewModel.uiState.collect {} }
         advanceUntilIdle()
 
@@ -73,7 +84,7 @@ class HomeViewModelTest {
                 emit(DataResult.Success(weather, isStale = true, refreshFailed = true))
             }
         }
-        val viewModel = HomeViewModel(repository, resolver(), SavedStateHandle())
+        val viewModel = homeViewModel(repository, resolver())
         backgroundScope.launch { viewModel.uiState.collect {} }
         advanceUntilIdle()
 
@@ -92,7 +103,7 @@ class HomeViewModelTest {
             }
         }
         val settings = FakeSettingsRepository()
-        val viewModel = HomeViewModel(repository, ActiveCityResolver(settings, FakeLocationRepository(null)), SavedStateHandle())
+        val viewModel = homeViewModel(repository, ActiveCityResolver(settings, FakeLocationRepository(null)), settings = settings)
         backgroundScope.launch { viewModel.uiState.collect {} }
         advanceUntilIdle()
 
@@ -106,13 +117,56 @@ class HomeViewModelTest {
 
     @Test
     fun `detalhes abrem para a cidade do clima exibido`() = runTest(dispatcher) {
-        val viewModel = HomeViewModel(FakeWeatherRepository(), resolver(), SavedStateHandle())
+        val viewModel = homeViewModel(FakeWeatherRepository(), resolver())
         assertEquals(null, viewModel.detailsCity)
         backgroundScope.launch { viewModel.uiState.collect {} }
         advanceUntilIdle()
 
         assertEquals(DefaultCity.id, viewModel.detailsCity?.id)
     }
+
+    @Test
+    fun `sem IA as dicas vem das regras`() = runTest(dispatcher) {
+        val viewModel = homeViewModel(FakeWeatherRepository(), resolver())
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        assertFalse((viewModel.uiState.value as UiState.Success).data.isAiAdvice)
+    }
+
+    @Test
+    fun `dicas do Gemini substituem as das regras na aba que ele respondeu`() = runTest(dispatcher) {
+        val gemini = object : AiAssistant by RuleBasedAssistant() {
+            override suspend fun dailyTips(ctx: WeatherContext, prefs: AiPreferences): Result<DailyTips> =
+                Result.success(
+                    DailyTips(
+                        summary = "Dia firme",
+                        tips = emptyList(),
+                        source = TipSource.AI,
+                        advice = mapOf(TipCategory.CLOTHING to AiAdvice("Camiseta e boné", "Sol forte à tarde.")),
+                    ),
+                )
+        }
+        val viewModel = homeViewModel(FakeWeatherRepository(), resolver(), assistant = gemini)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        val state = (viewModel.uiState.value as UiState.Success).data
+        assertTrue(state.isAiAdvice)
+        assertEquals(
+            uiText(R.string.text_raw, "Camiseta e boné"),
+            state.adviceByCategory.getValue(AdviceCategory.CLOTHING).title,
+        )
+        // A aba sem resposta da IA continua com a dica das regras.
+        assertTrue(state.adviceByCategory.getValue(AdviceCategory.OUTING).title.id != R.string.text_raw)
+    }
+
+    private fun homeViewModel(
+        repository: WeatherRepository,
+        resolver: ActiveCityResolver,
+        assistant: AiAssistant = RuleBasedAssistant(),
+        settings: FakeSettingsRepository = FakeSettingsRepository(),
+    ) = HomeViewModel(repository, resolver, SavedStateHandle(), assistant, settings, WeatherContextBuilder())
 
     private fun resolver() = ActiveCityResolver(FakeSettingsRepository(), FakeLocationRepository(null))
 

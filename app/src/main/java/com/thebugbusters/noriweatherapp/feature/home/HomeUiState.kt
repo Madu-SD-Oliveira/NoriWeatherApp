@@ -97,6 +97,8 @@ data class HomeUiState(
     /** Período em que a cidade está agora; é o selecionado até o usuário escolher outro. */
     val currentPeriod: DayPeriod,
     val adviceByCategory: Map<AdviceCategory, Advice>,
+    /** As dicas vieram do Gemini; com `false`, são as das regras (offline ou sem chave). */
+    val isAiAdvice: Boolean = false,
     val dryWindow: DryWindow,
     val hourly: List<HourlyItem>,
     val daily: List<DailyItem>,

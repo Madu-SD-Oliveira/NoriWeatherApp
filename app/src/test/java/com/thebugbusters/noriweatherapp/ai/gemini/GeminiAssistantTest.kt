@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.ai.gemini
 
+import com.thebugbusters.noriweatherapp.ai.AiAdvice
 import com.thebugbusters.noriweatherapp.ai.AiPreferences
 import com.thebugbusters.noriweatherapp.ai.ChatMessage
 import com.thebugbusters.noriweatherapp.ai.ChatRole
@@ -7,6 +8,9 @@ import com.thebugbusters.noriweatherapp.ai.TipSource
 import com.thebugbusters.noriweatherapp.ai.WeatherContext
 import com.thebugbusters.noriweatherapp.core.network.NetworkJson
 import com.thebugbusters.noriweatherapp.domain.model.AiInterest
+import com.thebugbusters.noriweatherapp.domain.model.AppLanguage
+import com.thebugbusters.noriweatherapp.domain.model.TemperatureUnit
+import com.thebugbusters.noriweatherapp.domain.model.TipCategory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
@@ -161,6 +165,36 @@ class GeminiAssistantTest {
         assertEquals(listOf("Leve guarda-chuva", "Vá de bike até as 16h"), first.tips)
         assertEquals(first, second)
         assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `dicas trazem uma dica por aba da tela Clima e descartam a incompleta`() = runTest {
+        val tipsJson = """{"summary":"Dia nublado","tips":["Leve guarda-chuva"],
+            "clothing":{"title":"Jaqueta leve","description":"Fresco de manhã e chuva às 17h."},
+            "outing":{"title":"Saia antes das 17h","description":""},
+            "windUv":{"title":"UV moderado","description":"Protetor solar ao meio-dia."}}"""
+        server.enqueue(MockResponse.Builder().code(200).body(response(tipsJson)).build())
+
+        val tips = assistant.dailyTips(context, prefs).getOrThrow()
+
+        assertEquals(AiAdvice("Jaqueta leve", "Fresco de manhã e chuva às 17h."), tips.advice[TipCategory.CLOTHING])
+        assertEquals(null, tips.advice[TipCategory.OUTING])
+        assertEquals("UV moderado", tips.advice[TipCategory.WIND_UV]?.title)
+    }
+
+    @Test
+    fun `prompt pede o idioma e a unidade do app`() = runTest {
+        server.enqueue(sse(chunk("Hi")))
+
+        assistant.chat(
+            history("Hi"),
+            context,
+            AiPreferences(emptySet(), AppLanguage.ENGLISH, TemperatureUnit.FAHRENHEIT),
+        ).toList()
+
+        val body = server.takeRequest().body?.utf8().orEmpty()
+        assertTrue(body.contains("inglês"))
+        assertTrue(body.contains("Fahrenheit"))
     }
 
     private fun history(question: String) =

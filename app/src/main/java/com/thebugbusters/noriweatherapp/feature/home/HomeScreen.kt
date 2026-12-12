@@ -22,6 +22,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -44,6 +46,7 @@ import com.thebugbusters.noriweatherapp.feature.home.components.HomeTopBar
 import com.thebugbusters.noriweatherapp.feature.home.components.HourlyForecastSection
 import com.thebugbusters.noriweatherapp.feature.home.components.StaleDataBanner
 import com.thebugbusters.noriweatherapp.feature.home.components.WeeklyForecastSection
+import com.thebugbusters.noriweatherapp.feature.settings.SettingsDialog
 import org.koin.compose.viewmodel.koinViewModel
 import java.time.LocalDateTime
 
@@ -53,12 +56,13 @@ import java.time.LocalDateTime
 fun HomeScreen(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
-    onOpenSettings: () -> Unit,
     onOpenWeatherDetails: (City) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: HomeViewModel = koinViewModel(),
 ) {
+    // Salvo: depois de trocar o idioma a Activity se recria e o diálogo não deve reabrir sozinho.
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val period by viewModel.selectedPeriod.collectAsStateWithLifecycle()
@@ -97,11 +101,15 @@ fun HomeScreen(
                 selectedHour = state.data.hourly.indexOfHour(hour),
                 onSelectHour = viewModel::selectHour,
                 onToggleTheme = onToggleTheme,
-                onOpenSettings = onOpenSettings,
+                onOpenSettings = { showSettings = true },
                 onOpenWeatherDetails = { viewModel.detailsCity?.let(onOpenWeatherDetails) },
                 contentPadding = contentPadding,
             )
         }
+    }
+
+    if (showSettings) {
+        SettingsDialog(onDismiss = { showSettings = false })
     }
 }
 
@@ -190,6 +198,7 @@ fun HomeContent(
                     adviceByCategory = state.adviceByCategory,
                     selectedCategory = selectedAdvice,
                     onSelectCategory = onSelectAdvice,
+                    isAiAdvice = state.isAiAdvice,
                 )
             }
             item(key = "dryWindow") {

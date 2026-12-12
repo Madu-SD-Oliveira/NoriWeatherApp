@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.search.components
 
+import com.thebugbusters.noriweatherapp.core.designsystem.text.inDisplayUnit
 import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
@@ -197,7 +198,7 @@ fun CitySearchCard(
             Spacer(Modifier.width(8.dp))
 
             Text(
-                text = item.temperature?.let { stringResource(R.string.temperature_value, it) } ?: "—",
+                text = item.temperature?.let { stringResource(R.string.temperature_value, it.inDisplayUnit()) } ?: "—",
                 style = CardTemperatureStyle,
                 color = MaterialTheme.colorScheme.onSurface,
             )

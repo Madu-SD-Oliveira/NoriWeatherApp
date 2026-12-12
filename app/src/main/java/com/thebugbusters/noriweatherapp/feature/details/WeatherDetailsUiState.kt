@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.details
 
+import com.thebugbusters.noriweatherapp.core.common.TemperatureArg
 import androidx.compose.runtime.Immutable
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.common.UiText
@@ -44,7 +45,7 @@ object WeatherDetailsSampleData {
             DetailMetric(
                 label = uiText(R.string.details_humidity),
                 value = uiText(R.string.details_percent, 78),
-                supporting = listOf(uiText(R.string.details_dew_point, 14)),
+                supporting = listOf(uiText(R.string.details_dew_point, TemperatureArg(14))),
             ),
             DetailMetric(
                 label = uiText(R.string.details_wind),

@@ -1,8 +1,11 @@
 package com.thebugbusters.noriweatherapp.feature.home
 
+import com.thebugbusters.noriweatherapp.core.common.TemperatureArg
 import com.thebugbusters.noriweatherapp.R
+import com.thebugbusters.noriweatherapp.ai.AiAdvice
 import com.thebugbusters.noriweatherapp.core.common.uiText
 import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
+import com.thebugbusters.noriweatherapp.domain.model.TipCategory
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
 import com.thebugbusters.noriweatherapp.domain.rules.BestWindow
@@ -113,6 +116,28 @@ private fun isNight(time: LocalDateTime, sunrise: LocalDateTime?, sunset: LocalD
         time.isBefore(sunrise) || !time.isBefore(sunset)
     }
 
+/**
+ * Troca as dicas das regras pelas do Gemini nas abas que a IA respondeu. Uma aba sem
+ * resposta da IA continua com a dica das regras; o ícone de cada aba é sempre o das regras.
+ */
+fun HomeUiState.withAiAdvice(advice: Map<TipCategory, AiAdvice>): HomeUiState {
+    val merged = adviceByCategory.mapValues { (category, rules) ->
+        advice[category.toTipCategory()]?.let { ai ->
+            rules.copy(
+                title = uiText(R.string.text_raw, ai.title),
+                description = uiText(R.string.text_raw, ai.description),
+            )
+        } ?: rules
+    }
+    return copy(adviceByCategory = merged, isAiAdvice = merged != adviceByCategory)
+}
+
+private fun AdviceCategory.toTipCategory(): TipCategory = when (this) {
+    AdviceCategory.CLOTHING -> TipCategory.CLOTHING
+    AdviceCategory.OUTING -> TipCategory.OUTING
+    AdviceCategory.WIND_UV -> TipCategory.WIND_UV
+}
+
 fun DailyTips.toAdvice(): Map<AdviceCategory, Advice> = mapOf(
     AdviceCategory.CLOTHING to clothing.toAdvice(),
     AdviceCategory.OUTING to outing.toAdvice(),
@@ -136,17 +161,17 @@ private fun ClothingTip.toAdvice(): Advice = when (this) {
     )
     is ClothingTip.Cold -> Advice(
         title = uiText(R.string.advice_clothing_cold_title),
-        description = uiText(R.string.advice_clothing_cold_description, temperature),
+        description = uiText(R.string.advice_clothing_cold_description, TemperatureArg(temperature)),
         icon = AdviceIcon.WALK,
     )
     is ClothingTip.Hot -> Advice(
         title = uiText(R.string.advice_clothing_hot_title),
-        description = uiText(R.string.advice_clothing_hot_description, temperature),
+        description = uiText(R.string.advice_clothing_hot_description, TemperatureArg(temperature)),
         icon = AdviceIcon.SUN,
     )
     is ClothingTip.Mild -> Advice(
         title = uiText(R.string.advice_clothing_mild_title),
-        description = uiText(R.string.advice_clothing_mild_description, temperature),
+        description = uiText(R.string.advice_clothing_mild_description, TemperatureArg(temperature)),
         icon = AdviceIcon.WALK,
     )
 }

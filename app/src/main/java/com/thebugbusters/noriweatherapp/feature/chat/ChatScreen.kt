@@ -22,20 +22,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,6 +54,7 @@ import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTh
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.SkyApricot
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.SkyPeriwinkle
 import com.thebugbusters.noriweatherapp.domain.model.AiInterest
+import com.thebugbusters.noriweatherapp.domain.model.TextSize
 import com.thebugbusters.noriweatherapp.feature.chat.components.ChatComposer
 import com.thebugbusters.noriweatherapp.feature.chat.components.ChatHeader
 import com.thebugbusters.noriweatherapp.feature.chat.components.ChatMessageBubble
@@ -58,7 +63,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Raiz da tela de chat com IA. Coleta o estado do [ChatViewModel] e abre o [AiSettingsDialog]
- * quando o usuário toca no botão de configurações (ic_setting) do cabeçalho.
+ * quando o usuário toca no botão de configurações do cabeçalho.
  */
 @Composable
 fun ChatScreen(
@@ -70,13 +75,16 @@ fun ChatScreen(
     val isResponding by viewModel.isResponding.collectAsStateWithLifecycle()
     val lastError by viewModel.lastError.collectAsStateWithLifecycle()
     val overview by viewModel.overview.collectAsStateWithLifecycle()
-    val interests by viewModel.interests.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     var showPreferences by rememberSaveable { mutableStateOf(false) }
+    val messages = (uiState as? UiState.Success)?.data.orEmpty()
 
     ChatContent(
-        messages = (uiState as? UiState.Success)?.data.orEmpty(),
+        messages = messages,
         overview = overview,
-        interests = interests,
+        interests = settings?.interests,
+        showQuickPrompts = settings?.showQuickPrompts ?: true,
+        textScale = (settings?.textSize ?: TextSize.MEDIUM).scale,
         isResponding = isResponding,
         lastError = lastError,
         onOpenPreferences = { showPreferences = true },
@@ -85,24 +93,32 @@ fun ChatScreen(
         modifier = modifier,
     )
 
-    if (showPreferences) {
-        val prefs by viewModel.userPreferences.collectAsStateWithLifecycle()
-        val currentApiKey by viewModel.apiKey.collectAsStateWithLifecycle()
+    val current = settings
+    if (showPreferences && current != null) {
+        val apiKey by viewModel.apiKey.collectAsStateWithLifecycle()
+        val apiKeyStatus by viewModel.apiKeyStatus.collectAsStateWithLifecycle()
+        fun close() {
+            viewModel.resetApiKeyStatus()
+            showPreferences = false
+        }
         AiSettingsDialog(
-            initialInterests = prefs.aiInterests,
-            initialTextSize = prefs.textSize,
-            initialLanguage = prefs.languageTag,
-            initialApiKey = currentApiKey.orEmpty(),
-            onDismiss = { showPreferences = false },
-            // O dialog salva a chave antes de chamar este callback, que fecha o dialog.
-            onSavePreferences = { selectedInterests, textSize, languageTag ->
-                viewModel.updateSettings(selectedInterests, textSize, languageTag)
-                showPreferences = false
+            settings = current,
+            savedApiKey = apiKey,
+            apiKeyStatus = apiKeyStatus,
+            hasHistory = messages.isNotEmpty(),
+            onDismiss = ::close,
+            onSave = { newSettings, key ->
+                viewModel.updateSettings(newSettings)
+                key?.let(viewModel::saveApiKey)
+                close()
             },
-            onSaveApiKey = { key -> viewModel.saveApiKey(key) },
-            onDeleteApiKey = { viewModel.deleteApiKey() },
-            client = viewModel.okHttpClient,
-            appHeaders = viewModel.appHeaders,
+            onTestApiKey = viewModel::testApiKey,
+            onDeleteApiKey = viewModel::deleteApiKey,
+            onApiKeyEdited = viewModel::resetApiKeyStatus,
+            onClearHistory = {
+                viewModel.clearHistory()
+                close()
+            },
         )
     }
 }
@@ -113,6 +129,8 @@ private fun ChatContent(
     messages: List<ChatMessage>,
     overview: ChatOverview?,
     interests: Set<AiInterest>?,
+    showQuickPrompts: Boolean,
+    textScale: Float,
     isResponding: Boolean,
     lastError: ErrorType?,
     onOpenPreferences: () -> Unit,
@@ -122,6 +140,9 @@ private fun ChatContent(
 ) {
     val spacing = NoriTheme.spacing
     val listState = rememberLazyListState()
+    val density = LocalDensity.current
+    // Tamanho da letra do chat: multiplica a escala de fonte do aparelho (acessibilidade continua valendo).
+    val chatDensity = remember(density, textScale) { Density(density.density, density.fontScale * textScale) }
 
     val preferencesText = interests?.let { active ->
         if (active.isEmpty()) {
@@ -169,25 +190,27 @@ private fun ChatContent(
                 chip = chip,
                 onOpenPreferences = onOpenPreferences,
             )
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(
-                    horizontal = spacing.pageMargin,
-                    vertical = spacing.gutterMd,
-                ),
-                verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
-            ) {
-                item(key = "summary") {
-                    ChatSummaryCard(
-                        title = summaryTitle,
-                        highlight = highlight,
-                        summary = overview?.summary,
-                    )
-                }
-                items(messages, key = { it.id }) { message -> ChatMessageBubble(message) }
-                if (isResponding) {
-                    item(key = "responding") { ChatStatus(stringResource(R.string.chat_responding)) }
+            CompositionLocalProvider(LocalDensity provides chatDensity) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(
+                        horizontal = spacing.pageMargin,
+                        vertical = spacing.gutterMd,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+                ) {
+                    item(key = "summary") {
+                        ChatSummaryCard(
+                            title = summaryTitle,
+                            highlight = highlight,
+                            summary = overview?.summary,
+                        )
+                    }
+                    items(messages, key = { it.id }) { message -> ChatMessageBubble(message) }
+                    if (isResponding) {
+                        item(key = "responding") { ChatStatus(stringResource(R.string.chat_responding)) }
+                    }
                 }
             }
             if (lastError != null) {
@@ -198,6 +221,7 @@ private fun ChatContent(
             }
             ChatComposer(
                 isResponding = isResponding,
+                showQuickPrompts = showQuickPrompts,
                 onSendMessage = onSendMessage,
                 modifier = Modifier.padding(top = spacing.gutterXs),
             )
@@ -296,6 +320,8 @@ private fun ChatContentPreview() {
                 rainHour = "17h",
             ),
             interests = setOf(AiInterest.WALKING, AiInterest.SKINCARE, AiInterest.CLOTHING),
+            showQuickPrompts = true,
+            textScale = TextSize.MEDIUM.scale,
             isResponding = false,
             lastError = null,
             onOpenPreferences = {},

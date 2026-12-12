@@ -1,0 +1,308 @@
+<resources>
+    <!-- Navegación -->
+    <string name="nav_weather">Clima</string>
+    <string name="nav_search">Buscar</string>
+    <string name="nav_favorites">Favoritas</string>
+    <string name="nav_ai_chat">Chat IA</string>
+
+    <!-- Home: parte superior -->
+    <string name="home_location_description">Ubicación actual: %1$s, %2$s</string>
+    <string name="home_switch_to_dark">Activar tema oscuro</string>
+    <string name="home_switch_to_light">Activar tema claro</string>
+    <string name="home_open_settings">Abrir configuración</string>
+
+    <string name="period_morning">Mañana</string>
+    <string name="period_afternoon">Tarde</string>
+    <string name="period_night">Noche</string>
+
+    <string name="temperature_value">%1$d°</string>
+    <string name="home_current_temperature_description">Temperatura actual: %1$d grados</string>
+    <string name="home_forecast_temperature_description">Temperatura prevista a las %1$d:00: %2$d grados</string>
+    <string name="home_forecast_at">A las %1$d:00 · %2$s</string>
+    <string name="home_feels_like">Sensación %1$d°</string>
+    <string name="home_max">Máx %1$d°</string>
+    <string name="home_min">Mín %1$d°</string>
+    <string name="home_see_details">Ver detalles</string>
+
+    <!-- Home: consejos -->
+    <string name="advice_clothing">Ropa</string>
+    <string name="advice_outing">Salida</string>
+    <string name="advice_wind_uv">Viento y UV</string>
+    <string name="advice_ai_label">IA</string>
+    <string name="advice_clothing_rain_title">Lleva paraguas y un impermeable ligero</string>
+    <string name="advice_clothing_rain_now_description">%1$d%% de probabilidad de lluvia ahora.</string>
+    <string name="advice_clothing_rain_at_description">%1$d%% de probabilidad de lluvia a partir de las %2$d:00.</string>
+    <string name="advice_clothing_raining_title">Lleva paraguas y abrigo</string>
+    <string name="advice_clothing_raining_description">Está lloviendo en este momento. Mantente protegido.</string>
+    <string name="advice_clothing_cold_title">Abrígate bien</string>
+    <string name="advice_clothing_cold_description">Una temperatura de %1$d° pide ropa de abrigo hoy.</string>
+    <string name="advice_clothing_hot_title">Ropa ligera y protector solar</string>
+    <string name="advice_clothing_hot_description">Día caluroso de %1$d°. Elige telas ligeras e hidrátate.</string>
+    <string name="advice_clothing_mild_title">Ropa cómoda</string>
+    <string name="advice_clothing_mild_description">Temperatura agradable de %1$d°. Buen momento para pasear.</string>
+    <string name="advice_outing_wait_title">Espera a que pase la lluvia</string>
+    <string name="advice_outing_wait_dry_at_description">Tiempo seco previsto a partir de las %1$d:00.</string>
+    <string name="advice_outing_wait_no_dry_description">Lluvia prevista en las próximas horas. Prefiere lugares cubiertos.</string>
+    <string name="advice_outing_leave_before_title">Sal antes de las %1$d:00</string>
+    <string name="advice_outing_leave_before_description">Aprovecha la ventana de tiempo seco hasta las %1$d:00.</string>
+    <string name="advice_outing_no_rain_title">Excelente día para actividades al aire libre</string>
+    <string name="advice_outing_no_rain_description">Sin lluvia prevista para las próximas horas.</string>
+    <string name="advice_wind_uv_title">Índice UV %1$d, viento de %2$d km/h</string>
+    <string name="advice_wind_uv_high_description">¡UV alto! Usa protector solar y gafas de sol en las horas pico.</string>
+    <string name="advice_wind_uv_ok_description">Viento y radiación UV en niveles cómodos para actividades al aire libre.</string>
+
+    <!-- Home: actualización -->
+    <plurals name="updated_minutes_ago">
+        <item quantity="one">Actualizado hace %d min</item>
+        <item quantity="many">Actualizado hace %d min</item>
+        <item quantity="other">Actualizado hace %d min</item>
+    </plurals>
+    <plurals name="refresh_failed_minutes_ago">
+        <item quantity="one">No se pudo actualizar · datos de hace %d min</item>
+        <item quantity="many">No se pudo actualizar · datos de hace %d min</item>
+        <item quantity="other">No se pudo actualizar · datos de hace %d min</item>
+    </plurals>
+
+    <!-- Home: ventana seca -->
+    <string name="dry_window_title">Ventana seca</string>
+    <string name="dry_window_no_data">Sin datos</string>
+    <string name="dry_window_no_rain">Sin lluvia prevista</string>
+    <string name="dry_window_rain_all">Lluvia en las próximas horas</string>
+    <string name="dry_window_dry_from">Seco desde las %1$d:00</string>
+    <string name="dry_window_best_until">Mejor hasta las %1$d:00</string>
+    <string name="dry_window_marker_dry">Tiempo seco</string>
+    <string name="dry_window_marker_now_rain">Ahora Lluvia %1$d%%</string>
+    <string name="dry_window_marker_dry_at">%1$d:00 Seco</string>
+    <string name="dry_window_marker_rain_at">%1$d:00 Lluvia %2$d%%</string>
+
+    <!-- Home: próximas horas -->
+    <string name="hourly_title">Próximas horas</string>
+    <string name="hourly_summary">%1$s · %2$d° · %3$s</string>
+
+    <!-- Home: semana -->
+    <string name="weekly_title">Semana</string>
+    <string name="rain_chance">%1$d%%</string>
+    <string name="weekly_row_description">%1$s: %2$s, lluvia %3$d%%, mínima %4$d°, máxima %5$d°</string>
+
+    <!-- Detalles del clima -->
+    <string name="details_title">Detalles del clima</string>
+    <string name="details_subtitle">%1$s • Hoy, %2$s</string>
+    <string name="details_temperature">%1$d%2$s</string>
+    <string name="details_back">Volver</string>
+    <string name="details_unavailable">—</string>
+    <string name="details_humidity">Humedad relativa</string>
+    <string name="details_percent">%1$d%%</string>
+    <string name="details_dew_point">Punto de rocío %1$d°</string>
+    <string name="details_wind">Viento y ráfagas</string>
+    <string name="details_speed_kmh">%1$d km/h</string>
+    <string name="details_gusts">Ráfagas %1$d km/h</string>
+    <string name="details_pressure">Presión atmosférica</string>
+    <string name="details_pressure_hpa">%1$d hPa</string>
+    <string name="details_visibility">Visibilidad</string>
+    <string name="details_distance_km">%1$d km</string>
+    <string name="details_distance_km_decimal">%1$.1f km</string>
+    <string name="details_air_quality">Calidad del aire</string>
+    <string name="details_aqi_value">%1$s (AQI EE. UU. %2$d)</string>
+    <string name="details_sunrise">Amanecer</string>
+    <string name="details_sunset">Atardecer</string>
+    <string name="direction_north">Norte</string>
+    <string name="direction_northeast">Noreste</string>
+    <string name="direction_east">Este</string>
+    <string name="direction_southeast">Sureste</string>
+    <string name="direction_south">Sur</string>
+    <string name="direction_southwest">Suroeste</string>
+    <string name="direction_west">Oeste</string>
+    <string name="direction_northwest">Noroeste</string>
+    <string name="pressure_rising">En alza</string>
+    <string name="pressure_rising_slightly">En ligera alza</string>
+    <string name="pressure_steady">Estable</string>
+    <string name="pressure_falling_slightly">En ligero descenso</string>
+    <string name="pressure_falling">En descenso</string>
+    <string name="visibility_excellent">Visibilidad excelente</string>
+    <string name="visibility_good">Buena visibilidad</string>
+    <string name="visibility_light_fog">Niebla ligera</string>
+    <string name="visibility_dense_fog">Niebla densa</string>
+    <string name="aqi_good">Buena</string>
+    <string name="aqi_moderate">Moderada</string>
+    <string name="aqi_unhealthy_sensitive">Mala para grupos sensibles</string>
+    <string name="aqi_unhealthy">Mala</string>
+    <string name="aqi_very_unhealthy">Muy mala</string>
+    <string name="aqi_hazardous">Peligrosa</string>
+    <string name="aqi_good_advice">Aire limpio para caminar y correr al aire libre.</string>
+    <string name="aqi_moderate_advice">Aire aceptable. Las personas sensibles deben evitar el esfuerzo prolongado.</string>
+    <string name="aqi_unhealthy_sensitive_advice">Niños, personas mayores y personas con asma deben reducir las actividades al aire libre.</string>
+    <string name="aqi_unhealthy_advice">Evita el esfuerzo prolongado al aire libre.</string>
+    <string name="aqi_very_unhealthy_advice">Evita las actividades al aire libre y mantén las ventanas cerradas.</string>
+    <string name="aqi_hazardous_advice">Permanece en lugares cerrados siempre que sea posible.</string>
+
+    <!-- Condiciones -->
+    <string name="condition_sunny">Soleado</string>
+    <string name="condition_partly_cloudy">Parcialmente nublado</string>
+    <string name="condition_cloudy">Nublado</string>
+    <string name="condition_rain">Lluvia</string>
+    <string name="condition_storm">Tormenta</string>
+
+    <!-- Estados generales -->
+    <string name="loading">Cargando</string>
+    <string name="action_retry">Intentar de nuevo</string>
+    <string name="error_no_internet">Sin conexión. Revisa internet e inténtalo de nuevo.</string>
+    <string name="error_timeout">La respuesta tardó demasiado. Inténtalo de nuevo.</string>
+    <string name="error_not_found">No encontramos este dato.</string>
+    <string name="error_server">El servicio del clima tiene problemas. Inténtalo en unos minutos.</string>
+    <string name="error_unknown">Algo salió mal. Inténtalo de nuevo.</string>
+
+    <!-- Home: etiquetas construidas a partir de los datos -->
+    <string name="home_rain_at">Lluvia a las %1$d:00</string>
+    <string name="hourly_now">Ahora</string>
+    <string name="hour_short">%1$d:00</string>
+    <string name="day_today">Hoy</string>
+    <string name="day_tomorrow">Mañana</string>
+    <string-array name="weekday_names">
+        <item>Lunes</item>
+        <item>Martes</item>
+        <item>Miércoles</item>
+        <item>Jueves</item>
+        <item>Viernes</item>
+        <item>Sábado</item>
+        <item>Domingo</item>
+    </string-array>
+
+    <!-- Búsqueda -->
+    <string name="search_no_results">No se encontró ninguna ciudad con ese nombre.</string>
+    <string name="search_no_filter_results">Ninguna ciudad con este clima ahora.</string>
+    <string name="favorite_add">Guardar %1$s en favoritas</string>
+    <string name="favorite_remove">Quitar %1$s de favoritas</string>
+    <string name="search_title">Explorar ciudades</string>
+    <string name="search_subtitle">Clima en vivo por región y horario</string>
+    <string name="search_hint">Buscar ciudad o estado…</string>
+    <string name="search_clear_cd">Borrar búsqueda</string>
+    <string name="search_filters_cd">Filtrar ciudades</string>
+    <string name="search_filters_title">Filtrar por clima</string>
+    <string name="search_filter_current_location">Ubicación actual</string>
+    <string name="search_location_permission_denied">Permite el acceso a la ubicación para ver el clima de donde estás.</string>
+    <string name="search_location_unavailable">No pudimos encontrar tu ciudad. Comprueba que la ubicación esté activada.</string>
+    <string name="search_summary_raining">Lloviendo ahora</string>
+    <string name="search_summary_storm">Tormenta ahora</string>
+    <string name="search_summary_rain_now">Lluvia prevista ahora</string>
+    <string name="search_summary_rain_at">Lluvia a las %1$d:00</string>
+    <string name="search_summary_clear">Cielo despejado</string>
+    <string name="search_summary_partly_cloudy">Parcialmente nublado</string>
+    <string name="search_summary_cloudy">Nublado</string>
+    <string name="search_summary_fog">Niebla</string>
+    <string name="search_summary_snow">Nieve</string>
+    <string name="search_filter_all">Todas</string>
+    <string name="search_filter_sunny">Sol</string>
+    <string name="search_filter_rain">Lluvia</string>
+    <string name="search_filter_cloudy">Nublado</string>
+
+    <!-- Favoritas -->
+    <string name="favorites_empty">Todavía no guardaste ninguna ciudad.</string>
+    <string name="favorites_empty_action">Buscar ciudad</string>
+    <string name="favorites_refresh_failed">No se pudo actualizar. Desliza la lista para intentarlo de nuevo.</string>
+    <plurals name="favorites_subtitle">
+        <item quantity="one">%d ciudad • Clima y hora en vivo</item>
+        <item quantity="many">%d ciudades • Clima y hora en vivo</item>
+        <item quantity="other">%d ciudades • Clima y hora en vivo</item>
+    </plurals>
+    <string name="favorites_add">Agregar ciudad</string>
+    <string name="favorite_open">Ver el clima de esta ciudad</string>
+    <string name="favorite_row_description">%1$s: %2$d grados, %3$s</string>
+    <string name="favorite_removed">%1$s eliminada de favoritas</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="favorite_swipe_remove">Quitar</string>
+    <string name="favorite_tip_raining_now">Lloviendo ahora • Lleva paraguas</string>
+    <string name="favorite_tip_rain_likely_now">Lluvia prevista ahora • Lleva paraguas</string>
+    <string name="favorite_tip_rain_at">Lluvia a las %1$d:00 • Lleva paraguas</string>
+    <string name="favorite_tip_cold">Frío • Abrigo grueso</string>
+    <string name="favorite_tip_cool">Fresco • Chaqueta ligera</string>
+    <string name="favorite_tip_pleasant">Agradable • Ropa ligera</string>
+    <string name="favorite_tip_hot">Calor intenso • Protector FPS 50</string>
+    <string name="favorite_row_loading_description">%1$s: cargando el pronóstico</string>
+
+    <!-- Chat -->
+    <string name="chat_title">Chat Clima IA</string>
+    <string name="chat_preferences">Preferencias del chat</string>
+    <string name="chat_active_preferences">Preferencias activas: %1$s</string>
+    <string name="chat_no_preferences">Ninguna preferencia activa</string>
+    <string name="chat_summary_title">Resumen inteligente de hoy</string>
+    <string name="chat_welcome_title">Tu asistente del clima</string>
+    <string name="chat_empty">Pregunta sobre el clima: qué ponerte, si llevar paraguas, la mejor hora para salir.</string>
+    <string name="chat_input_hint">Pregunta sobre ropa, rutina u horarios</string>
+    <string name="chat_send">Enviar</string>
+    <string name="chat_save">Guardar</string>
+    <string name="chat_cancel">Cancelar</string>
+    <string name="chat_responding">Respondiendo…</string>
+    <string name="chat_prompt_clothing">¿Qué me pongo?</string>
+    <string name="chat_prompt_skincare">Cuidado de la piel hoy</string>
+    <string name="chat_prompt_bike">¿Bici hoy?</string>
+    <string name="chat_prompt_umbrella">¿Paraguas?</string>
+    <string name="chat_prompt_laundry">¿Lavar ropa?</string>
+    <string name="chat_question_clothing">¿Qué me pongo hoy?</string>
+    <string name="chat_question_skincare">¿Qué cuidados debo tener con la piel hoy?</string>
+    <string name="chat_question_bike">¿Cuál es la mejor hora para andar en bici hoy?</string>
+    <string name="chat_question_umbrella">¿Necesito llevar paraguas hoy?</string>
+    <string name="chat_question_laundry">¿Hoy es un buen día para lavar y secar la ropa?</string>
+    <string name="chat_interest_walking">Caminata</string>
+    <string name="chat_interest_skincare">Cuidado de la piel</string>
+    <string name="chat_interest_clothing">Ropa</string>
+    <string name="chat_interest_bike">Bicicleta</string>
+    <string name="chat_interest_running">Correr</string>
+    <string name="chat_interest_laundry">Lavar ropa</string>
+    <string name="chat_preferences_quick_prompts">Mostrar preguntas rápidas</string>
+    <string name="chat_preferences_text_size">Tamaño de la letra</string>
+    <string name="chat_text_size_small">Pequeña</string>
+    <string name="chat_text_size_medium">Mediana</string>
+    <string name="chat_text_size_large">Grande</string>
+    <string name="chat_clear_history">Borrar conversación</string>
+    <string name="chat_prompt_walking">Caminata</string>
+    <string name="chat_prompt_running">Carrera</string>
+    <string name="chat_question_walking">¿Puedo salir a caminar hoy?</string>
+    <string name="chat_question_running">¿Cuál es el mejor horario para correr hoy?</string>
+    <string name="chat_period_morning">Mañana</string>
+    <string name="chat_period_afternoon">Tarde</string>
+    <string name="chat_period_night">Noche</string>
+    <string name="chat_highlight_rain">Lluvia a las %1$s</string>
+    <string name="chat_prefs_subtitle">Rutina, idioma y clave de la IA</string>
+    <string name="chat_focus_title">Enfoque del Chat IA</string>
+    <string name="chat_focus_desc">Elige lo que guía las recomendaciones de tu día.</string>
+    <string name="chat_reading_title">Idioma y lectura</string>
+    <string name="chat_language_title">Idioma</string>
+    <string name="chat_language_subtitle">Interfaz y respuestas de la IA</string>
+    <string name="chat_save_preferences">Guardar preferencias</string>
+    <string name="chat_api_title">Clave de la API de Gemini</string>
+    <string name="chat_api_description">La clave se guarda solo en este dispositivo y se usa para generar las respuestas del chat.</string>
+    <string name="chat_api_label">Clave de la API</string>
+    <string name="chat_api_show">Mostrar</string>
+    <string name="chat_api_hide">Ocultar</string>
+    <string name="chat_api_test">Probar conexión</string>
+    <string name="chat_api_delete">Eliminar clave</string>
+    <string name="chat_api_testing">Probando conexión…</string>
+    <string name="chat_api_connected">La conexión funciona.</string>
+    <string name="chat_api_failed">No fue posible conectar. Revisa la clave y la conexión a internet.</string>
+    <string name="chat_api_saved">Clave guardada en este dispositivo.</string>
+
+    <!-- Configuración -->
+    <string name="settings_title">Configuración</string>
+    <string name="settings_subtitle">Idioma, unidades e información de la app</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_unit">Unidad de temperatura</string>
+    <string name="settings_unit_celsius">Celsius (°C)</string>
+    <string name="settings_unit_fahrenheit">Fahrenheit (°F)</string>
+    <string name="settings_save">Guardar</string>
+    <string name="settings_cancel">Cancelar</string>
+
+    <!-- Configuración: Acerca de la app -->
+    <string name="settings_about">Acerca de la app</string>
+    <string name="settings_about_expand">Mostrar información sobre la app</string>
+    <string name="settings_about_collapse">Ocultar información sobre la app</string>
+    <string name="settings_about_description">Nori Weather convierte el pronóstico del tiempo en decisiones para el día a día: qué ponerte, cuándo llevar paraguas y cuál es el mejor momento para salir, correr o andar en bici. La app combina datos meteorológicos abiertos, mediciones de estaciones cercanas y un asistente con inteligencia artificial que sigue funcionando sin conexión, con consejos calculados por reglas.</string>
+    <string name="settings_about_team_title">Equipo</string>
+    <string name="settings_about_credits_title">Créditos</string>
+    <string name="settings_credit_weather"><![CDATA[Datos meteorológicos: <a href="https://open-meteo.com/">Open-Meteo</a>, licencia <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.]]></string>
+    <string name="settings_credit_stations"><![CDATA[Mediciones de las estaciones: boletines METAR del <a href="https://aviationweather.gov/">Aviation Weather Center</a> (NOAA, gobierno de EE. UU.), de dominio público.]]></string>
+    <string name="settings_credit_icons"><![CDATA[Íconos: <a href="https://fonts.google.com/icons">Material Symbols</a>, de Google, licencia Apache 2.0.]]></string>
+    <string name="settings_credit_animated_icons"><![CDATA[Íconos animados del clima: <a href="https://github.com/basmilius/weather-icons">Meteocons</a>, de Bas Milius, licencia MIT (texto de la licencia incluido en la app).]]></string>
+    <string name="settings_credit_font"><![CDATA[Fuente: <a href="https://fonts.google.com/specimen/Poppins">Poppins</a>, licencia SIL Open Font License 1.1.]]></string>
+    <string name="settings_about_hackathon"><![CDATA[Proyecto desarrollado para el Hackathon 2026 de <a href="https://github.com/Escola-Nova-Era">Escola Nova Era Tech</a>.]]></string>
+    <string name="settings_about_version">Versión %1$s</string>
+</resources>

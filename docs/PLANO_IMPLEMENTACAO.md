@@ -1,7 +1,7 @@
 # Nori Weather — Plano de implementação
 
 Equipe The Bug Busters · Hackathon 2026 · Escola Nova Era Tech
-Base: *Requisitos Técnicos e Arquitetura v1.0 (03/12/2026)* · Última atualização: 10/12/2026
+Base: *Requisitos Técnicos e Arquitetura v1.0 (03/12/2026)* · Última atualização: 12/12/2026
 
 Este plano compara o requisito técnico com o estado atual do repositório e divide o trabalho em
 fases alinhadas ao cronograma de 10 dias. Atualize os checkboxes conforme as tarefas forem
@@ -25,7 +25,7 @@ concluídas.
 | 9 | Somente HTTPS | ✅ Fase 0: `usesCleartextTraffic="false"` + `network_security_config.xml` | — |
 | 10 | `targetSdk` = `compileSdk` = estável mais recente | target 36, compile 37 | Confirmar se a API 37 é estável e alinhar os dois |
 | 11 | Room com KSP | ✅ Room 2.8.5 com KSP 2.3.15, Kotlin 2.5.0 e AGP 9.5.3 | — |
-| 12 | Tema e tamanho da fonte salvos (DataStore) | Tema salvo no DataStore desde a fase 1; tamanho da fonte, unidade e idioma já têm chave no DataStore, mas ainda sem tela de Configurações | Ligar à tela de Configurações (fase 4) |
+| 12 | Tema e tamanho da fonte salvos (DataStore) | ✅ Tema, unidade, idioma e tamanho da letra do chat salvos no DataStore | Unidade e idioma no diálogo de Configurações; tamanho da letra e chips nas preferências do chat |
 | 13 | Testes com Turbine (seção 14) | Até agora sem Turbine: os testes coletam o `StateFlow` em `backgroundScope` | Avaliar o artigo citado no requisito. `StateFlow` de ViewModel pode ser testado sem Turbine (`backgroundScope` + `UnconfinedTestDispatcher`). Decidir no dia 1 |
 | 14 | Branches `feature/<nome>` | Branch atual: `feat/home-screen-weather` | Padronizar o prefixo (`feature/` ou `feat/`) |
 
@@ -106,8 +106,11 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 - [x] Temperatura de agora medida pela estação mais próxima (METAR do Aviation Weather Center): até 25 km, até 90 min e até 300 m de diferença de altitude; idade pesa como distância (10 min = 1 km). Sensação, "Agora" das próximas horas e máxima e mínima de hoje acompanham (`ObservedTemperature`)
   - Busca e Favoritas também usam a medição (`StationReadingsSource`: uma consulta por cidade, 6 em paralelo, cache de 5 min, limite de 5 s com resultado parcial)
   - Condição do tempo pelo boletim (`metarCondition`): TS, SN, RA/SH, DZ, FG e cobertura de nuvens; VC e RE não contam
-- [ ] Configurações no DataStore: unidade, tamanho da fonte, idioma, `aiPreferences`, `themeMode`, ligados ao tema
-- [ ] Atribuição ao Open-Meteo em Configurações
+- [x] Configurações no DataStore: unidade, tamanho da fonte, idioma, `aiPreferences`, `themeMode`, ligados ao tema
+  - Diálogo aberto pelo botão da tela Clima (`feature/settings`): idioma (pt, en, es), unidade (°C/°F) e "Sobre o app" retrátil. O tamanho da letra (`TextSize`, com `scale` em float) e os chips ficam nas preferências do chat.
+  - Idioma: `MainActivity.attachBaseContext` aplica o idioma salvo e a Activity se recria quando ele muda. Textos em `values`, `values-en` e `values-es`.
+  - Unidade: os estados de tela guardam Celsius e a conversão acontece ao exibir (`LocalTemperatureUnit`, `inDisplayUnit()` e `TemperatureArg` no `UiText`).
+- [x] Atribuição ao Open-Meteo em Configurações ("Sobre o app", com os demais créditos)
 
 **Dia 6 — congelar o MVP.** Checklist manual (seção 14): sem internet, permissão negada, rotação, tema escuro, fonte grande, tela pequena.
 
@@ -121,8 +124,10 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
   - As regras do chat reconhecem o assunto (chuva, roupa, atividade, UV, lavar roupa, vento) e respondem com os números da previsão
 - [x] Cache das dicas por contexto (mesma hora e mesma previsão) e limite de 10 mensagens enviadas por pergunta
 - [x] Respostas em streaming (`streamGenerateContent?alt=sse`), canceladas junto com a coroutine
-- [ ] Dicas do dia da tela Clima com o Gemini (`dailyTips` pronto no assistente; a Home ainda usa `TipRules`)
-- [ ] Tela de Chat com chips rápidos e histórico em `chat_message`
+- [x] Dicas do dia da tela Clima com o Gemini (`dailyTips` pronto no assistente; a Home ainda usa `TipRules`)
+  - O Gemini devolve uma dica por aba (roupa, saída, vento e UV) e o `HomeViewModel` troca a das regras; offline, sem chave ou com erro, ficam as regras (`TipRules`). O selo "IA" só aparece com dica do Gemini.
+- [x] Tela de Chat com chips rápidos e histórico em `chat_message`
+  - `RoomChatHistoryRepository`: a pergunta é salva ao enviar e a resposta quando o streaming termina. Nas preferências do chat: mostrar ou ocultar os chips (numa `Row` com rolagem), tamanho da letra e apagar a conversa.
 
 **Dia 8 — polimento**
 - [x] Gradiente por condição e período: feito na fase 2 (PR #9), com `WeatherGradients.brushFor`

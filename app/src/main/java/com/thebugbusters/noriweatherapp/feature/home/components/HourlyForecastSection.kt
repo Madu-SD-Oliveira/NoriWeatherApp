@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.home.components
 
+import com.thebugbusters.noriweatherapp.core.designsystem.text.inDisplayUnit
 import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
@@ -66,7 +67,7 @@ fun HourlyForecastSection(
                         text = stringResource(
                             R.string.hourly_summary,
                             hourLabel(it),
-                            it.temperature,
+                            it.temperature.inDisplayUnit(),
                             stringResource(it.condition.labelRes),
                         ),
                         style = MaterialTheme.typography.labelLarge.tabular(),
@@ -144,7 +145,7 @@ private fun HourItem(
             },
         )
         Text(
-            text = stringResource(R.string.temperature_value, hour.temperature),
+            text = stringResource(R.string.temperature_value, hour.temperature.inDisplayUnit()),
             style = MaterialTheme.typography.titleMedium.tabular(),
             color = MaterialTheme.colorScheme.onSurface,
         )

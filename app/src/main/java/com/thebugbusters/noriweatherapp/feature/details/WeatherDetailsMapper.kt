@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.details
 
+import com.thebugbusters.noriweatherapp.core.common.TemperatureArg
 import androidx.annotation.StringRes
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.common.uiText
@@ -55,7 +56,7 @@ private fun CurrentWeather.humidityMetric() = DetailMetric(
     label = uiText(R.string.details_humidity),
     value = humidity?.let { uiText(R.string.details_percent, it) } ?: Unavailable,
     supporting = listOfNotNull(
-        humidity?.let { uiText(R.string.details_dew_point, dewPoint(temperature, it).roundToInt()) },
+        humidity?.let { uiText(R.string.details_dew_point, TemperatureArg(dewPoint(temperature, it).roundToInt())) },
     ),
 )
 

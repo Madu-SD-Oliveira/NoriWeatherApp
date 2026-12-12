@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -96,6 +97,10 @@ class DataStoreSettingsRepository(
         this[Keys.themeMode(owner)] = theme.name
     }
 
+    override suspend fun setShowQuickPrompts(show: Boolean) = edit { owner ->
+        this[Keys.showQuickPrompts(owner)] = show
+    }
+
     private suspend fun edit(block: MutablePreferences.(owner: String) -> Unit) {
         val owner = sessionManager.currentOwnerId()
         dataStore.edit { it.block(owner) }
@@ -112,6 +117,7 @@ class DataStoreSettingsRepository(
                 ?.mapNotNullTo(mutableSetOf()) { name -> AiInterest.entries.firstOrNull { it.name == name } }
                 ?: defaults.aiInterests,
             theme = enumOrDefault(this[Keys.themeMode(owner)], defaults.theme),
+            showQuickPrompts = this[Keys.showQuickPrompts(owner)] ?: defaults.showQuickPrompts,
         )
     }
 
@@ -130,5 +136,6 @@ class DataStoreSettingsRepository(
         fun selectedCity(owner: String) = stringPreferencesKey("${owner}_selectedCity")
         fun aiPreferences(owner: String) = stringSetPreferencesKey("${owner}_aiPreferences")
         fun themeMode(owner: String) = stringPreferencesKey("${owner}_themeMode")
+        fun showQuickPrompts(owner: String) = booleanPreferencesKey("${owner}_showQuickPrompts")
     }
 }
