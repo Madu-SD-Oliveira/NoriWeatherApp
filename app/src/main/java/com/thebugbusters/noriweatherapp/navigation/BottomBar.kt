@@ -109,3 +109,16 @@ private fun BottomBarItem(
         )
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "BottomBar — Claro", showBackground = true)
+@androidx.compose.ui.tooling.preview.Preview(name = "BottomBar — Escuro", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun NoriBottomBarPreview() {
+    com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme {
+        NoriBottomBar(
+            destinations = topLevelDestinations,
+            isSelected = { it.route == WeatherRoute.WeatherGraph },
+            onNavigate = {},
+        )
+    }
+}

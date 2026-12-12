@@ -79,3 +79,20 @@ private fun MessageState(
         action()
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "ErrorState — Claro", showBackground = true)
+@androidx.compose.ui.tooling.preview.Preview(name = "ErrorState — Escuro", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ErrorStatePreview() {
+    com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme {
+        ErrorState(type = ErrorType.NoInternet, onRetry = {})
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "EmptyState — Claro", showBackground = true)
+@Composable
+private fun EmptyStatePreview() {
+    com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme {
+        EmptyState(message = "Nenhum resultado encontrado.", actionLabel = "Buscar")
+    }
+}

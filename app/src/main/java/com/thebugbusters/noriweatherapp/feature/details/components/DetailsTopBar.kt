@@ -74,3 +74,17 @@ fun DetailsTopBar(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "DetailsTopBar — Claro", showBackground = true)
+@androidx.compose.ui.tooling.preview.Preview(name = "DetailsTopBar — Escuro", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun DetailsTopBarPreview() {
+    com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme {
+        DetailsTopBar(
+            city = "São Paulo",
+            localTime = "14:30",
+            temperature = 24,
+            onBack = {},
+        )
+    }
+}
