@@ -1,6 +1,7 @@
 package com.thebugbusters.noriweatherapp.ai
 
 import com.thebugbusters.noriweatherapp.domain.model.AiInterest
+import com.thebugbusters.noriweatherapp.domain.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.Serializable
 
@@ -37,7 +38,10 @@ data class WeatherContext(
     val temperatureSource: String? = null,
 )
 
-data class AiPreferences(val interests: Set<AiInterest>)
+data class AiPreferences(
+    val interests: Set<AiInterest>,
+    val languageTag: String = UserPreferences.DEFAULT_LANGUAGE_TAG,
+)
 
 enum class TipSource { RULES, AI }
 

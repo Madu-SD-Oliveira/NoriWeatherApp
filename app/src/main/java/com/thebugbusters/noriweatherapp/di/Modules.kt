@@ -19,6 +19,7 @@ import com.thebugbusters.noriweatherapp.core.network.OpenMeteo
 import com.thebugbusters.noriweatherapp.core.network.createOkHttpClient
 import com.thebugbusters.noriweatherapp.core.network.createRetrofit
 import com.thebugbusters.noriweatherapp.data.local.AppDatabase
+import com.thebugbusters.noriweatherapp.data.local.dao.ApiKeyDao
 import com.thebugbusters.noriweatherapp.data.remote.api.AirQualityApi
 import com.thebugbusters.noriweatherapp.data.remote.api.GeocodingApi
 import com.thebugbusters.noriweatherapp.data.remote.api.MetarApi
@@ -80,11 +81,14 @@ val networkModule = module {
 
 val databaseModule = module {
     single {
-        Room.databaseBuilder(androidContext(), AppDatabase::class.java, AppDatabase.NAME).build()
+        Room.databaseBuilder(androidContext(), AppDatabase::class.java, AppDatabase.NAME)
+            .fallbackToDestructiveMigration(true)
+            .build()
     }
     single { get<AppDatabase>().favoriteCityDao() }
     single { get<AppDatabase>().weatherCacheDao() }
     single { get<AppDatabase>().chatMessageDao() }
+    single { get<AppDatabase>().apiKeyDao() }
 }
 
 val authModule = module {
@@ -107,21 +111,26 @@ val dataModule = module {
 }
 
 /**
- * Com `GEMINI_API_KEY` no `local.properties`, o chat usa o Gemini e cai para as regras se ele
- * falhar. Sem chave, usa só as regras.
+ * Com `GEMINI_API_KEY` no `local.properties` ou chave salva pelo usuário no Room,
+ * o chat usa o Gemini e cai para as regras se ele falhar. Sem chave, usa só as regras.
  */
 val aiModule = module {
+    single { AndroidAppIdentity(androidContext()) }
     single<AiAssistant> {
         val rules = RuleBasedAssistant()
-        if (BuildConfig.GEMINI_API_KEY.isBlank()) return@single rules
-        val identity = AndroidAppIdentity(androidContext())
+        val identity = get<AndroidAppIdentity>()
+        val apiKeyDao = get<ApiKeyDao>()
+        val sessionManager = get<SessionManager>()
         val gemini = GeminiAssistant(
             // Respostas em streaming demoram mais que a Open-Meteo para começar.
             client = get<OkHttpClient>().newBuilder()
                 .readTimeout(GEMINI_READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .build(),
             json = get(),
-            apiKey = BuildConfig.GEMINI_API_KEY,
+            apiKeyProvider = {
+                apiKeyDao.getKey(sessionManager.currentOwnerId())?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: BuildConfig.GEMINI_API_KEY.takeIf { it.isNotBlank() }
+            },
             model = BuildConfig.GEMINI_MODEL,
             ioDispatcher = get<AppDispatchers>().io,
             appHeaders = { identity.headers },

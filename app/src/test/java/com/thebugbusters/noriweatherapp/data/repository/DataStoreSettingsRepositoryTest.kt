@@ -1,6 +1,8 @@
 package com.thebugbusters.noriweatherapp.data.repository
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.thebugbusters.noriweatherapp.auth.GuestAuthRepository
@@ -23,13 +25,13 @@ class DataStoreSettingsRepositoryTest {
 
     @Test
     fun `cidade escolhida volta inteira, com coordenadas`() = runTest {
-        val (repository, _) = repository()
+        val (repository1, _) = repository()
+        repository1.setSelectedCity(lisboa)
+        assertEquals(lisboa, repository1.preferences.first().selectedCity)
 
-        repository.setSelectedCity(lisboa)
-        assertEquals(lisboa, repository.preferences.first().selectedCity)
-
-        repository.setSelectedCity(null)
-        assertNull(repository.preferences.first().selectedCity)
+        val (repository2, _) = repository()
+        repository2.setSelectedCity(null)
+        assertNull(repository2.preferences.first().selectedCity)
     }
 
     @Test
@@ -43,6 +45,8 @@ class DataStoreSettingsRepositoryTest {
     }
 
     private fun kotlinx.coroutines.test.TestScope.repository() =
-        PreferenceDataStoreFactory.create(scope = backgroundScope) { folder.newFile("settings.preferences_pb") }
-            .let { store -> DataStoreSettingsRepository(store, SessionManager(GuestAuthRepository())) to store }
+        PreferenceDataStoreFactory.create(scope = backgroundScope) {
+            folder.newFolder().resolve("test_${System.currentTimeMillis()}.preferences_pb")
+        }
+        .let { store -> DataStoreSettingsRepository(store, SessionManager(GuestAuthRepository())) to store }
 }

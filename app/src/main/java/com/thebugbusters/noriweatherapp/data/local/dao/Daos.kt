@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.thebugbusters.noriweatherapp.data.local.entity.ApiKeyEntity
 import com.thebugbusters.noriweatherapp.data.local.entity.ChatMessageEntity
 import com.thebugbusters.noriweatherapp.data.local.entity.FavoriteCityEntity
 import com.thebugbusters.noriweatherapp.data.local.entity.WeatherCacheEntity
@@ -57,4 +58,16 @@ interface ChatMessageDao {
 
     @Query("DELETE FROM chat_message WHERE ownerId = :ownerId")
     suspend fun clear(ownerId: String)
+}
+
+@Dao
+interface ApiKeyDao {
+    @Query("SELECT apiKey FROM api_key WHERE ownerId = :ownerId")
+    suspend fun getKey(ownerId: String): String?
+
+    @Upsert
+    suspend fun upsert(entity: ApiKeyEntity)
+
+    @Query("DELETE FROM api_key WHERE ownerId = :ownerId")
+    suspend fun delete(ownerId: String)
 }

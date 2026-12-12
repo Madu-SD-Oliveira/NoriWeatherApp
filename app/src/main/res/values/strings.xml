@@ -239,15 +239,56 @@
     <string name="chat_prompt_clothing">O que vestir?</string>
     <string name="chat_prompt_skincare">Skincare hoje</string>
     <string name="chat_prompt_bike">Bike hoje?</string>
+    <string name="chat_prompt_walking">Caminhada</string>
+    <string name="chat_prompt_running">Corrida</string>
+    <string name="chat_prompt_laundry">Lavar roupa</string>
     <string name="chat_question_clothing">O que vestir hoje?</string>
     <string name="chat_question_skincare">Que cuidados devo ter com a pele hoje?</string>
     <string name="chat_question_bike">Qual o melhor horário para pedalar hoje?</string>
+    <string name="chat_question_walking">Posso fazer caminhada hoje?</string>
+    <string name="chat_question_running">Qual o melhor horário para correr hoje?</string>
+    <string name="chat_question_laundry">Posso estender roupa hoje?</string>
     <string name="chat_interest_walking">Caminhada</string>
     <string name="chat_interest_skincare">Skincare</string>
     <string name="chat_interest_clothing">Roupas</string>
     <string name="chat_interest_bike">Bicicleta</string>
     <string name="chat_interest_running">Corrida</string>
     <string name="chat_interest_laundry">Lavar roupa</string>
+
+    <!-- Chip do cabeçalho e destaque do resumo -->
+    <string name="chat_period_morning">Manhã</string>
+    <string name="chat_period_afternoon">Tarde</string>
+    <string name="chat_period_night">Noite</string>
+    <string name="chat_highlight_rain">Chuva às %1$s</string>
+
+    <!-- Dialog de preferências -->
+    <string name="chat_prefs_subtitle">Rotina, idioma e chave da IA</string>
+    <string name="chat_focus_title">Foco do Chat IA</string>
+    <string name="chat_focus_desc">Selecione o que guia as recomendações do seu dia.</string>
+    <string name="chat_reading_title">Idioma e leitura</string>
+    <string name="chat_language_title">Idioma</string>
+    <string name="chat_language_subtitle">Interface e respostas da IA</string>
+    <string name="chat_language_pt">Português (BR)</string>
+    <string name="chat_language_es">Español</string>
+    <string name="chat_language_en">English</string>
+    <string name="chat_text_size_title">Tamanho da letra</string>
+    <string name="chat_size_small">Pequeno</string>
+    <string name="chat_size_default">Padrão</string>
+    <string name="chat_size_large">Grande</string>
+    <string name="chat_save_preferences">Salvar preferências</string>
+
+    <!-- Chave da API -->
+    <string name="chat_api_title">Chave da API do Gemini</string>
+    <string name="chat_api_description">A chave fica salva só neste aparelho e é usada para gerar as respostas do chat.</string>
+    <string name="chat_api_label">Chave da API</string>
+    <string name="chat_api_show">Mostrar</string>
+    <string name="chat_api_hide">Ocultar</string>
+    <string name="chat_api_test">Testar conexão</string>
+    <string name="chat_api_delete">Remover chave</string>
+    <string name="chat_api_testing">Testando conexão…</string>
+    <string name="chat_api_connected">Conexão funcionando.</string>
+    <string name="chat_api_failed">Não foi possível conectar. Confira a chave e a internet.</string>
+    <string name="chat_api_saved">Chave salva neste aparelho.</string>
 
     <!-- Configurações -->
     <string name="settings_title">Configurações</string>

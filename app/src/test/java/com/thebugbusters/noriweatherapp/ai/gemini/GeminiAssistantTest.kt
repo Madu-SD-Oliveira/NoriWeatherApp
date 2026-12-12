@@ -49,7 +49,7 @@ class GeminiAssistantTest {
         assistant = GeminiAssistant(
             client = OkHttpClient(),
             json = NetworkJson,
-            apiKey = "chave-teste",
+            apiKeyProvider = { "chave-teste" },
             model = "modelo-teste",
             ioDispatcher = Dispatchers.Unconfined,
             baseUrl = server.url("/v1beta/").toString(),
