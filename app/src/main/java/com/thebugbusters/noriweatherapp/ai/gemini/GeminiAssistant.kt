@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.ai.gemini
 
+import com.thebugbusters.noriweatherapp.ai.AiAdvice
 import com.thebugbusters.noriweatherapp.ai.AiAssistant
 import com.thebugbusters.noriweatherapp.ai.AiPreferences
 import com.thebugbusters.noriweatherapp.ai.ChatChunk
@@ -7,6 +8,7 @@ import com.thebugbusters.noriweatherapp.ai.ChatMessage
 import com.thebugbusters.noriweatherapp.ai.DailyTips
 import com.thebugbusters.noriweatherapp.ai.TipSource
 import com.thebugbusters.noriweatherapp.ai.WeatherContext
+import com.thebugbusters.noriweatherapp.domain.model.TipCategory
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -59,7 +61,7 @@ class GeminiAssistant(
 
         val request = GeminiRequest(
             systemInstruction = prompt.tipsSystemInstruction(ctx, prefs),
-            contents = listOf(GeminiContent(role = "user", parts = listOf(GeminiPart(text = "Dicas de hoje")))),
+            contents = listOf(GeminiContent(role = "user", parts = listOf(GeminiPart(text = prompt.tipsRequest(prefs))))),
             generationConfig = GeminiGenerationConfig(
                 temperature = TEMPERATURE,
                 maxOutputTokens = MAX_OUTPUT_TOKENS,
@@ -72,7 +74,16 @@ class GeminiAssistant(
                 val body = json.decodeFromString(GeminiResponse.serializer(), response.body.string())
                 val payload = json.decodeFromString(GeminiTipsPayload.serializer(), body.requireText())
                 if (payload.summary.isBlank() && payload.tips.isEmpty()) throw GeminiException(EMPTY_REPLY)
-                DailyTips(payload.summary.trim(), payload.tips.map(String::trim), TipSource.AI)
+                DailyTips(
+                    summary = payload.summary.trim(),
+                    tips = payload.tips.map(String::trim),
+                    source = TipSource.AI,
+                    advice = buildMap {
+                        payload.clothing.toAdvice()?.let { put(TipCategory.CLOTHING, it) }
+                        payload.outing.toAdvice()?.let { put(TipCategory.OUTING, it) }
+                        payload.windUv.toAdvice()?.let { put(TipCategory.WIND_UV, it) }
+                    },
+                )
             }
         }
         tipsCacheLock.withLock { tipsCache = key to tips }
@@ -133,6 +144,12 @@ class GeminiAssistant(
         return client.newCall(request)
     }
 
+    /** Dica sem título ou sem texto não entra: a aba fica com as regras. */
+    private fun GeminiAdvicePayload?.toAdvice(): AiAdvice? {
+        if (this == null || title.isBlank() || description.isBlank()) return null
+        return AiAdvice(title.trim().take(MAX_ADVICE_TITLE), description.trim().take(MAX_ADVICE_DESCRIPTION))
+    }
+
     private fun GeminiResponse.requireText(): String {
         throwIfFailed()
         return visibleText().ifBlank { throw GeminiException(EMPTY_REPLY) }
@@ -154,6 +171,10 @@ class GeminiAssistant(
 
         private const val SSE_DATA = "data:"
         private const val TEMPERATURE = 0.4
+
+        /** Cortes de segurança: o cartão de dicas tem espaço para textos curtos. */
+        private const val MAX_ADVICE_TITLE = 60
+        private const val MAX_ADVICE_DESCRIPTION = 160
 
         /** Inclui o raciocínio do modelo; baixo demais pode cortar a resposta. */
         private const val MAX_OUTPUT_TOKENS = 2048

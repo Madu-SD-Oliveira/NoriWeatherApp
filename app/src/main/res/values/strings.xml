@@ -1,12 +1,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
-    <string name="app_name">Nori Weather</string>
+    <string name="app_name" translatable="false">Nori Weather</string>
+    <!-- Texto pronto (ex.: dica escrita pelo Gemini), usado como UiText. -->
+    <string name="text_raw" translatable="false">%1$s</string>
 
     <!-- Navegação -->
     <string name="nav_weather">Clima</string>
     <string name="nav_search">Buscar</string>
     <string name="nav_favorites">Favoritas</string>
     <string name="nav_ai_chat">Chat IA</string>
-    <string name="coming_soon">Em breve</string>
 
     <!-- Home: topo -->
     <string name="home_location_description">Localização atual: %1$s, %2$s</string>
@@ -38,11 +39,11 @@
     <string name="advice_clothing_raining_title">Leve guarda-chuva e agasalho</string>
     <string name="advice_clothing_raining_description">Está chovendo no momento. Mantenha-se protegido.</string>
     <string name="advice_clothing_cold_title">Use agasalho reforçado</string>
-    <string name="advice_clothing_cold_description">Temperatura de %1$d°C pede roupas quentes para o dia.</string>
+    <string name="advice_clothing_cold_description">Temperatura de %1$d° pede roupas quentes para o dia.</string>
     <string name="advice_clothing_hot_title">Roupas leves e protetor solar</string>
-    <string name="advice_clothing_hot_description">Dia quente de %1$d°C. Prefira tecidos leves e hidrate-se.</string>
+    <string name="advice_clothing_hot_description">Dia quente de %1$d°. Prefira tecidos leves e hidrate-se.</string>
     <string name="advice_clothing_mild_title">Roupas confortáveis</string>
-    <string name="advice_clothing_mild_description">Temperatura agradável de %1$d°C. Bom para um passeio.</string>
+    <string name="advice_clothing_mild_description">Temperatura agradável de %1$d°. Bom para um passeio.</string>
     <string name="advice_outing_wait_title">Espere a chuva passar</string>
     <string name="advice_outing_wait_dry_at_description">Tempo seco previsto a partir das %1$dh.</string>
     <string name="advice_outing_wait_no_dry_description">Chuva prevista nas próximas horas. Prefira lugares cobertos.</string>
@@ -90,7 +91,7 @@
     <!-- Detalhes do clima -->
     <string name="details_title">Detalhes do clima</string>
     <string name="details_subtitle">%1$s • Hoje, %2$s</string>
-    <string name="details_temperature">%1$d°C</string>
+    <string name="details_temperature">%1$d%2$s</string>
     <string name="details_back">Voltar</string>
     <string name="details_unavailable">—</string>
     <string name="details_humidity">Umidade relativa</string>
@@ -241,19 +242,27 @@
     <string name="chat_prompt_bike">Bike hoje?</string>
     <string name="chat_prompt_walking">Caminhada</string>
     <string name="chat_prompt_running">Corrida</string>
+    <string name="chat_prompt_umbrella">Guarda-chuva?</string>
     <string name="chat_prompt_laundry">Lavar roupa</string>
     <string name="chat_question_clothing">O que vestir hoje?</string>
     <string name="chat_question_skincare">Que cuidados devo ter com a pele hoje?</string>
     <string name="chat_question_bike">Qual o melhor horário para pedalar hoje?</string>
     <string name="chat_question_walking">Posso fazer caminhada hoje?</string>
     <string name="chat_question_running">Qual o melhor horário para correr hoje?</string>
-    <string name="chat_question_laundry">Posso estender roupa hoje?</string>
+    <string name="chat_question_umbrella">Preciso levar guarda-chuva hoje?</string>
+    <string name="chat_question_laundry">Hoje é um bom dia para lavar e secar roupa?</string>
     <string name="chat_interest_walking">Caminhada</string>
     <string name="chat_interest_skincare">Skincare</string>
     <string name="chat_interest_clothing">Roupas</string>
     <string name="chat_interest_bike">Bicicleta</string>
     <string name="chat_interest_running">Corrida</string>
     <string name="chat_interest_laundry">Lavar roupa</string>
+    <string name="chat_preferences_quick_prompts">Mostrar perguntas rápidas</string>
+    <string name="chat_preferences_text_size">Tamanho da letra</string>
+    <string name="chat_text_size_small">Pequena</string>
+    <string name="chat_text_size_medium">Média</string>
+    <string name="chat_text_size_large">Grande</string>
+    <string name="chat_clear_history">Apagar conversa</string>
 
     <!-- Chip do cabeçalho e destaque do resumo -->
     <string name="chat_period_morning">Manhã</string>
@@ -268,13 +277,6 @@
     <string name="chat_reading_title">Idioma e leitura</string>
     <string name="chat_language_title">Idioma</string>
     <string name="chat_language_subtitle">Interface e respostas da IA</string>
-    <string name="chat_language_pt">Português (BR)</string>
-    <string name="chat_language_es">Español</string>
-    <string name="chat_language_en">English</string>
-    <string name="chat_text_size_title">Tamanho da letra</string>
-    <string name="chat_size_small">Pequeno</string>
-    <string name="chat_size_default">Padrão</string>
-    <string name="chat_size_large">Grande</string>
     <string name="chat_save_preferences">Salvar preferências</string>
 
     <!-- Chave da API -->
@@ -292,4 +294,31 @@
 
     <!-- Configurações -->
     <string name="settings_title">Configurações</string>
+    <string name="settings_subtitle">Idioma, unidade e informações do app</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_unit">Unidade de temperatura</string>
+    <string name="settings_unit_celsius">Celsius (°C)</string>
+    <string name="settings_unit_fahrenheit">Fahrenheit (°F)</string>
+    <string name="settings_save">Salvar</string>
+    <string name="settings_cancel">Cancelar</string>
+    <!-- Cada idioma no próprio idioma: iguais em todas as traduções. -->
+    <string name="language_portuguese" translatable="false">Português (Brasil)</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_spanish" translatable="false">Español</string>
+
+    <!-- Configurações: Sobre o app -->
+    <string name="settings_about">Sobre o app</string>
+    <string name="settings_about_expand">Mostrar informações sobre o app</string>
+    <string name="settings_about_collapse">Ocultar informações sobre o app</string>
+    <string name="settings_about_description">O Nori Weather transforma a previsão do tempo em decisões para o dia a dia: o que vestir, quando levar guarda-chuva e qual o melhor horário para sair, correr ou pedalar. O app combina dados meteorológicos abertos, medições de estações próximas e um assistente com inteligência artificial que continua funcionando offline, com dicas calculadas por regras.</string>
+    <string name="settings_about_team_title">Equipe</string>
+    <string name="settings_about_team_name" translatable="false">The Bug Busters 👻</string>
+    <string name="settings_about_credits_title">Créditos</string>
+    <string name="settings_credit_weather"><![CDATA[Dados meteorológicos: <a href="https://open-meteo.com/">Open-Meteo</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.]]></string>
+    <string name="settings_credit_stations"><![CDATA[Medições das estações: boletins METAR do <a href="https://aviationweather.gov/">Aviation Weather Center</a> (NOAA, governo dos EUA), em domínio público.]]></string>
+    <string name="settings_credit_icons"><![CDATA[Ícones: <a href="https://fonts.google.com/icons">Material Symbols</a>, do Google, licença Apache 2.0.]]></string>
+    <string name="settings_credit_animated_icons"><![CDATA[Ícones de clima animados: <a href="https://github.com/basmilius/weather-icons">Meteocons</a>, de Bas Milius, licença MIT (texto da licença incluído no app).]]></string>
+    <string name="settings_credit_font"><![CDATA[Fonte: <a href="https://fonts.google.com/specimen/Poppins">Poppins</a>, licença SIL Open Font License 1.1.]]></string>
+    <string name="settings_about_hackathon"><![CDATA[Projeto desenvolvido para o Hackathon 2026 da <a href="https://github.com/Escola-Nova-Era">Escola Nova Era Tech</a>.]]></string>
+    <string name="settings_about_version">Versão %1$s</string>
 </resources>

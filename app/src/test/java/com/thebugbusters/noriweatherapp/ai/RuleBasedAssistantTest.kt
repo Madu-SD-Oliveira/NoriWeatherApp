@@ -1,5 +1,7 @@
 package com.thebugbusters.noriweatherapp.ai
 
+import com.thebugbusters.noriweatherapp.domain.model.AppLanguage
+import com.thebugbusters.noriweatherapp.domain.model.TemperatureUnit
 import kotlinx.coroutines.flow.single
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -52,6 +54,27 @@ class RuleBasedAssistantTest {
     @Test
     fun `pergunta generica recebe o resumo`() = runTest {
         assertTrue(ask("Como está agora?").startsWith("Agora em São Paulo: 18°"))
+    }
+
+    @Test
+    fun `responde no idioma e na unidade do app`() = runTest {
+        val english = AiPreferences(emptySet(), AppLanguage.ENGLISH, TemperatureUnit.FAHRENHEIT)
+        val reply = assistant.chat(listOf(ChatMessage(1L, ChatRole.USER, "How is it now?", 0L)), context, english)
+            .single().text
+
+        // 18 °C = 64 °F; a condição também sai traduzida.
+        assertTrue(reply.startsWith("Right now in São Paulo: 64°F"))
+        assertTrue(reply.contains("cloudy"))
+    }
+
+    @Test
+    fun `entende a pergunta em espanhol`() = runTest {
+        val spanish = AiPreferences(emptySet(), AppLanguage.SPANISH)
+        val reply = assistant.chat(listOf(ChatMessage(1L, ChatRole.USER, "¿Necesito paraguas?", 0L)), context, spanish)
+            .single().text
+
+        assertTrue(reply.contains("17:00"))
+        assertTrue(reply.contains("paraguas"))
     }
 
     @Test

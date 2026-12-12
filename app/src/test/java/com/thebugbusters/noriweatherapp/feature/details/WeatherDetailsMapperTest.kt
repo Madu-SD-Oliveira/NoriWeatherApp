@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.details
 
+import com.thebugbusters.noriweatherapp.core.common.TemperatureArg
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.common.uiText
 import com.thebugbusters.noriweatherapp.domain.model.AirQuality
@@ -27,7 +28,7 @@ class WeatherDetailsMapperTest {
         assertEquals(18, state.temperature)
         val (humidity, wind, pressure, visibility) = state.metrics
         assertEquals(uiText(R.string.details_percent, 78), humidity.value)
-        assertEquals(listOf(uiText(R.string.details_dew_point, 14)), humidity.supporting)
+        assertEquals(listOf(uiText(R.string.details_dew_point, TemperatureArg(14))), humidity.supporting)
         assertEquals(
             listOf(uiText(R.string.direction_southeast), uiText(R.string.details_gusts, 32)),
             wind.supporting,

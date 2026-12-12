@@ -1,5 +1,7 @@
 package com.thebugbusters.noriweatherapp.data.fake
 
+import com.thebugbusters.noriweatherapp.ai.ChatMessage
+import com.thebugbusters.noriweatherapp.ai.ChatRole
 import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.domain.model.AiInterest
 import com.thebugbusters.noriweatherapp.domain.model.AirQuality
@@ -15,6 +17,8 @@ import com.thebugbusters.noriweatherapp.domain.model.TextSize
 import com.thebugbusters.noriweatherapp.domain.model.UserPreferences
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
+import com.thebugbusters.noriweatherapp.domain.repository.ApiKeyRepository
+import com.thebugbusters.noriweatherapp.domain.repository.ChatHistoryRepository
 import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
 import com.thebugbusters.noriweatherapp.domain.repository.GeocodingRepository
 import com.thebugbusters.noriweatherapp.domain.repository.LocationRepository
@@ -184,4 +188,35 @@ class FakeSettingsRepository(initial: UserPreferences = UserPreferences()) : Set
     override suspend fun setAiInterests(interests: Set<AiInterest>) = state.update { it.copy(aiInterests = interests) }
 
     override suspend fun setTheme(theme: AppTheme) = state.update { it.copy(theme = theme) }
+
+    override suspend fun setShowQuickPrompts(show: Boolean) = state.update { it.copy(showQuickPrompts = show) }
+}
+
+/** Histórico do chat em memória para previews e testes. */
+class FakeChatHistoryRepository(initial: List<ChatMessage> = emptyList()) : ChatHistoryRepository {
+    private val messages = MutableStateFlow(initial)
+    private var lastId = initial.maxOfOrNull { it.id } ?: 0L
+
+    override fun observeMessages(): Flow<List<ChatMessage>> = messages.asStateFlow()
+
+    override suspend fun add(role: ChatRole, text: String): ChatMessage {
+        val message = ChatMessage(++lastId, role, text, System.currentTimeMillis())
+        messages.update { it + message }
+        return message
+    }
+
+    override suspend fun clear() = messages.update { emptyList() }
+}
+
+/** Chave do Gemini em memória, para testes e previews. */
+class FakeApiKeyRepository(private var key: String? = null) : ApiKeyRepository {
+    override suspend fun get(): String? = key
+
+    override suspend fun save(key: String) {
+        this.key = key
+    }
+
+    override suspend fun delete() {
+        key = null
+    }
 }

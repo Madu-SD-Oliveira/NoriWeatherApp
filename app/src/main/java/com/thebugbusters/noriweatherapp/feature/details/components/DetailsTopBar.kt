@@ -1,5 +1,7 @@
 package com.thebugbusters.noriweatherapp.feature.details.components
 
+import com.thebugbusters.noriweatherapp.core.designsystem.text.temperatureUnitSymbol
+import com.thebugbusters.noriweatherapp.core.designsystem.text.inDisplayUnit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -67,7 +69,7 @@ fun DetailsTopBar(
         }
         if (temperature != null) {
             Text(
-                text = stringResource(R.string.details_temperature, temperature),
+                text = stringResource(R.string.details_temperature, temperature.inDisplayUnit(), temperatureUnitSymbol()),
                 style = MaterialTheme.typography.titleLarge.tabular(),
                 color = MaterialTheme.colorScheme.primary,
             )

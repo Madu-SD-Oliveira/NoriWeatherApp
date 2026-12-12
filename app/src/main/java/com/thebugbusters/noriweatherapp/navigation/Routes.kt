@@ -48,9 +48,6 @@ sealed interface WeatherRoute {
 
         fun toCity() = City(cityId, name, region, country, latitude, longitude, timezone)
     }
-
-    @Serializable
-    data object Settings : WeatherRoute
 }
 
 data class TopLevelDestination(

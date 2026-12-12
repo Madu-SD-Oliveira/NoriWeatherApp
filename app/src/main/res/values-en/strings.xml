@@ -1,0 +1,305 @@
+<resources>
+    <!-- Navigation -->
+    <string name="nav_weather">Weather</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_ai_chat">AI Chat</string>
+
+    <!-- Home: top -->
+    <string name="home_location_description">Current location: %1$s, %2$s</string>
+    <string name="home_switch_to_dark">Turn on dark theme</string>
+    <string name="home_switch_to_light">Turn on light theme</string>
+    <string name="home_open_settings">Open settings</string>
+
+    <string name="period_morning">Morning</string>
+    <string name="period_afternoon">Afternoon</string>
+    <string name="period_night">Night</string>
+
+    <string name="temperature_value">%1$d°</string>
+    <string name="home_current_temperature_description">Current temperature: %1$d degrees</string>
+    <string name="home_forecast_temperature_description">Forecast temperature at %1$d:00: %2$d degrees</string>
+    <string name="home_forecast_at">At %1$d:00 · %2$s</string>
+    <string name="home_feels_like">Feels like %1$d°</string>
+    <string name="home_max">High %1$d°</string>
+    <string name="home_min">Low %1$d°</string>
+    <string name="home_see_details">See details</string>
+
+    <!-- Home: tips -->
+    <string name="advice_clothing">Clothing</string>
+    <string name="advice_outing">Outing</string>
+    <string name="advice_wind_uv">Wind &amp; UV</string>
+    <string name="advice_ai_label">AI</string>
+    <string name="advice_clothing_rain_title">Bring an umbrella and a light raincoat</string>
+    <string name="advice_clothing_rain_now_description">%1$d%% chance of rain right now.</string>
+    <string name="advice_clothing_rain_at_description">%1$d%% chance of rain from %2$d:00.</string>
+    <string name="advice_clothing_raining_title">Bring an umbrella and a jacket</string>
+    <string name="advice_clothing_raining_description">It is raining right now. Stay covered.</string>
+    <string name="advice_clothing_cold_title">Wear warm layers</string>
+    <string name="advice_clothing_cold_description">A temperature of %1$d° calls for warm clothes today.</string>
+    <string name="advice_clothing_hot_title">Light clothes and sunscreen</string>
+    <string name="advice_clothing_hot_description">Hot day at %1$d°. Choose light fabrics and stay hydrated.</string>
+    <string name="advice_clothing_mild_title">Comfortable clothes</string>
+    <string name="advice_clothing_mild_description">Pleasant temperature of %1$d°. Good for a walk.</string>
+    <string name="advice_outing_wait_title">Wait for the rain to pass</string>
+    <string name="advice_outing_wait_dry_at_description">Dry weather expected from %1$d:00.</string>
+    <string name="advice_outing_wait_no_dry_description">Rain expected in the next few hours. Prefer covered places.</string>
+    <string name="advice_outing_leave_before_title">Head out before %1$d:00</string>
+    <string name="advice_outing_leave_before_description">Make the most of the dry window until %1$d:00.</string>
+    <string name="advice_outing_no_rain_title">Great day for outdoor activities</string>
+    <string name="advice_outing_no_rain_description">No rain expected in the next few hours.</string>
+    <string name="advice_wind_uv_title">UV index %1$d, wind at %2$d km/h</string>
+    <string name="advice_wind_uv_high_description">High UV! Wear sunscreen and sunglasses during peak hours.</string>
+    <string name="advice_wind_uv_ok_description">Wind and UV radiation at comfortable levels for outdoor activities.</string>
+
+    <!-- Home: update -->
+    <plurals name="updated_minutes_ago">
+        <item quantity="one">Updated %d min ago</item>
+        <item quantity="other">Updated %d min ago</item>
+    </plurals>
+    <plurals name="refresh_failed_minutes_ago">
+        <item quantity="one">Couldn\'t update · data from %d min ago</item>
+        <item quantity="other">Couldn\'t update · data from %d min ago</item>
+    </plurals>
+
+    <!-- Home: dry window -->
+    <string name="dry_window_title">Dry window</string>
+    <string name="dry_window_no_data">No data</string>
+    <string name="dry_window_no_rain">No rain expected</string>
+    <string name="dry_window_rain_all">Rain in the next few hours</string>
+    <string name="dry_window_dry_from">Dry from %1$d:00</string>
+    <string name="dry_window_best_until">Best until %1$d:00</string>
+    <string name="dry_window_marker_dry">Dry weather</string>
+    <string name="dry_window_marker_now_rain">Now Rain %1$d%%</string>
+    <string name="dry_window_marker_dry_at">%1$d:00 Dry</string>
+    <string name="dry_window_marker_rain_at">%1$d:00 Rain %2$d%%</string>
+
+    <!-- Home: next hours -->
+    <string name="hourly_title">Next hours</string>
+    <string name="hourly_summary">%1$s · %2$d° · %3$s</string>
+
+    <!-- Home: week -->
+    <string name="weekly_title">Week</string>
+    <string name="rain_chance">%1$d%%</string>
+    <string name="weekly_row_description">%1$s: %2$s, rain %3$d%%, low %4$d°, high %5$d°</string>
+
+    <!-- Weather details -->
+    <string name="details_title">Weather details</string>
+    <string name="details_subtitle">%1$s • Today, %2$s</string>
+    <string name="details_temperature">%1$d%2$s</string>
+    <string name="details_back">Back</string>
+    <string name="details_unavailable">—</string>
+    <string name="details_humidity">Relative humidity</string>
+    <string name="details_percent">%1$d%%</string>
+    <string name="details_dew_point">Dew point %1$d°</string>
+    <string name="details_wind">Wind and gusts</string>
+    <string name="details_speed_kmh">%1$d km/h</string>
+    <string name="details_gusts">Gusts %1$d km/h</string>
+    <string name="details_pressure">Atmospheric pressure</string>
+    <string name="details_pressure_hpa">%1$d hPa</string>
+    <string name="details_visibility">Visibility</string>
+    <string name="details_distance_km">%1$d km</string>
+    <string name="details_distance_km_decimal">%1$.1f km</string>
+    <string name="details_air_quality">Air quality</string>
+    <string name="details_aqi_value">%1$s (US AQI %2$d)</string>
+    <string name="details_sunrise">Sunrise</string>
+    <string name="details_sunset">Sunset</string>
+    <string name="direction_north">North</string>
+    <string name="direction_northeast">Northeast</string>
+    <string name="direction_east">East</string>
+    <string name="direction_southeast">Southeast</string>
+    <string name="direction_south">South</string>
+    <string name="direction_southwest">Southwest</string>
+    <string name="direction_west">West</string>
+    <string name="direction_northwest">Northwest</string>
+    <string name="pressure_rising">Rising</string>
+    <string name="pressure_rising_slightly">Rising slightly</string>
+    <string name="pressure_steady">Steady</string>
+    <string name="pressure_falling_slightly">Falling slightly</string>
+    <string name="pressure_falling">Falling</string>
+    <string name="visibility_excellent">Excellent visibility</string>
+    <string name="visibility_good">Good visibility</string>
+    <string name="visibility_light_fog">Light fog</string>
+    <string name="visibility_dense_fog">Dense fog</string>
+    <string name="aqi_good">Good</string>
+    <string name="aqi_moderate">Moderate</string>
+    <string name="aqi_unhealthy_sensitive">Unhealthy for sensitive groups</string>
+    <string name="aqi_unhealthy">Unhealthy</string>
+    <string name="aqi_very_unhealthy">Very unhealthy</string>
+    <string name="aqi_hazardous">Hazardous</string>
+    <string name="aqi_good_advice">Clean air for outdoor walks and runs.</string>
+    <string name="aqi_moderate_advice">Acceptable air. Sensitive people should avoid prolonged exertion.</string>
+    <string name="aqi_unhealthy_sensitive_advice">Children, older adults and people with asthma should reduce outdoor activities.</string>
+    <string name="aqi_unhealthy_advice">Avoid prolonged exertion outdoors.</string>
+    <string name="aqi_very_unhealthy_advice">Avoid outdoor activities and keep windows closed.</string>
+    <string name="aqi_hazardous_advice">Stay indoors whenever possible.</string>
+
+    <!-- Conditions -->
+    <string name="condition_sunny">Sunny</string>
+    <string name="condition_partly_cloudy">Partly cloudy</string>
+    <string name="condition_cloudy">Cloudy</string>
+    <string name="condition_rain">Rain</string>
+    <string name="condition_storm">Thunderstorm</string>
+
+    <!-- General states -->
+    <string name="loading">Loading</string>
+    <string name="action_retry">Try again</string>
+    <string name="error_no_internet">No connection. Check your internet and try again.</string>
+    <string name="error_timeout">The response took too long. Try again.</string>
+    <string name="error_not_found">We couldn\'t find this data.</string>
+    <string name="error_server">The weather service is having problems. Try again in a few minutes.</string>
+    <string name="error_unknown">Something went wrong. Try again.</string>
+
+    <!-- Home: labels built from data -->
+    <string name="home_rain_at">Rain at %1$d:00</string>
+    <string name="hourly_now">Now</string>
+    <string name="hour_short">%1$d:00</string>
+    <string name="day_today">Today</string>
+    <string name="day_tomorrow">Tomorrow</string>
+    <string-array name="weekday_names">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+
+    <!-- Search -->
+    <string name="search_no_results">No city found with that name.</string>
+    <string name="search_no_filter_results">No city with this weather right now.</string>
+    <string name="favorite_add">Save %1$s to favorites</string>
+    <string name="favorite_remove">Remove %1$s from favorites</string>
+    <string name="search_title">Explore cities</string>
+    <string name="search_subtitle">Live weather by region and time</string>
+    <string name="search_hint">Search city or state…</string>
+    <string name="search_clear_cd">Clear search</string>
+    <string name="search_filters_cd">Filter cities</string>
+    <string name="search_filters_title">Filter by weather</string>
+    <string name="search_filter_current_location">Current location</string>
+    <string name="search_location_permission_denied">Allow location access to see the weather where you are.</string>
+    <string name="search_location_unavailable">We couldn\'t find your city. Check that location is turned on.</string>
+    <string name="search_summary_raining">Raining now</string>
+    <string name="search_summary_storm">Thunderstorm now</string>
+    <string name="search_summary_rain_now">Rain expected now</string>
+    <string name="search_summary_rain_at">Rain at %1$d:00</string>
+    <string name="search_summary_clear">Clear sky</string>
+    <string name="search_summary_partly_cloudy">Partly cloudy</string>
+    <string name="search_summary_cloudy">Cloudy</string>
+    <string name="search_summary_fog">Fog</string>
+    <string name="search_summary_snow">Snow</string>
+    <string name="search_filter_all">All</string>
+    <string name="search_filter_sunny">Sun</string>
+    <string name="search_filter_rain">Rain</string>
+    <string name="search_filter_cloudy">Cloudy</string>
+
+    <!-- Favorites -->
+    <string name="favorites_empty">You haven\'t saved any cities yet.</string>
+    <string name="favorites_empty_action">Search city</string>
+    <string name="favorites_refresh_failed">Couldn\'t update. Pull the list to try again.</string>
+    <plurals name="favorites_subtitle">
+        <item quantity="one">%d city • Live weather and time</item>
+        <item quantity="other">%d cities • Live weather and time</item>
+    </plurals>
+    <string name="favorites_add">Add city</string>
+    <string name="favorite_open">See the weather for this city</string>
+    <string name="favorite_row_description">%1$s: %2$d degrees, %3$s</string>
+    <string name="favorite_removed">%1$s removed from favorites</string>
+    <string name="action_undo">Undo</string>
+    <string name="favorite_swipe_remove">Remove</string>
+    <string name="favorite_tip_raining_now">Raining now • Take an umbrella</string>
+    <string name="favorite_tip_rain_likely_now">Rain expected now • Take an umbrella</string>
+    <string name="favorite_tip_rain_at">Rain at %1$d:00 • Take an umbrella</string>
+    <string name="favorite_tip_cold">Cold • Warm coat</string>
+    <string name="favorite_tip_cool">Cool • Light jacket</string>
+    <string name="favorite_tip_pleasant">Pleasant • Light clothes</string>
+    <string name="favorite_tip_hot">Very hot • SPF 50 sunscreen</string>
+    <string name="favorite_row_loading_description">%1$s: loading the forecast</string>
+
+    <!-- Chat -->
+    <string name="chat_title">AI Weather Chat</string>
+    <string name="chat_preferences">Chat preferences</string>
+    <string name="chat_active_preferences">Active preferences: %1$s</string>
+    <string name="chat_no_preferences">No active preferences</string>
+    <string name="chat_summary_title">Today\'s smart summary</string>
+    <string name="chat_welcome_title">Your weather assistant</string>
+    <string name="chat_empty">Ask about the weather: what to wear, whether to take an umbrella, the best time to go out.</string>
+    <string name="chat_input_hint">Ask about clothes, routine or timing</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_save">Save</string>
+    <string name="chat_cancel">Cancel</string>
+    <string name="chat_responding">Responding…</string>
+    <string name="chat_prompt_clothing">What to wear?</string>
+    <string name="chat_prompt_skincare">Skincare today</string>
+    <string name="chat_prompt_bike">Bike today?</string>
+    <string name="chat_prompt_umbrella">Umbrella?</string>
+    <string name="chat_prompt_laundry">Laundry day?</string>
+    <string name="chat_question_clothing">What should I wear today?</string>
+    <string name="chat_question_skincare">How should I take care of my skin today?</string>
+    <string name="chat_question_bike">What is the best time to ride a bike today?</string>
+    <string name="chat_question_umbrella">Do I need to take an umbrella today?</string>
+    <string name="chat_question_laundry">Is today a good day to wash and dry laundry?</string>
+    <string name="chat_interest_walking">Walking</string>
+    <string name="chat_interest_skincare">Skincare</string>
+    <string name="chat_interest_clothing">Clothing</string>
+    <string name="chat_interest_bike">Cycling</string>
+    <string name="chat_interest_running">Running</string>
+    <string name="chat_interest_laundry">Laundry</string>
+    <string name="chat_preferences_quick_prompts">Show quick questions</string>
+    <string name="chat_preferences_text_size">Text size</string>
+    <string name="chat_text_size_small">Small</string>
+    <string name="chat_text_size_medium">Medium</string>
+    <string name="chat_text_size_large">Large</string>
+    <string name="chat_clear_history">Delete conversation</string>
+    <string name="chat_prompt_walking">Walking</string>
+    <string name="chat_prompt_running">Running</string>
+    <string name="chat_question_walking">Can I go for a walk today?</string>
+    <string name="chat_question_running">What is the best time to run today?</string>
+    <string name="chat_period_morning">Morning</string>
+    <string name="chat_period_afternoon">Afternoon</string>
+    <string name="chat_period_night">Night</string>
+    <string name="chat_highlight_rain">Rain at %1$s</string>
+    <string name="chat_prefs_subtitle">Routine, language and AI key</string>
+    <string name="chat_focus_title">AI Chat focus</string>
+    <string name="chat_focus_desc">Choose what guides your daily recommendations.</string>
+    <string name="chat_reading_title">Language and reading</string>
+    <string name="chat_language_title">Language</string>
+    <string name="chat_language_subtitle">Interface and AI answers</string>
+    <string name="chat_save_preferences">Save preferences</string>
+    <string name="chat_api_title">Gemini API key</string>
+    <string name="chat_api_description">The key is stored only on this device and is used to generate the chat answers.</string>
+    <string name="chat_api_label">API key</string>
+    <string name="chat_api_show">Show</string>
+    <string name="chat_api_hide">Hide</string>
+    <string name="chat_api_test">Test connection</string>
+    <string name="chat_api_delete">Remove key</string>
+    <string name="chat_api_testing">Testing connection…</string>
+    <string name="chat_api_connected">Connection working.</string>
+    <string name="chat_api_failed">Could not connect. Check the key and your internet connection.</string>
+    <string name="chat_api_saved">Key saved on this device.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Language, units and app info</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_unit">Temperature unit</string>
+    <string name="settings_unit_celsius">Celsius (°C)</string>
+    <string name="settings_unit_fahrenheit">Fahrenheit (°F)</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_cancel">Cancel</string>
+
+    <!-- Settings: About the app -->
+    <string name="settings_about">About the app</string>
+    <string name="settings_about_expand">Show information about the app</string>
+    <string name="settings_about_collapse">Hide information about the app</string>
+    <string name="settings_about_description">Nori Weather turns the forecast into everyday decisions: what to wear, when to take an umbrella and the best time to go out, run or ride. The app combines open weather data, readings from nearby stations and an AI assistant that keeps working offline, with tips calculated by rules.</string>
+    <string name="settings_about_team_title">Team</string>
+    <string name="settings_about_credits_title">Credits</string>
+    <string name="settings_credit_weather"><![CDATA[Weather data: <a href="https://open-meteo.com/">Open-Meteo</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.]]></string>
+    <string name="settings_credit_stations"><![CDATA[Station readings: METAR reports from the <a href="https://aviationweather.gov/">Aviation Weather Center</a> (NOAA, U.S. government), in the public domain.]]></string>
+    <string name="settings_credit_icons"><![CDATA[Icons: <a href="https://fonts.google.com/icons">Material Symbols</a> by Google, licensed under Apache 2.0.]]></string>
+    <string name="settings_credit_animated_icons"><![CDATA[Animated weather icons: <a href="https://github.com/basmilius/weather-icons">Meteocons</a> by Bas Milius, licensed under MIT (license text included in the app).]]></string>
+    <string name="settings_credit_font"><![CDATA[Font: <a href="https://fonts.google.com/specimen/Poppins">Poppins</a>, licensed under the SIL Open Font License 1.1.]]></string>
+    <string name="settings_about_hackathon"><![CDATA[Project built for the 2026 Hackathon of <a href="https://github.com/Escola-Nova-Era">Escola Nova Era Tech</a>.]]></string>
+    <string name="settings_about_version">Version %1$s</string>
+</resources>

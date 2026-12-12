@@ -7,23 +7,24 @@ import com.thebugbusters.noriweatherapp.ai.AiPreferences
 import com.thebugbusters.noriweatherapp.ai.ChatMessage
 import com.thebugbusters.noriweatherapp.ai.ChatRole
 import com.thebugbusters.noriweatherapp.ai.WeatherContextBuilder
-import com.thebugbusters.noriweatherapp.ai.gemini.AndroidAppIdentity
-import com.thebugbusters.noriweatherapp.auth.SessionManager
 import com.thebugbusters.noriweatherapp.core.common.DataResult
 import com.thebugbusters.noriweatherapp.core.common.ErrorType
 import com.thebugbusters.noriweatherapp.core.common.UiState
-import com.thebugbusters.noriweatherapp.data.local.dao.ApiKeyDao
-import com.thebugbusters.noriweatherapp.data.local.entity.ApiKeyEntity
 import com.thebugbusters.noriweatherapp.domain.city.ActiveCityResolver
 import com.thebugbusters.noriweatherapp.domain.model.AiInterest
+import com.thebugbusters.noriweatherapp.domain.model.AppLanguage
 import com.thebugbusters.noriweatherapp.domain.model.TextSize
 import com.thebugbusters.noriweatherapp.domain.model.UserPreferences
+import com.thebugbusters.noriweatherapp.domain.repository.ApiKeyRepository
+import com.thebugbusters.noriweatherapp.domain.repository.ApiKeyValidator
+import com.thebugbusters.noriweatherapp.domain.repository.ChatHistoryRepository
 import com.thebugbusters.noriweatherapp.domain.repository.SettingsRepository
 import com.thebugbusters.noriweatherapp.domain.repository.WeatherRepository
 import com.thebugbusters.noriweatherapp.domain.rules.RAIN_LIKELY_PROBABILITY
 import com.thebugbusters.noriweatherapp.domain.rules.UnitConverter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,9 +37,21 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import okhttp3.OkHttpClient
+
+/**
+ * O que o diálogo de configurações do chat edita (a chave da API tem ações próprias).
+ * [language] é o mesmo idioma das configurações gerais: muda o app inteiro e as respostas da IA.
+ */
+data class ChatSettings(
+    val interests: Set<AiInterest>,
+    val showQuickPrompts: Boolean,
+    val textSize: TextSize,
+    val language: AppLanguage = AppLanguage.PORTUGUESE,
+)
+
+/** Situação do teste/salvamento da chave do Gemini, mostrada no diálogo. */
+enum class ApiKeyStatus { IDLE, TESTING, CONNECTED, FAILED, SAVED }
 
 class ChatViewModel(
     private val assistant: AiAssistant,
@@ -46,15 +59,13 @@ class ChatViewModel(
     private val settingsRepository: SettingsRepository,
     private val contextBuilder: WeatherContextBuilder,
     private val activeCityResolver: ActiveCityResolver,
-    private val apiKeyDao: ApiKeyDao,
-    private val sessionManager: SessionManager,
-    private val appIdentity: AndroidAppIdentity,
-    val okHttpClient: OkHttpClient,
+    private val chatHistory: ChatHistoryRepository,
+    private val apiKeys: ApiKeyRepository,
+    private val apiKeyValidator: ApiKeyValidator,
 ) : ViewModel() {
 
-    val appHeaders: Map<String, String> get() = appIdentity.headers
-
-    private val messages = MutableStateFlow<List<ChatMessage>>(emptyList())
+    /** Resposta que está chegando em streaming; só vai para o banco quando termina. */
+    private val streamingReply = MutableStateFlow<ChatMessage?>(null)
 
     private val responding = MutableStateFlow(false)
     val isResponding: StateFlow<Boolean> = responding.asStateFlow()
@@ -62,26 +73,35 @@ class ChatViewModel(
     private val failure = MutableStateFlow<ErrorType?>(null)
     val lastError: StateFlow<ErrorType?> = failure.asStateFlow()
 
-    val uiState: StateFlow<UiState<List<ChatMessage>>> = messages
+    /** Histórico salvo (tabela `chat_message`) mais a resposta em andamento. */
+    val uiState: StateFlow<UiState<List<ChatMessage>>> = chatHistory.observeMessages()
+        .combine(streamingReply) { saved, streaming ->
+            // A resposta já salva pode chegar do Room antes de a bolha temporária sair: sem duplicar.
+            val alreadySaved = saved.lastOrNull()?.let { it.role == ChatRole.ASSISTANT && it.text == streaming?.text } == true
+            if (streaming == null || alreadySaved) saved else saved + streaming
+        }
         .map { if (it.isEmpty()) UiState.Empty else UiState.Success(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UiState.Empty)
 
-    val userPreferences: StateFlow<UserPreferences> = settingsRepository.preferences
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UserPreferences())
-
-    val interests: StateFlow<Set<AiInterest>?> = settingsRepository.preferences
-        .map { it.aiInterests }
+    /** `null` até o DataStore responder. */
+    val settings: StateFlow<ChatSettings?> = settingsRepository.preferences
+        .map { ChatSettings(it.aiInterests, it.showQuickPrompts, it.textSize, it.language) }
+        .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     private val _apiKey = MutableStateFlow<String?>(null)
+
+    /** Chave do Gemini salva pela pessoa neste aparelho (`null` = nenhuma). */
     val apiKey: StateFlow<String?> = _apiKey.asStateFlow()
+
+    private val _apiKeyStatus = MutableStateFlow(ApiKeyStatus.IDLE)
+    val apiKeyStatus: StateFlow<ApiKeyStatus> = _apiKeyStatus.asStateFlow()
+
+    private var apiKeyJob: Job? = null
 
     init {
         viewModelScope.launch {
-            try {
-                val owner = sessionManager.currentOwnerId()
-                _apiKey.value = apiKeyDao.getKey(owner)
-            } catch (_: Exception) {}
+            _apiKey.value = runCatchingNonCancel { apiKeys.get() }
         }
     }
 
@@ -93,20 +113,19 @@ class ChatViewModel(
                 .map { (it as? DataResult.Success)?.data }
                 .onStart { emit(null) }
         }
-        .combine(
-            settingsRepository.preferences
-                .map { Triple(it.unit, it.aiInterests, it.languageTag) }
-                .distinctUntilChanged(),
-        ) { weather, prefs -> weather?.let { it to prefs } }
+        .combine(settingsRepository.preferences.map { it.unit to it.toAiPreferences() }.distinctUntilChanged()) { weather, prefs ->
+            weather?.let { it to prefs }
+        }
+        // Trocar a chave pode trocar a fonte do resumo (regras ↔ Gemini): refaz o resumo.
         .combine(_apiKey.map { !it.isNullOrBlank() }.distinctUntilChanged()) { data, _ -> data }
         .mapLatest { data ->
             if (data == null) return@mapLatest null
             val (weather, prefs) = data
-            val (unit, activeInterests, languageTag) = prefs
+            val (unit, aiPreferences) = prefs
             val ctx = contextBuilder.build(weather)
-            val tips = assistant.dailyTips(ctx, AiPreferences(activeInterests, languageTag)).getOrNull()
+            val tips = assistant.dailyTips(ctx, aiPreferences).getOrNull()
             val temperature = UnitConverter.formatTemperature(weather.current.temperature, unit)
-            val hour = Regex("(\\d{1,2}):\\d{2}").find(ctx.localTime)?.groupValues?.get(1)?.toIntOrNull()
+            val hour = HOUR_PATTERN.find(ctx.localTime)?.groupValues?.get(1)?.toIntOrNull()
             ChatOverview(
                 location = "${weather.city.name}, $temperature",
                 summary = tips?.let { (listOf(it.summary) + it.tips.take(1)).joinToString(" ") },
@@ -119,10 +138,16 @@ class ChatViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
-    fun updateInterests(interests: Set<AiInterest>) {
+    fun updateSettings(settings: ChatSettings) {
         viewModelScope.launch {
             try {
-                settingsRepository.setAiInterests(interests)
+                settingsRepository.setAiInterests(settings.interests)
+                settingsRepository.setShowQuickPrompts(settings.showQuickPrompts)
+                settingsRepository.setTextSize(settings.textSize)
+                // Por último: trocar o idioma recria a Activity.
+                if (settingsRepository.preferences.first().language != settings.language) {
+                    settingsRepository.setLanguage(settings.language.tag)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -131,26 +156,26 @@ class ChatViewModel(
         }
     }
 
-    fun updateSettings(interests: Set<AiInterest>, textSize: TextSize, languageTag: String) {
-        viewModelScope.launch {
-            try {
-                settingsRepository.setAiInterests(interests)
-                settingsRepository.setTextSize(textSize)
-                settingsRepository.setLanguage(languageTag)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                failure.value = ErrorType.Unknown
-            }
+    /** Testa a chave sem salvar. */
+    fun testApiKey(key: String) {
+        val trimmed = key.trim()
+        if (trimmed.isEmpty()) return
+        runApiKeyAction {
+            _apiKeyStatus.value = ApiKeyStatus.TESTING
+            val ok = runCatchingNonCancel { apiKeyValidator.isValid(trimmed) } == true
+            _apiKeyStatus.value = if (ok) ApiKeyStatus.CONNECTED else ApiKeyStatus.FAILED
         }
     }
 
+    /** Salva a chave neste aparelho; o Gemini passa a usá-la na próxima pergunta. */
     fun saveApiKey(key: String) {
-        viewModelScope.launch {
+        val trimmed = key.trim()
+        if (trimmed.isEmpty() || trimmed == _apiKey.value) return
+        runApiKeyAction {
             try {
-                val owner = sessionManager.currentOwnerId()
-                apiKeyDao.upsert(ApiKeyEntity(owner, key))
-                _apiKey.value = key
+                apiKeys.save(trimmed)
+                _apiKey.value = trimmed
+                _apiKeyStatus.value = ApiKeyStatus.SAVED
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -159,12 +184,33 @@ class ChatViewModel(
         }
     }
 
+    /** Remove a chave salva: o app volta à chave do build ou às regras offline. */
     fun deleteApiKey() {
+        runApiKeyAction {
+            try {
+                apiKeys.delete()
+                _apiKey.value = null
+                _apiKeyStatus.value = ApiKeyStatus.IDLE
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                failure.value = ErrorType.Unknown
+            }
+        }
+    }
+
+    /** Limpa o aviso do teste/salvamento (ao fechar o diálogo ou editar a chave). */
+    fun resetApiKeyStatus() {
+        if (_apiKeyStatus.value != ApiKeyStatus.TESTING) _apiKeyStatus.value = ApiKeyStatus.IDLE
+    }
+
+    /** Apaga o histórico salvo. Ignorado enquanto uma resposta está chegando. */
+    fun clearHistory() {
+        if (responding.value) return
         viewModelScope.launch {
             try {
-                val owner = sessionManager.currentOwnerId()
-                apiKeyDao.delete(owner)
-                _apiKey.value = null
+                chatHistory.clear()
+                failure.value = null
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -177,11 +223,14 @@ class ChatViewModel(
         val question = text.trim().take(MAX_INPUT_LENGTH)
         if (question.isEmpty() || responding.value) return
         failure.value = null
-        messages.update { it + message(ChatRole.USER, question) }
         responding.value = true
 
         viewModelScope.launch {
+            var reply = ""
             try {
+                val saved = chatHistory.add(ChatRole.USER, question)
+                // O histórico enviado inclui a pergunta, mesmo que o Room ainda não a tenha emitido.
+                val history = (uiState.value.messagesOrEmpty().filter { it.id != saved.id } + saved)
                 val city = activeCityResolver.current()
                 val weather = when (val result = weatherRepository.observeWeather(city).first()) {
                     is DataResult.Success -> result
@@ -190,43 +239,58 @@ class ChatViewModel(
                         return@launch
                     }
                 }
-                val settings = settingsRepository.preferences.first()
-                val prefs = AiPreferences(settings.aiInterests, settings.languageTag)
+                val prefs = settingsRepository.preferences.first().toAiPreferences()
                 val context = contextBuilder.build(weather.data)
-                val replyId = nextId()
-                assistant.chat(messages.value, context, prefs).collect { chunk ->
-                    messages.update { current -> current.appendToReply(replyId, chunk.text) }
+                val startedAt = System.currentTimeMillis()
+                assistant.chat(history, context, prefs).collect { chunk ->
+                    reply += chunk.text
+                    if (reply.isNotEmpty()) {
+                        streamingReply.value = ChatMessage(STREAMING_ID, ChatRole.ASSISTANT, reply, startedAt)
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 failure.value = ErrorType.Unknown
             } finally {
+                // Salva o que chegou (inteiro ou até a falha) e troca a bolha temporária pela salva.
+                if (reply.isNotBlank()) {
+                    runCatching { chatHistory.add(ChatRole.ASSISTANT, reply) }
+                }
+                streamingReply.value = null
                 responding.value = false
             }
         }
     }
 
-    private fun List<ChatMessage>.appendToReply(replyId: Long, text: String): List<ChatMessage> {
-        val existing = firstOrNull { it.id == replyId }
-        return if (existing == null) {
-            this + ChatMessage(replyId, ChatRole.ASSISTANT, text, System.currentTimeMillis())
-        } else {
-            map { if (it.id == replyId) it.copy(text = it.text + text) else it }
-        }
+    /** Uma ação de chave por vez: um teste antigo não sobrescreve o resultado de um novo. */
+    private fun runApiKeyAction(block: suspend () -> Unit) {
+        apiKeyJob?.cancel()
+        apiKeyJob = viewModelScope.launch { block() }
     }
 
-    private var lastId = 0L
+    private suspend fun <T> runCatchingNonCancel(block: suspend () -> T): T? = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
 
-    private fun nextId(): Long = ++lastId
+    private fun UiState<List<ChatMessage>>.messagesOrEmpty(): List<ChatMessage> =
+        (this as? UiState.Success)?.data.orEmpty().filter { it.id != STREAMING_ID }
 
-    private fun message(role: ChatRole, text: String) =
-        ChatMessage(nextId(), role, text, System.currentTimeMillis())
+    private fun UserPreferences.toAiPreferences() = AiPreferences(aiInterests, language, unit)
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
 
+        /** Id da bolha em streaming: o Room gera ids positivos, então não colide. */
+        const val STREAMING_ID = -1L
+
         /** Limite de entrada do cliente (seção 11.4). */
         const val MAX_INPUT_LENGTH = 500
+
+        val HOUR_PATTERN = Regex("(\\d{1,2}):\\d{2}")
     }
 }

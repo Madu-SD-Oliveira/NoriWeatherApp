@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.home.components
 
+import com.thebugbusters.noriweatherapp.core.designsystem.text.inDisplayUnit
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -84,8 +85,8 @@ private fun DayRow(
         dayLabel(day),
         stringResource(day.condition.labelRes),
         day.rainChance,
-        day.min,
-        day.max,
+        day.min.inDisplayUnit(),
+        day.max.inDisplayUnit(),
     )
     Row(
         modifier = Modifier
@@ -127,7 +128,7 @@ private fun DayRow(
             }
         }
         Text(
-            text = stringResource(R.string.temperature_value, day.min),
+            text = stringResource(R.string.temperature_value, day.min.inDisplayUnit()),
             style = MaterialTheme.typography.bodyLarge.tabular(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.End,
@@ -145,7 +146,7 @@ private fun DayRow(
                 .padding(horizontal = 12.dp),
         )
         Text(
-            text = stringResource(R.string.temperature_value, day.max),
+            text = stringResource(R.string.temperature_value, day.max.inDisplayUnit()),
             style = MaterialTheme.typography.titleMedium.tabular(),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.End,

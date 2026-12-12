@@ -46,6 +46,7 @@ fun AdviceCard(
     selectedCategory: AdviceCategory,
     onSelectCategory: (AdviceCategory) -> Unit,
     modifier: Modifier = Modifier,
+    isAiAdvice: Boolean = false,
 ) {
     val colors = NoriTheme.colors
     val spacing = NoriTheme.spacing
@@ -75,7 +76,8 @@ fun AdviceCard(
                 )
                 Spacer(Modifier.weight(1f))
                 Spacer(Modifier.width(spacing.gutterSm))
-                Row(
+                // O selo "IA" só aparece quando as dicas vieram do Gemini.
+                if (isAiAdvice) Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {

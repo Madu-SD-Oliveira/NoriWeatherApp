@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.home.components
 
+import com.thebugbusters.noriweatherapp.core.designsystem.text.inDisplayUnit
 import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
@@ -210,10 +211,10 @@ fun CurrentWeatherHero(
             stringResource(
                 R.string.home_forecast_temperature_description,
                 conditions.forecastHour,
-                conditions.temperature,
+                conditions.temperature.inDisplayUnit(),
             )
         } else {
-            stringResource(R.string.home_current_temperature_description, conditions.temperature)
+            stringResource(R.string.home_current_temperature_description, conditions.temperature.inDisplayUnit())
         }
         Row(
             modifier = Modifier
@@ -221,7 +222,7 @@ fun CurrentWeatherHero(
                 .clearAndSetSemantics { contentDescription = temperatureDescription },
         ) {
             Text(
-                text = conditions.temperature.toString(),
+                text = conditions.temperature.inDisplayUnit().toString(),
                 style = HeroTemperatureStyle,
                 color = content.onGradient,
             )
@@ -240,12 +241,12 @@ fun CurrentWeatherHero(
             val style = MaterialTheme.typography.bodyMedium.tabular()
             val color = content.onGradientMuted
             conditions.feelsLike?.let {
-                Text(stringResource(R.string.home_feels_like, it), style = style, color = color)
+                Text(stringResource(R.string.home_feels_like, it.inDisplayUnit()), style = style, color = color)
                 DotSeparator()
             }
-            Text(stringResource(R.string.home_max, conditions.max), style = style, color = color)
+            Text(stringResource(R.string.home_max, conditions.max.inDisplayUnit()), style = style, color = color)
             DotSeparator()
-            Text(stringResource(R.string.home_min, conditions.min), style = style, color = color)
+            Text(stringResource(R.string.home_min, conditions.min.inDisplayUnit()), style = style, color = color)
         }
 
         TextButton(

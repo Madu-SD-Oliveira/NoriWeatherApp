@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.feature.favorites
 
+import com.thebugbusters.noriweatherapp.core.designsystem.text.inDisplayUnit
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -322,7 +323,7 @@ private fun FavoriteCard(
     val tip = item.tip?.asString()
     val description = if (item.temperature != null && conditionLabel != null) {
         listOfNotNull(
-            stringResource(R.string.favorite_row_description, item.city.name, item.temperature, conditionLabel),
+            stringResource(R.string.favorite_row_description, item.city.name, item.temperature.inDisplayUnit(), conditionLabel),
             tip,
         ).joinToString(". ")
     } else {
@@ -382,7 +383,7 @@ private fun FavoriteCard(
                     }
                 }
                 Text(
-                    text = item.temperature?.let { stringResource(R.string.temperature_value, it) } ?: "—",
+                    text = item.temperature?.let { stringResource(R.string.temperature_value, it.inDisplayUnit()) } ?: "—",
                     style = CityTemperatureStyle,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -391,7 +392,7 @@ private fun FavoriteCard(
                 Spacer(Modifier.height(spacing.gutterMd))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = stringResource(R.string.temperature_value, item.min),
+                        text = stringResource(R.string.temperature_value, item.min.inDisplayUnit()),
                         style = MaterialTheme.typography.labelMedium.tabular(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -407,7 +408,7 @@ private fun FavoriteCard(
                             .padding(horizontal = spacing.gutterMd),
                     )
                     Text(
-                        text = stringResource(R.string.temperature_value, item.max),
+                        text = stringResource(R.string.temperature_value, item.max.inDisplayUnit()),
                         style = MaterialTheme.typography.labelMedium.tabular().copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface,
                     )

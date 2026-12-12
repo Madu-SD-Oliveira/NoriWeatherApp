@@ -1,7 +1,9 @@
 package com.thebugbusters.noriweatherapp.ai
 
 import com.thebugbusters.noriweatherapp.domain.model.AiInterest
-import com.thebugbusters.noriweatherapp.domain.model.UserPreferences
+import com.thebugbusters.noriweatherapp.domain.model.AppLanguage
+import com.thebugbusters.noriweatherapp.domain.model.TemperatureUnit
+import com.thebugbusters.noriweatherapp.domain.model.TipCategory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.Serializable
 
@@ -38,17 +40,27 @@ data class WeatherContext(
     val temperatureSource: String? = null,
 )
 
+/**
+ * O que personaliza as respostas: interesses, idioma do app e unidade de temperatura.
+ * O [WeatherContext] vai sempre em Celsius; o assistente converte quando [unit] é Fahrenheit.
+ */
 data class AiPreferences(
     val interests: Set<AiInterest>,
-    val languageTag: String = UserPreferences.DEFAULT_LANGUAGE_TAG,
+    val language: AppLanguage = AppLanguage.PORTUGUESE,
+    val unit: TemperatureUnit = TemperatureUnit.CELSIUS,
 )
 
 enum class TipSource { RULES, AI }
+
+/** Dica da IA para uma aba do cartão de dicas da tela Clima (Roupa, Saída, Vento & UV). */
+data class AiAdvice(val title: String, val description: String)
 
 data class DailyTips(
     val summary: String,
     val tips: List<String>,
     val source: TipSource,
+    /** Dicas por aba da tela Clima. Vazio nas regras: a tela usa o `TipRules`. */
+    val advice: Map<TipCategory, AiAdvice> = emptyMap(),
 )
 
 enum class ChatRole { USER, ASSISTANT }

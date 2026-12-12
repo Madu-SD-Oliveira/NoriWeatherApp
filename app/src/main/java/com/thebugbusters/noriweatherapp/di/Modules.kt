@@ -9,6 +9,7 @@ import com.thebugbusters.noriweatherapp.ai.RuleBasedAssistant
 import com.thebugbusters.noriweatherapp.ai.WeatherContextBuilder
 import com.thebugbusters.noriweatherapp.ai.gemini.AndroidAppIdentity
 import com.thebugbusters.noriweatherapp.ai.gemini.GeminiAssistant
+import com.thebugbusters.noriweatherapp.ai.gemini.GeminiKeyValidator
 import com.thebugbusters.noriweatherapp.auth.AuthRepository
 import com.thebugbusters.noriweatherapp.auth.GuestAuthRepository
 import com.thebugbusters.noriweatherapp.auth.SessionManager
@@ -19,7 +20,7 @@ import com.thebugbusters.noriweatherapp.core.network.OpenMeteo
 import com.thebugbusters.noriweatherapp.core.network.createOkHttpClient
 import com.thebugbusters.noriweatherapp.core.network.createRetrofit
 import com.thebugbusters.noriweatherapp.data.local.AppDatabase
-import com.thebugbusters.noriweatherapp.data.local.dao.ApiKeyDao
+import com.thebugbusters.noriweatherapp.data.local.MIGRATION_1_2
 import com.thebugbusters.noriweatherapp.data.remote.api.AirQualityApi
 import com.thebugbusters.noriweatherapp.data.remote.api.GeocodingApi
 import com.thebugbusters.noriweatherapp.data.remote.api.MetarApi
@@ -27,10 +28,15 @@ import com.thebugbusters.noriweatherapp.data.remote.api.WeatherApi
 import com.thebugbusters.noriweatherapp.data.repository.DataStoreSettingsRepository
 import com.thebugbusters.noriweatherapp.data.repository.AndroidLocationRepository
 import com.thebugbusters.noriweatherapp.data.repository.GeocodingRepositoryImpl
+import com.thebugbusters.noriweatherapp.data.repository.RoomApiKeyRepository
+import com.thebugbusters.noriweatherapp.data.repository.RoomChatHistoryRepository
 import com.thebugbusters.noriweatherapp.data.repository.RoomFavoritesRepository
 import com.thebugbusters.noriweatherapp.data.repository.StationReadingsSource
 import com.thebugbusters.noriweatherapp.data.repository.WeatherRepositoryImpl
 import com.thebugbusters.noriweatherapp.data.repository.settingsDataStore
+import com.thebugbusters.noriweatherapp.domain.repository.ApiKeyRepository
+import com.thebugbusters.noriweatherapp.domain.repository.ApiKeyValidator
+import com.thebugbusters.noriweatherapp.domain.repository.ChatHistoryRepository
 import com.thebugbusters.noriweatherapp.domain.repository.FavoritesRepository
 import com.thebugbusters.noriweatherapp.domain.city.ActiveCityResolver
 import com.thebugbusters.noriweatherapp.domain.model.City
@@ -43,6 +49,7 @@ import com.thebugbusters.noriweatherapp.feature.details.WeatherDetailsViewModel
 import com.thebugbusters.noriweatherapp.feature.favorites.FavoritesViewModel
 import com.thebugbusters.noriweatherapp.feature.home.HomeViewModel
 import com.thebugbusters.noriweatherapp.feature.search.SearchViewModel
+import com.thebugbusters.noriweatherapp.feature.settings.SettingsViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
@@ -82,7 +89,8 @@ val networkModule = module {
 val databaseModule = module {
     single {
         Room.databaseBuilder(androidContext(), AppDatabase::class.java, AppDatabase.NAME)
-            .fallbackToDestructiveMigration(true)
+            // Migração explícita: atualizar o app não apaga favoritas nem o histórico do chat.
+            .addMigrations(MIGRATION_1_2)
             .build()
     }
     single { get<AppDatabase>().favoriteCityDao() }
@@ -108,6 +116,8 @@ val dataModule = module {
     single<LocationRepository> { AndroidLocationRepository(androidContext(), get(), get()) }
     singleOf(::ActiveCityResolver)
     single<SettingsRepository> { DataStoreSettingsRepository(androidContext().settingsDataStore, get()) }
+    single<ChatHistoryRepository> { RoomChatHistoryRepository(get(), get()) }
+    single<ApiKeyRepository> { RoomApiKeyRepository(get(), get()) }
 }
 
 /**
@@ -119,23 +129,29 @@ val aiModule = module {
     single<AiAssistant> {
         val rules = RuleBasedAssistant()
         val identity = get<AndroidAppIdentity>()
-        val apiKeyDao = get<ApiKeyDao>()
-        val sessionManager = get<SessionManager>()
+        val apiKeys = get<ApiKeyRepository>()
         val gemini = GeminiAssistant(
             // Respostas em streaming demoram mais que a Open-Meteo para começar.
             client = get<OkHttpClient>().newBuilder()
                 .readTimeout(GEMINI_READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .build(),
             json = get(),
-            apiKeyProvider = {
-                apiKeyDao.getKey(sessionManager.currentOwnerId())?.trim()?.takeIf { it.isNotEmpty() }
-                    ?: BuildConfig.GEMINI_API_KEY.takeIf { it.isNotBlank() }
-            },
+            // A chave salva pela pessoa vale mais que a do `local.properties`.
+            apiKeyProvider = { apiKeys.get() ?: BuildConfig.GEMINI_API_KEY.takeIf { it.isNotBlank() } },
             model = BuildConfig.GEMINI_MODEL,
             ioDispatcher = get<AppDispatchers>().io,
             appHeaders = { identity.headers },
         )
         FallbackAssistant(primary = gemini, fallback = rules)
+    }
+    single<ApiKeyValidator> {
+        val identity = get<AndroidAppIdentity>()
+        GeminiKeyValidator(
+            client = get(),
+            model = BuildConfig.GEMINI_MODEL,
+            ioDispatcher = get<AppDispatchers>().io,
+            appHeaders = { identity.headers },
+        )
     }
     singleOf(::WeatherContextBuilder)
 }
@@ -150,6 +166,7 @@ val viewModelModule = module {
     viewModelOf(::SearchViewModel)
     viewModelOf(::FavoritesViewModel)
     viewModelOf(::ChatViewModel)
+    viewModelOf(::SettingsViewModel)
 }
 
 val appModules = listOf(
