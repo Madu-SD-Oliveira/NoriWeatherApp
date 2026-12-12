@@ -85,3 +85,25 @@ fun <T> NoriSegmentedControl(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "NoriSegmentedControl — Claro", showBackground = true)
+@androidx.compose.ui.tooling.preview.Preview(name = "NoriSegmentedControl — Escuro", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun NoriSegmentedControlPreview() {
+    com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme {
+        NoriSegmentedControl(
+            options = listOf("1" to "Hoje", "2" to "Amanhã"),
+            selected = "1",
+            onSelect = {},
+            colors = SegmentedColors(
+                track = Color.LightGray,
+                trackBorder = Color.Transparent,
+                selectedContainer = Color.White,
+                selectedContent = Color.Black,
+                unselectedContent = Color.Gray,
+            ),
+            shape = androidx.compose.foundation.shape.CircleShape,
+            textStyle = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+        )
+    }
+}

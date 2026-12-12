@@ -94,3 +94,14 @@ private fun AqiBar(fraction: Float, modifier: Modifier = Modifier) {
         )
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "AirQualityCard — Claro", showBackground = true)
+@androidx.compose.ui.tooling.preview.Preview(name = "AirQualityCard — Escuro", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AirQualityCardPreview() {
+    com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme {
+        AirQualityCard(
+            airQuality = com.thebugbusters.noriweatherapp.feature.details.WeatherDetailsSampleData.state.airQuality!!,
+        )
+    }
+}

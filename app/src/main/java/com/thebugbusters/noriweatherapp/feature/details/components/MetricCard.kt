@@ -48,3 +48,14 @@ fun MetricCard(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "MetricCard — Claro", showBackground = true)
+@androidx.compose.ui.tooling.preview.Preview(name = "MetricCard — Escuro", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun MetricCardPreview() {
+    com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme {
+        MetricCard(
+            metric = com.thebugbusters.noriweatherapp.feature.details.WeatherDetailsSampleData.state.metrics.first(),
+        )
+    }
+}

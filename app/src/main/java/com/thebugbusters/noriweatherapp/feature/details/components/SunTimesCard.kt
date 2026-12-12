@@ -83,3 +83,14 @@ private fun SunTime(
         )
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "SunTimesCard — Claro", showBackground = true)
+@androidx.compose.ui.tooling.preview.Preview(name = "SunTimesCard — Escuro", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SunTimesCardPreview() {
+    com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme {
+        SunTimesCard(
+            sunTimes = com.thebugbusters.noriweatherapp.feature.details.WeatherDetailsSampleData.state.sunTimes!!,
+        )
+    }
+}

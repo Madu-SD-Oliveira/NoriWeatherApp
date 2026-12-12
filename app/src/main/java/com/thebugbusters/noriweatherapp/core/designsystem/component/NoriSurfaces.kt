@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -79,5 +80,19 @@ fun SectionHeader(
             modifier = Modifier.semantics { heading() },
         )
         trailing()
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "NoriCard — Claro", showBackground = true)
+@androidx.compose.ui.tooling.preview.Preview(name = "NoriCard — Escuro", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun NoriCardPreview() {
+    com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme {
+        NoriCard(modifier = Modifier.padding(16.dp)) {
+            SectionHeader(
+                title = "Título da Seção",
+                modifier = Modifier.padding(16.dp),
+            )
+        }
     }
 }

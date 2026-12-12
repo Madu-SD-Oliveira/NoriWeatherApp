@@ -1,5 +1,6 @@
 package com.thebugbusters.noriweatherapp.core.designsystem.component
 
+import android.content.res.Configuration
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -8,6 +9,9 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,7 +21,10 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.core.designsystem.animation.rememberReducedMotion
+import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 
 private const val SHIMMER_DURATION_MS = 1100
 
@@ -61,4 +68,18 @@ fun SkeletonBlock(
     shape: Shape = MaterialTheme.shapes.medium,
 ) {
     Box(modifier = modifier.clip(shape).shimmer())
+}
+
+@Preview(name = "SkeletonBlock — Claro", showBackground = true)
+@Preview(name = "SkeletonBlock — Escuro", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SkeletonBlockPreview() {
+    NoriWeatherAppTheme {
+        SkeletonBlock(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(100.dp)
+                .padding(16.dp),
+        )
+    }
 }
