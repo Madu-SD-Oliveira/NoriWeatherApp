@@ -8,6 +8,8 @@ Projeto da equipe **The Bug Busters** 👻 para o **Hackathon 2026** da [Escola 
   <a href="https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/latest/download/nori-weather.apk"><b>⬇️ Baixar o APK (Android 8 ou mais novo)</b></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/latest">Todas as versões</a>
+  <br>
+  <sub>Versão atual: <a href="https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/tag/v1.0.0">1.0.0</a>, de 14/12/2026 · 2,8 MB</sub>
 </p>
 
 <p align="center">
@@ -140,6 +142,12 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 
 *Atualizado em 14/12/2026.* Esta seção é atualizada a cada PR que muda o que o app faz. Os detalhes de cada tarefa estão em [`docs/PLANO_IMPLEMENTACAO.md`](docs/PLANO_IMPLEMENTACAO.md).
 
+### Versões
+
+| Versão | Data | Destaques | Download |
+|---|---|---|---|
+| [1.0.0](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/tag/v1.0.0) | 14/12/2026 | Primeira versão pública: Clima, Detalhes, Busca, Favoritas, Chat IA (regras ou Gemini com chave própria), Configurações em 3 idiomas, splash e política de privacidade | [`nori-weather.apk`](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/download/v1.0.0/nori-weather.apk) (2,8 MB, Android 8+) |
+
 ### Já feito
 
 - **Base e arquitetura (fases 0 e 1):** pacotes por camada, MVVM com `UiState`, Koin, Room, DataStore, HTTPS obrigatório, R8 e as 4 abas navegando.
@@ -158,7 +166,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Testes de rede (fase 6):** todas as APIs (previsão, qualidade do ar, busca de cidades e estações METAR) testadas com MockWebServer passando pelo Retrofit e pelo OkHttp do app: sucesso, erro 500, timeout e JSON inesperado viram o `ErrorType` certo, com uma nova tentativa, sem salvar dado errado no cache e, nas estações, sem derrubar a previsão.
 - **Testes unitários (fase 6):** regras, mappers, ViewModels e repositórios cobertos, incluindo as Configurações, o histórico do chat, a chave do Gemini e o resumo da previsão enviado à IA (213 testes).
 - **Splash e política de privacidade (fase 6):** a splash (`core-splashscreen`, igual do Android 8 ao 16) mostra o logo sobre o fundo do app e fica até o DataStore responder, para a primeira tela já abrir com o tema escolhido. A política de privacidade está num cartão retrátil das Configurações, nos três idiomas, e por completo em [`docs/POLITICA_DE_PRIVACIDADE.md`](docs/POLITICA_DE_PRIVACIDADE.md): o que vai para a Open-Meteo, o Aviation Weather Center e o Gemini (plano gratuito, que o Google pode usar para melhorar os produtos), o que fica no aparelho e como apagar cada dado.
-- **Release 1.0.0 no GitHub:** APK assinado com o keystore de release da equipe (fora do Git), sem chave do Gemini, com link "Baixar o APK" e passo a passo de instalação no topo deste README. README com todas as telas nos temas claro e escuro e um vídeo do app funcionando.
+- **Release 1.0.0 publicada (14/12/2026):** [v1.0.0](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/tag/v1.0.0) no GitHub, com o APK assinado com o keystore de release da equipe (fora do Git), sem chave do Gemini, e o vídeo do app. O APK foi gerado da `master`, conferido (assinatura, nenhuma chave do Google dentro) e instalado do zero no emulador. O link "Baixar o APK" do topo sempre aponta para a versão mais recente. README com todas as telas nos temas claro e escuro e um vídeo do app funcionando.
 - **APK de release (fase 6):** 2,7 MB com R8 e shrink de recursos (meta: abaixo de 15 MB). O release foi testado no emulador em todas as telas (Clima, Detalhes, Configurações, Busca, Favoritas e Chat IA), sem nenhuma regra nova no `proguard-rules.pro`.
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
@@ -412,7 +420,7 @@ A Home é o exemplo de referência para as outras telas.
 | 3 | Favoritas no Room, com a temperatura de todas numa requisição só | ✅ |
 | 4 | Detalhes, localização e Configurações | ✅ |
 | 5 | IA (Gemini com fallback) e polimento visual | 🚧 |
-| 6 | Testes, acessibilidade, tamanho do APK e entrega | ⏳ |
+| 6 | Testes, acessibilidade, tamanho do APK e entrega (release 1.0.0 publicada; faltam testes de UI e acessibilidade) | 🚧 |
 
 ---
 
