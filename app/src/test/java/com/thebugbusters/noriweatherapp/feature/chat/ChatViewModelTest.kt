@@ -4,6 +4,7 @@ import com.thebugbusters.noriweatherapp.ai.ChatMessage
 import com.thebugbusters.noriweatherapp.ai.ChatRole
 import com.thebugbusters.noriweatherapp.ai.RuleBasedAssistant
 import com.thebugbusters.noriweatherapp.ai.WeatherContextBuilder
+import com.thebugbusters.noriweatherapp.core.common.ErrorType
 import com.thebugbusters.noriweatherapp.core.common.UiState
 import com.thebugbusters.noriweatherapp.data.fake.FakeApiKeyRepository
 import com.thebugbusters.noriweatherapp.data.fake.FakeChatHistoryRepository
@@ -15,9 +16,11 @@ import com.thebugbusters.noriweatherapp.domain.model.AiInterest
 import com.thebugbusters.noriweatherapp.domain.model.AppLanguage
 import com.thebugbusters.noriweatherapp.domain.model.TextSize
 import com.thebugbusters.noriweatherapp.domain.repository.ApiKeyValidator
+import com.thebugbusters.noriweatherapp.domain.repository.ChatHistoryRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -63,6 +66,28 @@ class ChatViewModelTest {
         assertFalse(viewModel.isResponding.value)
         // A bolha temporária do streaming some: a tela mostra só as mensagens salvas.
         assertEquals(saved, (viewModel.uiState.value as UiState.Success).data)
+    }
+
+    @Test
+    fun `falha ao carregar o historico pode ser recuperada`() = runTest(dispatcher) {
+        val saved = FakeChatHistoryRepository(listOf(ChatMessage(1L, ChatRole.USER, "Oi", 0L)))
+        var fail = true
+        val history = object : ChatHistoryRepository by saved {
+            override fun observeMessages() = flow {
+                check(!fail) { "Falha ao ler o histórico" }
+                saved.observeMessages().collect { emit(it) }
+            }
+        }
+        val viewModel = chatViewModel(history)
+        assertEquals(UiState.Loading, viewModel.uiState.value)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+        assertEquals(UiState.Error(ErrorType.Unknown), viewModel.uiState.value)
+
+        fail = false
+        viewModel.retryHistory()
+        advanceUntilIdle()
+        assertEquals(UiState.Success(saved.observeMessages().first()), viewModel.uiState.value)
     }
 
     @Test
@@ -154,7 +179,7 @@ class ChatViewModelTest {
     }
 
     private fun chatViewModel(
-        history: FakeChatHistoryRepository,
+        history: ChatHistoryRepository,
         apiKeys: FakeApiKeyRepository = FakeApiKeyRepository(),
         validator: ApiKeyValidator = ApiKeyValidator { false },
     ) = ChatViewModel(

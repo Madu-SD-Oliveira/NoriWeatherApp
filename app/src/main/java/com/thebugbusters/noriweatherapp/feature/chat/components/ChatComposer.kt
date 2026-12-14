@@ -56,12 +56,13 @@ internal fun ChatComposer(
     isResponding: Boolean,
     showQuickPrompts: Boolean,
     onSendMessage: (String) -> Unit,
+    enabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val spacing = NoriTheme.spacing
     val colors = NoriTheme.colors
     var text by rememberSaveable { mutableStateOf("") }
-    val canSend = text.isNotBlank() && !isResponding
+    val canSend = enabled && text.isNotBlank() && !isResponding
 
     fun submit() {
         if (canSend) {
@@ -88,7 +89,7 @@ internal fun ChatComposer(
                     val question = stringResource(prompt.question)
                     Surface(
                         onClick = { onSendMessage(question) },
-                        enabled = !isResponding,
+                        enabled = enabled && !isResponding,
                         shape = CircleShape,
                         color = colors.cardContainer,
                         border = BorderStroke(1.dp, colors.cardBorder),

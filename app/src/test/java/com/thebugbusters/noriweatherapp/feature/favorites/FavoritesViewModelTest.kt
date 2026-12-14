@@ -84,6 +84,21 @@ class FavoritesViewModelTest {
     }
 
     @Test
+    fun `remover a ultima favorita mostra o vazio e desfazer restaura a lista`() = runTest(dispatcher) {
+        val viewModel = FavoritesViewModel(favorites(rio), ScriptedWeather(success()), settings)
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        viewModel.remove(rio.id)
+        advanceUntilIdle()
+        assertEquals(UiState.Empty, viewModel.uiState.value)
+
+        viewModel.restore(rio)
+        advanceUntilIdle()
+        assertEquals(rio.id, (viewModel.uiState.value as UiState.Success).data.items.single().city.id)
+    }
+
+    @Test
     fun `falha no refresh mantem os valores e avisa`() = runTest(dispatcher) {
         val weather = ScriptedWeather(success(FakeCities.SaoPaulo.id to 24.0), DataResult.Failure(ErrorType.NoInternet))
         val viewModel = FavoritesViewModel(favorites(FakeCities.SaoPaulo), weather, settings)

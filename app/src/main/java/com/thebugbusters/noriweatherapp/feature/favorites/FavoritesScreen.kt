@@ -17,9 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -67,9 +65,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.common.UiState
 import com.thebugbusters.noriweatherapp.core.common.uiText
+import com.thebugbusters.noriweatherapp.core.designsystem.component.AnimatedUiState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.EmptyState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.ErrorState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.NoriCard
+import com.thebugbusters.noriweatherapp.core.designsystem.component.WeatherUpdateBanner
 import com.thebugbusters.noriweatherapp.core.designsystem.text.asString
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.HeroTemperatureStyle
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
@@ -131,34 +131,35 @@ fun FavoritesScreen(
             onRefresh = viewModel::refresh,
             modifier = Modifier.fillMaxSize(),
         ) {
-            val screenModifier = Modifier
-                .fillMaxSize()
-                .padding(contentPadding)
-            when (val state = uiState) {
-                UiState.Loading -> Box(screenModifier, contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+            AnimatedUiState(uiState) { state ->
+                val statePadding = Modifier.padding(contentPadding)
+                when (state) {
+                    UiState.Loading -> Box(Modifier.fillMaxSize().then(statePadding), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                    UiState.Empty -> EmptyState(
+                        message = stringResource(R.string.favorites_empty),
+                        actionLabel = stringResource(R.string.favorites_empty_action),
+                        onAction = onSearchCities,
+                        icon = R.drawable.ic_bookmark,
+                        modifier = statePadding,
+                    )
+                    is UiState.Error -> ErrorState(
+                        type = state.type,
+                        onRetry = viewModel::refresh,
+                        modifier = statePadding,
+                    )
+                    is UiState.Success -> FavoritesList(
+                        state = state.data,
+                        onAdd = onSearchCities,
+                        onOpen = { city ->
+                            viewModel.select(city)
+                            onCitySelected()
+                        },
+                        onRemove = onRemove,
+                        contentPadding = contentPadding,
+                    )
                 }
-                UiState.Empty -> EmptyState(
-                    message = stringResource(R.string.favorites_empty),
-                    actionLabel = stringResource(R.string.favorites_empty_action),
-                    onAction = onSearchCities,
-                    modifier = screenModifier.verticalScroll(rememberScrollState()),
-                )
-                is UiState.Error -> ErrorState(
-                    type = state.type,
-                    onRetry = viewModel::refresh,
-                    modifier = screenModifier.verticalScroll(rememberScrollState()),
-                )
-                is UiState.Success -> FavoritesList(
-                    state = state.data,
-                    onAdd = onSearchCities,
-                    onOpen = { city ->
-                        viewModel.select(city)
-                        onCitySelected()
-                    },
-                    onRemove = onRemove,
-                    contentPadding = contentPadding,
-                )
             }
         }
         SnackbarHost(
@@ -203,15 +204,7 @@ private fun FavoritesList(
         }
         if (state.refreshFailed) {
             item(key = "refreshFailed") {
-                Text(
-                    text = stringResource(R.string.favorites_refresh_failed),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = NoriTheme.colors.onBadgeContainer,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(NoriTheme.colors.badgeContainer, MaterialTheme.shapes.medium)
-                        .padding(horizontal = spacing.gutterMd, vertical = spacing.gutterSm),
-                )
+                WeatherUpdateBanner(message = stringResource(R.string.favorites_refresh_failed))
             }
         }
         items(state.items, key = { it.city.id }) { item ->
@@ -288,18 +281,20 @@ private fun SwipeToRemove(
         enableDismissFromStartToEnd = false,
         onDismiss = { onRemove() },
         backgroundContent = {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.large)
-                    .padding(horizontal = NoriTheme.spacing.gutterLg),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Text(
-                    text = stringResource(R.string.favorite_swipe_remove),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
+            if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.extraLarge)
+                        .padding(horizontal = NoriTheme.spacing.gutterLg),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Text(
+                        text = stringResource(R.string.favorite_swipe_remove),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                }
             }
         },
         modifier = modifier,
