@@ -318,7 +318,7 @@ private fun FavoriteCard(
     modifier: Modifier = Modifier,
 ) {
     val spacing = NoriTheme.spacing
-    val conditionLabel = item.condition?.let { stringResource(it.labelRes) }
+    val conditionLabel = item.condition?.let { stringResource(it.labelRes(item.isNight)) }
     val periodLabel = item.period?.let { stringResource(it.labelRes) }
     val tip = item.tip?.asString()
     val description = if (item.temperature != null && conditionLabel != null) {

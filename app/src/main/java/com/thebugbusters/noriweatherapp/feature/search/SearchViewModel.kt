@@ -292,7 +292,7 @@ internal fun CurrentSnapshot.summary(): UiText {
         rainStartHour != null && rainStartHour == hour -> uiText(R.string.search_summary_rain_now)
         rainStartHour != null -> uiText(R.string.search_summary_rain_at, rainStartHour)
         else -> when (condition) {
-            WeatherCondition.CLEAR -> uiText(R.string.search_summary_clear)
+            WeatherCondition.CLEAR -> uiText(R.string.condition_clear_sky)
             WeatherCondition.PARTLY_CLOUDY -> uiText(R.string.search_summary_partly_cloudy)
             WeatherCondition.FOG -> uiText(R.string.search_summary_fog)
             WeatherCondition.SNOW -> uiText(R.string.search_summary_snow)

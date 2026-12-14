@@ -137,6 +137,7 @@
 
     <!-- Condiciones -->
     <string name="condition_sunny">Soleado</string>
+    <string name="condition_clear_sky">Cielo despejado</string>
     <string name="condition_partly_cloudy">Parcialmente nublado</string>
     <string name="condition_cloudy">Nublado</string>
     <string name="condition_rain">Lluvia</string>
@@ -185,7 +186,6 @@
     <string name="search_summary_storm">Tormenta ahora</string>
     <string name="search_summary_rain_now">Lluvia prevista ahora</string>
     <string name="search_summary_rain_at">Lluvia a las %1$d:00</string>
-    <string name="search_summary_clear">Cielo despejado</string>
     <string name="search_summary_partly_cloudy">Parcialmente nublado</string>
     <string name="search_summary_cloudy">Nublado</string>
     <string name="search_summary_fog">Niebla</string>

@@ -9,6 +9,8 @@ import com.thebugbusters.noriweatherapp.domain.model.HourlyForecast
 import com.thebugbusters.noriweatherapp.domain.model.Weather
 import com.thebugbusters.noriweatherapp.domain.model.WeatherCondition
 import com.thebugbusters.noriweatherapp.domain.rules.DryWindowForecast
+import com.thebugbusters.noriweatherapp.feature.home.components.iconRes
+import com.thebugbusters.noriweatherapp.feature.home.components.labelRes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -146,6 +148,19 @@ class HomeMapperTest {
     }
 
     @Test
+    fun `ceu limpo a noite nao aparece como ensolarado`() {
+        val base = weather()
+        val clear = base.current.copy(condition = WeatherCondition.CLEAR)
+        val state = base.copy(current = clear.copy(isDay = false)).toHomeUiState(now.withHour(19))
+        val conditions = state.conditionsByPeriod.getValue(DayPeriod.NIGHT)
+
+        assertEquals(R.string.condition_clear_sky, conditions.condition.labelRes(conditions.isNight))
+        assertEquals(R.drawable.ic_dark_mode, conditions.condition.iconRes(conditions.isNight))
+        assertEquals(R.string.condition_sunny, conditions.condition.labelRes(isNight = false))
+        assertEquals(true, state.hourly.first().isNight)
+    }
+
+    @Test
     fun `icone noturno usa o por do sol da previsao`() {
         // Pôr do sol às 20h30: às 21h já é noite; nascer às 9h30: às 9h ainda é noite.
         val base = weather(rainByHour = List(48) { 10 })
@@ -156,6 +171,8 @@ class HomeMapperTest {
 
         assertEquals(true, state.conditionsByPeriod.getValue(DayPeriod.NIGHT).isNight)
         assertEquals(true, state.conditionsByPeriod.getValue(DayPeriod.MORNING).isNight)
+        assertEquals(false, state.hourly.first { it.time.hour == 20 }.isNight)
+        assertEquals(true, state.hourly.first { it.time.hour == 21 }.isNight)
     }
 
     @Test

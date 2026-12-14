@@ -33,7 +33,7 @@ data class CurrentConditions(
     val rainStartHour: Int?,
     /** Hora (0–23) da previsão mostrada; `null` quando são as condições de agora. */
     val forecastHour: Int? = null,
-    /** Antes do nascer ou depois do pôr do sol: o ícone animado usa a versão noturna. */
+    /** Antes do nascer ou depois do pôr do sol: usa o ícone e o rótulo noturnos. */
     val isNight: Boolean = false,
 )
 
@@ -74,6 +74,7 @@ data class HourlyItem(
     val isNow: Boolean,
     val temperature: Int,
     val condition: SkyCondition,
+    val isNight: Boolean = false,
 )
 
 @Immutable

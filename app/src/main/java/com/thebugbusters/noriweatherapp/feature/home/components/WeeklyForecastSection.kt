@@ -83,7 +83,7 @@ private fun DayRow(
     val description = stringResource(
         R.string.weekly_row_description,
         dayLabel(day),
-        stringResource(day.condition.labelRes),
+        stringResource(day.condition.labelRes()),
         day.rainChance,
         day.min.inDisplayUnit(),
         day.max.inDisplayUnit(),

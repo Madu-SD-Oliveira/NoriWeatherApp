@@ -32,15 +32,22 @@ val SkyCondition.iconRes: Int
         SkyCondition.STORM -> R.drawable.ic_thunderstorm
     }
 
-@get:StringRes
-val SkyCondition.labelRes: Int
-    get() = when (this) {
-        SkyCondition.SUNNY -> R.string.condition_sunny
-        SkyCondition.PARTLY_CLOUDY -> R.string.condition_partly_cloudy
-        SkyCondition.CLOUDY -> R.string.condition_cloudy
-        SkyCondition.RAIN -> R.string.condition_rain
-        SkyCondition.STORM -> R.string.condition_storm
+@DrawableRes
+fun SkyCondition.iconRes(isNight: Boolean): Int =
+    if (isNight && (this == SkyCondition.SUNNY || this == SkyCondition.PARTLY_CLOUDY)) {
+        R.drawable.ic_dark_mode
+    } else {
+        iconRes
     }
+
+@StringRes
+fun SkyCondition.labelRes(isNight: Boolean = false): Int = when (this) {
+    SkyCondition.SUNNY -> if (isNight) R.string.condition_clear_sky else R.string.condition_sunny
+    SkyCondition.PARTLY_CLOUDY -> R.string.condition_partly_cloudy
+    SkyCondition.CLOUDY -> R.string.condition_cloudy
+    SkyCondition.RAIN -> R.string.condition_rain
+    SkyCondition.STORM -> R.string.condition_storm
+}
 
 @Composable
 fun SkyCondition.tint(): Color = when (this) {
