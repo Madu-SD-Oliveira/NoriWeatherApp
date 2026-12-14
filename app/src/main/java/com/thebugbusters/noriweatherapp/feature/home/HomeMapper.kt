@@ -70,11 +70,13 @@ fun Weather.toHomeUiState(now: LocalDateTime = localNow()): HomeUiState {
         adviceByCategory = TipRules.calculate(this, now).toAdvice(),
         dryWindow = BestWindow.calculate(this, now).toDryWindow(),
         hourly = upcoming.take(HOURS_ON_HOME).mapIndexed { index, hour ->
+            val day = daily.firstOrNull { it.date == hour.time.toLocalDate() }
             HourlyItem(
                 time = hour.time,
                 isNow = index == 0,
                 temperature = hour.temperature.roundToInt(),
                 condition = hour.condition.toSkyCondition(),
+                isNight = if (index == 0) !current.isDay else isNight(hour.time, day?.sunrise, day?.sunset),
             )
         },
         daily = daily.mapIndexed { index, day ->
@@ -102,7 +104,7 @@ private fun Weather.forecastConditions(hour: HourlyForecast): CurrentConditions 
         condition = hour.condition.toSkyCondition(),
         rainStartHour = null,
         forecastHour = hour.time.hour,
-        isNight = day?.let { isNight(hour.time, it.sunrise, it.sunset) } ?: (hour.time.hour !in DAYLIGHT_HOURS),
+        isNight = isNight(hour.time, day?.sunrise, day?.sunset),
     )
 }
 

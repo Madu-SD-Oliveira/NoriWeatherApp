@@ -192,10 +192,10 @@ fun CurrentWeatherHero(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             val showsRain = conditions.rainStartHour != null
+            val badgeCondition = if (showsRain) SkyCondition.RAIN else conditions.condition
+            val conditionLabel = stringResource(conditions.condition.labelRes(conditions.isNight))
             Icon(
-                painter = painterResource(
-                    if (showsRain) SkyCondition.RAIN.iconRes else conditions.condition.iconRes,
-                ),
+                painter = painterResource(badgeCondition.iconRes(conditions.isNight)),
                 contentDescription = null,
                 tint = content.onGradient,
                 modifier = Modifier.size(16.dp),
@@ -206,11 +206,11 @@ fun CurrentWeatherHero(
                     conditions.forecastHour != null -> stringResource(
                         R.string.home_forecast_at,
                         conditions.forecastHour,
-                        stringResource(conditions.condition.labelRes),
+                        conditionLabel,
                     )
                     conditions.rainStartHour != null ->
                         stringResource(R.string.home_rain_at, conditions.rainStartHour)
-                    else -> stringResource(conditions.condition.labelRes)
+                    else -> conditionLabel
                 },
                 style = MaterialTheme.typography.labelLarge,
                 color = content.onGradient,

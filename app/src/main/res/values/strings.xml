@@ -142,6 +142,7 @@
 
     <!-- Condições -->
     <string name="condition_sunny">Ensolarado</string>
+    <string name="condition_clear_sky">Céu limpo</string>
     <string name="condition_partly_cloudy">Parcialmente nublado</string>
     <string name="condition_cloudy">Nublado</string>
     <string name="condition_rain">Chuva</string>
@@ -195,7 +196,6 @@
     <string name="search_summary_storm">Tempestade agora</string>
     <string name="search_summary_rain_now">Chuva prevista agora</string>
     <string name="search_summary_rain_at">Chuva às %1$dh</string>
-    <string name="search_summary_clear">Céu limpo</string>
     <string name="search_summary_partly_cloudy">Parcialmente nublado</string>
     <string name="search_summary_cloudy">Nublado</string>
     <string name="search_summary_fog">Neblina</string>

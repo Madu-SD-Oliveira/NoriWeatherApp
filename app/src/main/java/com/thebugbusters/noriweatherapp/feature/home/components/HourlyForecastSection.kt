@@ -69,7 +69,7 @@ fun HourlyForecastSection(
                             R.string.hourly_summary,
                             hourLabel(it),
                             it.temperature.inDisplayUnit(),
-                            stringResource(it.condition.labelRes),
+                            stringResource(it.condition.labelRes(it.isNight)),
                         ),
                         style = MaterialTheme.typography.labelLarge.tabular(),
                         color = MaterialTheme.colorScheme.primary,

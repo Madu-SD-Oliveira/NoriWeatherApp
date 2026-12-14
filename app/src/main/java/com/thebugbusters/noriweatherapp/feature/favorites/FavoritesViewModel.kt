@@ -49,6 +49,7 @@ data class FavoriteItem(
     val max: Int? = null,
     /** Ex.: «Chuva às 17h • Leve guarda-chuva». */
     val tip: UiText? = null,
+    val isNight: Boolean = false,
 )
 
 @Immutable
@@ -141,6 +142,7 @@ internal fun CurrentSnapshot.toItem(city: City): FavoriteItem {
         temperature = temperature,
         condition = condition.toSkyCondition(),
         period = localTime?.let { dayPeriodForHour(it.hour) },
+        isNight = !isDay,
         min = min?.roundToInt(),
         max = max?.roundToInt(),
         tip = when (tip) {

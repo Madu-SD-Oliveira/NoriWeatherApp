@@ -392,10 +392,10 @@ private fun SearchContentPreview() {
                 SearchUiState(
                     results = listOf(
                         previewItem(1, "São Paulo", SkyCondition.RAIN, DayPeriod.AFTERNOON, R.string.search_summary_raining, 18, isFavorite = true),
-                        previewItem(2, "Rio de Janeiro", SkyCondition.SUNNY, DayPeriod.AFTERNOON, R.string.search_summary_clear, 29),
+                        previewItem(2, "Rio de Janeiro", SkyCondition.SUNNY, DayPeriod.AFTERNOON, R.string.condition_clear_sky, 29),
                         previewItem(3, "Curitiba", SkyCondition.PARTLY_CLOUDY, DayPeriod.MORNING, R.string.search_summary_partly_cloudy, 14, isFavorite = true),
-                        previewItem(4, "Belo Horizonte", SkyCondition.SUNNY, DayPeriod.MORNING, R.string.search_summary_clear, 24),
-                        previewItem(5, "Florianópolis", SkyCondition.SUNNY, DayPeriod.NIGHT, R.string.search_summary_clear, 21, isNight = true),
+                        previewItem(4, "Belo Horizonte", SkyCondition.SUNNY, DayPeriod.MORNING, R.string.condition_clear_sky, 24),
+                        previewItem(5, "Florianópolis", SkyCondition.SUNNY, DayPeriod.NIGHT, R.string.condition_clear_sky, 21, isNight = true),
                     ),
                 ),
             ),
