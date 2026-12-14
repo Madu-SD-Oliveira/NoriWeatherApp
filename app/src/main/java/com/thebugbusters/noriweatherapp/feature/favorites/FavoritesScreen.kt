@@ -281,18 +281,20 @@ private fun SwipeToRemove(
         enableDismissFromStartToEnd = false,
         onDismiss = { onRemove() },
         backgroundContent = {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.large)
-                    .padding(horizontal = NoriTheme.spacing.gutterLg),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Text(
-                    text = stringResource(R.string.favorite_swipe_remove),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
+            if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.extraLarge)
+                        .padding(horizontal = NoriTheme.spacing.gutterLg),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Text(
+                        text = stringResource(R.string.favorite_swipe_remove),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                }
             }
         },
         modifier = modifier,
