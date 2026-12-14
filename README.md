@@ -5,16 +5,34 @@
 Projeto da equipe **The Bug Busters** 👻 para o **Hackathon 2026** da [Escola Nova Era Tech](https://github.com/Escola-Nova-Era).
 
 <p align="center">
-  <img src="docs/screenshots/home-light.png" alt="Tela Clima no tema claro" width="280">
-  &nbsp;&nbsp;&nbsp;
-  <img src="docs/screenshots/home-dark.png" alt="Tela Clima no tema escuro" width="280">
+  <a href="https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/latest/download/nori-weather.apk"><b>⬇️ Baixar o APK (Android 8 ou mais novo)</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/latest">Todas as versões</a>
 </p>
-<p align="center"><sub>Tela Clima (Home) nos temas claro e escuro, com dados reais da Open-Meteo.</sub></p>
+
+<p align="center">
+  <img src="docs/screenshots/demo.gif" alt="Demonstração do Nori Weather: splash, seletor Manhã/Tarde/Noite, previsão da semana, Detalhes, Busca, Favoritas, uma pergunta no Chat IA e a troca para o tema escuro" width="270">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/home-light.png" alt="Tela Clima no tema claro" width="270">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/home-dark.png" alt="Tela Clima no tema escuro" width="270">
+</p>
+<p align="center"><sub>O app funcionando (o vídeo está acelerado em 1,5x) e a tela Clima nos temas claro e escuro, com dados reais da Open-Meteo.</sub></p>
+
+### Instalar no celular
+
+1. No celular Android, abra o link **[Baixar o APK](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/latest/download/nori-weather.apk)**. A página de cada versão fica em [Releases](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases).
+2. Abra o arquivo baixado. Na primeira vez, o Android pede para permitir a instalação de apps desta fonte (o navegador ou o gerenciador de arquivos): permita e volte.
+3. Toque em **Instalar**. O Google Play Protect pode avisar que não conhece o app, porque ele não veio da Play Store: toque em **Mais detalhes → Instalar mesmo assim**.
+
+O APK não traz chave do Gemini: o chat e as dicas respondem por regras. Para ligar a IA, crie uma chave gratuita no [Google AI Studio](https://aistudio.google.com/apikey) e cole em **Chat IA → Preferências do chat → Chave da API do Gemini**. Veja a [política de privacidade](docs/POLITICA_DE_PRIVACIDADE.md).
 
 ---
 
 ## Sumário
 
+- [Instalar no celular](#instalar-no-celular)
+- [Telas](#telas)
 - [O problema](#o-problema)
 - [A solução](#a-solução)
 - [Funcionalidades](#funcionalidades)
@@ -27,6 +45,33 @@ Projeto da equipe **The Bug Busters** 👻 para o **Hackathon 2026** da [Escola 
 - [Roadmap](#roadmap)
 - [Equipe](#equipe)
 - [Créditos](#créditos)
+
+---
+
+## Telas
+
+Todas as telas nos temas claro (em cima) e escuro (embaixo). O tema segue o do sistema até a pessoa escolher no botão da tela Clima.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home-light.png" alt="Clima, tema claro" width="120"><br><sub>Clima</sub></td>
+    <td align="center"><img src="docs/screenshots/home-forecast-light.png" alt="Próximas horas e semana, tema claro" width="120"><br><sub>Próximas horas e semana</sub></td>
+    <td align="center"><img src="docs/screenshots/details-light.png" alt="Detalhes, tema claro" width="120"><br><sub>Detalhes</sub></td>
+    <td align="center"><img src="docs/screenshots/search-light.png" alt="Busca, tema claro" width="120"><br><sub>Busca</sub></td>
+    <td align="center"><img src="docs/screenshots/favorites-light.png" alt="Favoritas, tema claro" width="120"><br><sub>Favoritas</sub></td>
+    <td align="center"><img src="docs/screenshots/chat-light.png" alt="Chat IA, tema claro" width="120"><br><sub>Chat IA</sub></td>
+    <td align="center"><img src="docs/screenshots/settings-light.png" alt="Configurações, tema claro" width="120"><br><sub>Configurações</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home-dark.png" alt="Clima, tema escuro" width="120"><br><sub>Clima</sub></td>
+    <td align="center"><img src="docs/screenshots/home-forecast-dark.png" alt="Próximas horas e semana, tema escuro" width="120"><br><sub>Próximas horas e semana</sub></td>
+    <td align="center"><img src="docs/screenshots/details-dark.png" alt="Detalhes, tema escuro" width="120"><br><sub>Detalhes</sub></td>
+    <td align="center"><img src="docs/screenshots/search-dark.png" alt="Busca, tema escuro" width="120"><br><sub>Busca</sub></td>
+    <td align="center"><img src="docs/screenshots/favorites-dark.png" alt="Favoritas, tema escuro" width="120"><br><sub>Favoritas</sub></td>
+    <td align="center"><img src="docs/screenshots/chat-dark.png" alt="Chat IA, tema escuro" width="120"><br><sub>Chat IA</sub></td>
+    <td align="center"><img src="docs/screenshots/settings-dark.png" alt="Configurações, tema escuro" width="120"><br><sub>Configurações</sub></td>
+  </tr>
+</table>
 
 ---
 
@@ -113,6 +158,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Testes de rede (fase 6):** todas as APIs (previsão, qualidade do ar, busca de cidades e estações METAR) testadas com MockWebServer passando pelo Retrofit e pelo OkHttp do app: sucesso, erro 500, timeout e JSON inesperado viram o `ErrorType` certo, com uma nova tentativa, sem salvar dado errado no cache e, nas estações, sem derrubar a previsão.
 - **Testes unitários (fase 6):** regras, mappers, ViewModels e repositórios cobertos, incluindo as Configurações, o histórico do chat, a chave do Gemini e o resumo da previsão enviado à IA (213 testes).
 - **Splash e política de privacidade (fase 6):** a splash (`core-splashscreen`, igual do Android 8 ao 16) mostra o logo sobre o fundo do app e fica até o DataStore responder, para a primeira tela já abrir com o tema escolhido. A política de privacidade está num cartão retrátil das Configurações, nos três idiomas, e por completo em [`docs/POLITICA_DE_PRIVACIDADE.md`](docs/POLITICA_DE_PRIVACIDADE.md): o que vai para a Open-Meteo, o Aviation Weather Center e o Gemini (plano gratuito, que o Google pode usar para melhorar os produtos), o que fica no aparelho e como apagar cada dado.
+- **Release 1.0.0 no GitHub:** APK assinado com o keystore de release da equipe (fora do Git), sem chave do Gemini, com link "Baixar o APK" e passo a passo de instalação no topo deste README. README com todas as telas nos temas claro e escuro e um vídeo do app funcionando.
 - **APK de release (fase 6):** 2,7 MB com R8 e shrink de recursos (meta: abaixo de 15 MB). O release foi testado no emulador em todas as telas (Clima, Detalhes, Configurações, Busca, Favoritas e Chat IA), sem nenhuma regra nova no `proguard-rules.pro`.
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
@@ -247,7 +293,26 @@ Cada pessoa da equipe usa a própria chave: os limites do plano gratuito são po
 ./gradlew :app:assembleRelease      # gera o APK de release (R8 + shrink de recursos)
 ```
 
-O APK fica em `app/build/outputs/apk/`. O de release sai sem assinatura; para instalar, assine com a sua chave de debug ou de release.
+O APK fica em `app/build/outputs/apk/`. Sem o keystore de release (abaixo), o de release sai sem assinatura (`app-release-unsigned.apk`).
+
+### Gerar uma release para o GitHub
+
+O APK publicado em [Releases](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases) é assinado com o keystore de release da equipe, que **não fica no Git**. Quem gera a release coloca no `local.properties`:
+
+```properties
+NORI_KEYSTORE_FILE=/caminho/absoluto/nori-release.jks
+NORI_KEYSTORE_PASSWORD=senha_do_keystore
+NORI_KEY_ALIAS=nori
+```
+
+Com isso, `./gradlew :app:assembleRelease` gera `app/build/outputs/apk/release/app-release.apk` já assinado. Todas as versões precisam da **mesma** chave, senão o Android não instala a atualização por cima: guarde um backup do `.jks` e da senha e compartilhe só por um canal seguro.
+
+Antes de publicar:
+
+1. Suba `versionCode` e `versionName` em `app/build.gradle.kts`.
+2. Confira que o `local.properties` **não** tem `GEMINI_API_KEY`: a chave ficaria dentro do APK público, e qualquer pessoa poderia extraí-la.
+3. Gere o APK, instale num aparelho limpo e passe pelas telas.
+4. Crie a release com a tag `vX.Y.Z` e anexe o APK com o nome `nori-weather.apk`, que é o nome do link "Baixar o APK" deste README.
 
 **Tamanho do APK de release** (medido em 14/12/2026, meta abaixo de 15 MB):
 
@@ -261,8 +326,8 @@ Dentro do APK de release, o código (`classes.dex`) ocupa 1,8 MB comprimido, as 
 
 ```bash
 ./gradlew :app:assembleRelease
-$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer apk file-size app/build/outputs/apk/release/app-release-unsigned.apk
-$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer apk download-size app/build/outputs/apk/release/app-release-unsigned.apk
+$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer apk file-size app/build/outputs/apk/release/app-release.apk
+$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer apk download-size app/build/outputs/apk/release/app-release.apk
 ```
 
 ---
