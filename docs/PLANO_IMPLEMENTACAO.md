@@ -141,7 +141,7 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 - [x] MockWebServer: sucesso, 500, timeout, JSON inesperado
   - `data/remote`: `WeatherNetworkTest`, `GeocodingNetworkTest` e `MetarNetworkTest`, com o `FakeApiServer` respondendo por caminho
 - [ ] Um teste de Compose UI por tela principal
-- [ ] Acessibilidade (contraste AA, `contentDescription`, fonte grande, reduzir animações)
+- [x] Acessibilidade (contraste AA, `contentDescription`, fonte grande, reduzir animações)
 - [x] R8 e medição do APK de release (meta abaixo de 15 MB)
   - 2,7 MB (download estimado de 2,3 MB) em 14/12/2026; release testado no emulador em todas as telas, sem regra nova do R8. Medição e comando no README ("Como rodar o projeto")
 - [x] Ícone do app: logo da Nori Weather como ícone adaptável (`mipmap-anydpi`)
