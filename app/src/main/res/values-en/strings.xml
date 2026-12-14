@@ -143,6 +143,10 @@
     <!-- General states -->
     <string name="loading">Loading</string>
     <string name="action_retry">Try again</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="error_load_title">Couldn’t load</string>
+    <string name="weather_empty">There’s no forecast for this city yet. Refresh to check again.</string>
+    <string name="weather_details_empty">No weather details are available for %1$s yet.</string>
     <string name="error_no_internet">No connection. Check your internet and try again.</string>
     <string name="error_timeout">The response took too long. Try again.</string>
     <string name="error_not_found">We couldn\'t find this data.</string>
@@ -166,8 +170,9 @@
     </string-array>
 
     <!-- Search -->
-    <string name="search_no_results">No city found with that name.</string>
-    <string name="search_no_filter_results">No city with this weather right now.</string>
+    <string name="search_no_results">No cities found. Check the spelling or try another name.</string>
+    <string name="search_no_filter_results">No cities match your search with this filter. Clear it or try another name.</string>
+    <string name="search_clear_filter">Clear filter</string>
     <string name="favorite_add">Save %1$s to favorites</string>
     <string name="favorite_remove">Remove %1$s from favorites</string>
     <string name="search_title">Explore cities</string>

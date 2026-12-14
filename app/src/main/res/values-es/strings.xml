@@ -145,6 +145,10 @@
     <!-- Estados generales -->
     <string name="loading">Cargando</string>
     <string name="action_retry">Intentar de nuevo</string>
+    <string name="action_refresh">Actualizar</string>
+    <string name="error_load_title">No se pudo cargar</string>
+    <string name="weather_empty">Aún no hay pronóstico para esta ciudad. Actualiza para volver a consultar.</string>
+    <string name="weather_details_empty">Aún no hay detalles del tiempo para %1$s.</string>
     <string name="error_no_internet">Sin conexión. Revisa internet e inténtalo de nuevo.</string>
     <string name="error_timeout">La respuesta tardó demasiado. Inténtalo de nuevo.</string>
     <string name="error_not_found">No encontramos este dato.</string>
@@ -168,8 +172,9 @@
     </string-array>
 
     <!-- Búsqueda -->
-    <string name="search_no_results">No se encontró ninguna ciudad con ese nombre.</string>
-    <string name="search_no_filter_results">Ninguna ciudad con este clima ahora.</string>
+    <string name="search_no_results">No se encontraron ciudades. Revisa la ortografía o prueba con otro nombre.</string>
+    <string name="search_no_filter_results">Ninguna ciudad coincide con la búsqueda y el filtro. Quita el filtro o prueba con otro nombre.</string>
+    <string name="search_clear_filter">Quitar filtro</string>
     <string name="favorite_add">Guardar %1$s en favoritas</string>
     <string name="favorite_remove">Quitar %1$s de favoritas</string>
     <string name="search_title">Explorar ciudades</string>

@@ -21,10 +21,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.thebugbusters.noriweatherapp.core.common.ErrorType
+import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.common.UiState
+import com.thebugbusters.noriweatherapp.core.designsystem.component.AnimatedUiState
+import com.thebugbusters.noriweatherapp.core.designsystem.component.EmptyState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.ErrorState
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
@@ -58,14 +61,20 @@ fun WeatherDetailsScreen(
         modifier = modifier,
         contentPadding = contentPadding,
     ) {
-        val stateModifier = Modifier.fillMaxSize()
-        when (val state = uiState) {
-            UiState.Loading -> Box(stateModifier, contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+        AnimatedUiState(uiState) { state ->
+            when (state) {
+                UiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                is UiState.Error -> ErrorState(type = state.type, onRetry = viewModel::retry)
+                UiState.Empty -> EmptyState(
+                    message = stringResource(R.string.weather_details_empty, city.name),
+                    actionLabel = stringResource(R.string.action_refresh),
+                    onAction = viewModel::retry,
+                    icon = R.drawable.ic_cloud,
+                )
+                is UiState.Success -> DetailsBody(state.data)
             }
-            is UiState.Error -> ErrorState(type = state.type, onRetry = viewModel::retry, modifier = stateModifier)
-            UiState.Empty -> ErrorState(type = ErrorType.Unknown, onRetry = viewModel::retry, modifier = stateModifier)
-            is UiState.Success -> DetailsBody(state.data)
         }
     }
 }
