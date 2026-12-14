@@ -90,7 +90,8 @@ fun SearchBarField(
                             Text(
                                 text = hint,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.outline,
+                                // outline ficava abaixo do contraste AA para texto.
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                             )
                         }
