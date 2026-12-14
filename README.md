@@ -111,6 +111,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Configurações (fase 4):** o botão da tela Clima abre um diálogo, no mesmo estilo das preferências do chat, com o idioma do app (português, inglês e espanhol, com todos os textos em `res/values`, `res/values-en` e `res/values-es`), a unidade de temperatura (°C ou °F, aplicada em todas as telas e nas respostas do assistente) e o "Sobre o app" retrátil, com a descrição do app, a equipe, os créditos com links e a versão. Trocar o idioma recria a tela com os textos novos; a escolha fica salva no DataStore.
 - **IA na tela Clima e no chat (fase 5):** as dicas do dia (Roupa, Saída, Vento & UV) vêm do Gemini, no idioma e na unidade do app, com o selo "IA" só quando a dica é dele; offline, sem chave ou com a cota esgotada, voltam as regras (`TipRules`). O chat salva o histórico no Room (`chat_message`) e o mostra ao reabrir; nas preferências do chat dá para ocultar os chips de perguntas rápidas, escolher o tamanho da letra (pequena, média ou grande, como multiplicador da escala de fonte) e apagar a conversa. As respostas por regras também saem em português, inglês ou espanhol.
 - **Testes de rede (fase 6):** todas as APIs (previsão, qualidade do ar, busca de cidades e estações METAR) testadas com MockWebServer passando pelo Retrofit e pelo OkHttp do app: sucesso, erro 500, timeout e JSON inesperado viram o `ErrorType` certo, com uma nova tentativa, sem salvar dado errado no cache e, nas estações, sem derrubar a previsão.
+- **Testes unitários (fase 6):** regras, mappers, ViewModels e repositórios cobertos, incluindo as Configurações, o histórico do chat, a chave do Gemini e o resumo da previsão enviado à IA (213 testes).
 - **Splash e política de privacidade (fase 6):** a splash (`core-splashscreen`, igual do Android 8 ao 16) mostra o logo sobre o fundo do app e fica até o DataStore responder, para a primeira tela já abrir com o tema escolhido. A política de privacidade está num cartão retrátil das Configurações, nos três idiomas, e por completo em [`docs/POLITICA_DE_PRIVACIDADE.md`](docs/POLITICA_DE_PRIVACIDADE.md): o que vai para a Open-Meteo, o Aviation Weather Center e o Gemini (plano gratuito, que o Google pode usar para melhorar os produtos), o que fica no aparelho e como apagar cada dado.
 - **APK de release (fase 6):** 2,7 MB com R8 e shrink de recursos (meta: abaixo de 15 MB). O release foi testado no emulador em todas as telas (Clima, Detalhes, Configurações, Busca, Favoritas e Chat IA), sem nenhuma regra nova no `proguard-rules.pro`.
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
@@ -118,7 +119,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 ### Falta fazer
 
 - **Fase 5 — Polimento:** microanimações e estados vazio e erro em todas as telas.
-- **Fase 6 — Qualidade e entrega:** testes das Configurações, testes de UI e acessibilidade.
+- **Fase 6 — Qualidade e entrega:** testes de UI e acessibilidade.
 
 ---
 
@@ -281,7 +282,10 @@ Os testes unitários ficam em `app/src/test` e cobrem hoje:
 - repositório da previsão (cache, falha na rede, campos ausentes e `null` nas séries da API, condição de várias cidades numa requisição) e `HomeViewModel` (indicador de refresh e cidade que a tela Clima passa aos Detalhes);
 - favoritas: repositório do Room (dono da sessão e ordem), dica rápida de cada cidade (`QuickTip`) e `FavoritesViewModel` (estado vazio, falha no refresh, valores mantidos ao remover uma cidade e montagem do cartão);
 - ordem da cidade da tela Clima (`ActiveCityResolver`), cidade escolhida salva no DataStore e troca de cidade no `HomeViewModel`;
-- `SearchViewModel` (debounce, capitais sugeridas, homônimos, favoritas, filtros de clima, erro na previsão, filtro salvo, "Local atual" e resumo de cada cidade), com tempo virtual do `runTest`.
+- `SearchViewModel` (debounce, capitais sugeridas, homônimos, favoritas, filtros de clima, erro na previsão, filtro salvo, "Local atual" e resumo de cada cidade), com tempo virtual do `runTest`;
+- configurações: `SettingsViewModel` (valores salvos, salvar unidade e idioma, falha ao salvar sem derrubar o app) e `AppViewModel` (tema, unidade e idioma antes e depois do DataStore, alternar o tema);
+- histórico do chat e chave do Gemini no Room (`RoomChatHistoryRepository` e `RoomApiKeyRepository`: dono da sessão, papéis das mensagens, chave sem espaços e chave em branco);
+- tabela de códigos WMO da Open-Meteo, fuso da cidade e próximas horas (`Forecast.kt`) e resumo da previsão enviado à IA (`WeatherContextBuilder`: próximas 12 horas, UV à frente, estação que mediu e nenhuma coordenada).
 
 ```bash
 ./gradlew :app:testDebugUnitTest
