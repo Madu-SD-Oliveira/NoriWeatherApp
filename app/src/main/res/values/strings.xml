@@ -321,4 +321,24 @@
     <string name="settings_credit_font"><![CDATA[Fonte: <a href="https://fonts.google.com/specimen/Poppins">Poppins</a>, licença SIL Open Font License 1.1.]]></string>
     <string name="settings_about_hackathon"><![CDATA[Projeto desenvolvido para o Hackathon 2026 da <a href="https://github.com/Escola-Nova-Era">Escola Nova Era Tech</a>.]]></string>
     <string name="settings_about_version">Versão %1$s</string>
+
+    <!-- Política de privacidade (Configurações). Versão completa em docs/POLITICA_DE_PRIVACIDADE.md. -->
+    <string name="privacy_title">Política de privacidade</string>
+    <string name="privacy_expand">Mostrar a política de privacidade</string>
+    <string name="privacy_collapse">Ocultar a política de privacidade</string>
+    <string name="privacy_effective">Vigente desde 14/12/2026.</string>
+    <string name="privacy_summary_title">Resumo</string>
+    <string name="privacy_summary">O app não tem conta nem login, não mostra anúncios e não usa ferramentas de análise ou de rastreamento. A equipe não tem servidor: nenhum dado seu chega até nós. O que você salva fica no seu aparelho.</string>
+    <string name="privacy_location_title">Localização</string>
+    <string name="privacy_location">O app pede a localização aproximada só quando você toca em “Local atual” na Busca. Ela serve para descobrir a sua cidade, cujo nome vem do serviço de geocodificação do Android. As coordenadas vão para a Open-Meteo e o Aviation Weather Center para buscar a previsão, e nunca para a inteligência artificial. Você pode retirar a permissão nas configurações do Android.</string>
+    <string name="privacy_services_title">Serviços externos</string>
+    <string name="privacy_services"><![CDATA[<a href="https://open-meteo.com/en/terms">Open-Meteo</a>: recebe as coordenadas da cidade ou o texto da Busca, para a previsão, a qualidade do ar e a busca de cidades, e registra o IP e o endereço de cada requisição.<br><br><a href="https://aviationweather.gov/">Aviation Weather Center</a> (NOAA, EUA): recebe uma área de cerca de 25 km em volta da cidade, para a temperatura medida pelas estações.<br><br><a href="https://ai.google.dev/gemini-api/terms">Google Gemini</a>: recebe o nome da cidade, a hora local, os números da previsão, os seus interesses, o idioma e, no chat, as últimas 10 mensagens. Nunca as coordenadas.]]></string>
+    <string name="privacy_gemini_title">Sobre o chat com IA</string>
+    <string name="privacy_gemini">O app usa o plano gratuito do Gemini. Nesse plano, o Google pode usar o conteúdo enviado para melhorar os produtos dele, e revisores humanos podem lê-lo. Não escreva no chat dados pessoais ou sensíveis. Sem internet ou sem chave, o chat e as dicas são calculados no aparelho, sem enviar nada.</string>
+    <string name="privacy_device_title">O que fica no aparelho</string>
+    <string name="privacy_device">Favoritas e cidade escolhida, a última previsão de cada cidade, o histórico do chat, as preferências e a chave do Gemini, se você salvar uma. Se o backup automático do Android estiver ativo, ele pode copiar esses dados, criptografados, para a sua conta do Google.</string>
+    <string name="privacy_controls_title">Seus controles</string>
+    <string name="privacy_controls">Conversa: Chat IA → Preferências do chat → Apagar conversa. Chave: Chat IA → Preferências do chat → Remover chave. Favoritas: arraste o cartão para o lado. Para apagar tudo, limpe os dados do app nas configurações do Android ou desinstale o app.</string>
+    <string name="privacy_contact_title">Mudanças e contato</string>
+    <string name="privacy_contact"><![CDATA[Mudanças nesta política saem numa atualização do app, com a nova data. Pedidos sobre dados tratados pelos serviços externos vão direto a eles, com os direitos da LGPD. Dúvidas: abra uma issue no <a href="https://github.com/Madu-SD-Oliveira/NoriWeatherApp/issues">repositório do projeto</a>.]]></string>
 </resources>

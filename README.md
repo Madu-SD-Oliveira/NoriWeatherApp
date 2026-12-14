@@ -83,6 +83,8 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 | Configurações (botão da tela Clima): idioma do app (português, inglês e espanhol), unidade de temperatura (°C/°F) em todas as telas e "Sobre o app" com equipe, créditos e versão | ✅ |
 | Dicas do dia da tela Clima com o Gemini, no idioma e na unidade do app; offline ou sem chave, as dicas por regras (`TipRules`) | ✅ |
 | Ícone do app com o logo da Nori Weather | ✅ |
+| Splash com o logo, no tema claro ou escuro escolhido, até as preferências carregarem | ✅ |
+| Política de privacidade em português, inglês e espanhol, nas Configurações ([versão completa](docs/POLITICA_DE_PRIVACIDADE.md)) | ✅ |
 | Ícone de clima animado no topo da tela Clima (Lottie, versões de dia e de noite) | ✅ |
 
 **Futuro (fora do hackathon, já previsto na arquitetura):** login com Google, sincronização de favoritas e preferências, notificações de chuva, widget e alertas severos.
@@ -109,13 +111,14 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Configurações (fase 4):** o botão da tela Clima abre um diálogo, no mesmo estilo das preferências do chat, com o idioma do app (português, inglês e espanhol, com todos os textos em `res/values`, `res/values-en` e `res/values-es`), a unidade de temperatura (°C ou °F, aplicada em todas as telas e nas respostas do assistente) e o "Sobre o app" retrátil, com a descrição do app, a equipe, os créditos com links e a versão. Trocar o idioma recria a tela com os textos novos; a escolha fica salva no DataStore.
 - **IA na tela Clima e no chat (fase 5):** as dicas do dia (Roupa, Saída, Vento & UV) vêm do Gemini, no idioma e na unidade do app, com o selo "IA" só quando a dica é dele; offline, sem chave ou com a cota esgotada, voltam as regras (`TipRules`). O chat salva o histórico no Room (`chat_message`) e o mostra ao reabrir; nas preferências do chat dá para ocultar os chips de perguntas rápidas, escolher o tamanho da letra (pequena, média ou grande, como multiplicador da escala de fonte) e apagar a conversa. As respostas por regras também saem em português, inglês ou espanhol.
 - **Testes de rede (fase 6):** todas as APIs (previsão, qualidade do ar, busca de cidades e estações METAR) testadas com MockWebServer passando pelo Retrofit e pelo OkHttp do app: sucesso, erro 500, timeout e JSON inesperado viram o `ErrorType` certo, com uma nova tentativa, sem salvar dado errado no cache e, nas estações, sem derrubar a previsão.
+- **Splash e política de privacidade (fase 6):** a splash (`core-splashscreen`, igual do Android 8 ao 16) mostra o logo sobre o fundo do app e fica até o DataStore responder, para a primeira tela já abrir com o tema escolhido. A política de privacidade está num cartão retrátil das Configurações, nos três idiomas, e por completo em [`docs/POLITICA_DE_PRIVACIDADE.md`](docs/POLITICA_DE_PRIVACIDADE.md): o que vai para a Open-Meteo, o Aviation Weather Center e o Gemini (plano gratuito, que o Google pode usar para melhorar os produtos), o que fica no aparelho e como apagar cada dado.
 - **APK de release (fase 6):** 2,7 MB com R8 e shrink de recursos (meta: abaixo de 15 MB). O release foi testado no emulador em todas as telas (Clima, Detalhes, Configurações, Busca, Favoritas e Chat IA), sem nenhuma regra nova no `proguard-rules.pro`.
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
 ### Falta fazer
 
 - **Fase 5 — Polimento:** microanimações e estados vazio e erro em todas as telas.
-- **Fase 6 — Qualidade e entrega:** testes das Configurações, testes de UI, acessibilidade, splash e política de privacidade.
+- **Fase 6 — Qualidade e entrega:** testes das Configurações, testes de UI e acessibilidade.
 
 ---
 
@@ -190,6 +193,7 @@ com.thebugbusters.noriweatherapp
 - Nenhuma chave no Git. A chave do Gemini fica em `local.properties` e vai no header da requisição, nunca na URL. Ela pode ser restrita no Google Cloud ao pacote e ao certificado do app (o app manda `X-Android-Package` e `X-Android-Cert`).
 - Logs de rede apenas em debug.
 - Os dados ficam no aparelho. Para a IA vai só o necessário (cidade, números da previsão e preferências), nunca as coordenadas exatas.
+- Política de privacidade: [`docs/POLITICA_DE_PRIVACIDADE.md`](docs/POLITICA_DE_PRIVACIDADE.md), com a versão curta no app (Configurações → Política de privacidade). Ao mudar o que o app envia ou guarda, atualize as duas.
 
 ---
 
