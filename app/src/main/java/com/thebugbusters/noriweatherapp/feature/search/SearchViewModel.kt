@@ -154,7 +154,8 @@ class SearchViewModel(
                             showPlace = !list.isSuggestion,
                         )
                     }
-                    UiState.Success(SearchUiState(items.filter { filter.matches(it.condition) }), result.isStale)
+                    val matches = items.filter { filter.matches(it.condition) }
+                    if (matches.isEmpty()) UiState.Empty else UiState.Success(SearchUiState(matches), result.isStale)
                 }
                 UiState.Loading -> UiState.Loading
                 UiState.Empty -> UiState.Empty

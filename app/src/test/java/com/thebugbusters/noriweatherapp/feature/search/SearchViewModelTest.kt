@@ -115,6 +115,18 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `cidade inexistente vira estado vazio`() = runTest(dispatcher) {
+        geocoding.results = emptyList()
+        val viewModel = SearchViewModel(geocoding, FakeWeatherRepository(), FakeFavoritesRepository(), location, settings, SavedStateHandle())
+        backgroundScope.launch { viewModel.uiState.collect {} }
+
+        viewModel.onQueryChange("Cidade inexistente")
+        advanceUntilIdle()
+
+        assertEquals(UiState.Empty, viewModel.uiState.value)
+    }
+
+    @Test
     fun `filtro de chuva mostra so as cidades com chuva`() = runTest(dispatcher) {
         val recife = FakeCities.all.first { it.name == "Recife" }
         geocoding.results = listOf(FakeCities.SaoPaulo, recife)
@@ -136,7 +148,11 @@ class SearchViewModelTest {
 
         viewModel.selectFilter(SearchFilter.CLOUDY)
         advanceUntilIdle()
-        assertTrue((viewModel.uiState.value as UiState.Success).data.results.isEmpty())
+        assertEquals(UiState.Empty, viewModel.uiState.value)
+
+        viewModel.selectFilter(SearchFilter.ALL)
+        advanceUntilIdle()
+        assertEquals(2, (viewModel.uiState.value as UiState.Success).data.results.size)
     }
 
     @Test

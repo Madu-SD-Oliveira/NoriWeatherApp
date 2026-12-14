@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.common.UiState
 import com.thebugbusters.noriweatherapp.core.common.uiText
+import com.thebugbusters.noriweatherapp.core.designsystem.component.AnimatedUiState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.EmptyState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.ErrorState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.SkeletonBlock
@@ -159,11 +160,6 @@ fun SearchContent(
     val spacing = NoriTheme.spacing
     var showFilters by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    // Nova primeira cidade (local atual, filtro ou busca): volta ao topo para ela aparecer.
-    val firstCityId = ((uiState as? UiState.Success)?.data?.results?.firstOrNull())?.city?.id
-    LaunchedEffect(firstCityId) {
-        if (firstCityId != null) listState.scrollToItem(0)
-    }
 
     Box(
         modifier = modifier
@@ -197,43 +193,45 @@ fun SearchContent(
                 onSelectFilter = onSelectFilter,
             )
 
-            when (val state = uiState) {
-                UiState.Loading -> SearchSkeleton(
-                    modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = 15.dp),
-                )
-                UiState.Empty -> EmptyState(
-                    message = stringResource(R.string.search_no_results),
-                    modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
-                )
-                is UiState.Error -> ErrorState(
-                    type = state.type,
-                    onRetry = onRetry,
-                    modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
-                )
-                is UiState.Success -> if (state.data.results.isEmpty()) {
-                    EmptyState(
-                        message = stringResource(R.string.search_no_filter_results),
-                        modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
+            AnimatedUiState(uiState, modifier = Modifier.weight(1f)) { state ->
+                val statePadding = Modifier.padding(bottom = contentPadding.calculateBottomPadding())
+                when (state) {
+                    UiState.Loading -> SearchSkeleton(
+                        modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = 15.dp),
                     )
-                } else {
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(
-                            start = spacing.pageMargin,
-                            end = spacing.pageMargin,
-                            top = 15.dp,
-                            bottom = contentPadding.calculateBottomPadding() + spacing.gutterXl,
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
-                    ) {
-                        items(state.data.results, key = { it.city.id }) { item ->
-                            CitySearchCard(
-                                item = item,
-                                onClick = { onSelectCity(item) },
-                                onToggleFavorite = { onToggleFavorite(item) },
-                                modifier = Modifier.animateItem(),
-                            )
+                    UiState.Empty -> {
+                        val hasFilter = selectedFilter != SearchFilter.ALL
+                        EmptyState(
+                            message = stringResource(if (hasFilter) R.string.search_no_filter_results else R.string.search_no_results),
+                            actionLabel = if (hasFilter) stringResource(R.string.search_clear_filter) else null,
+                            onAction = { onSelectFilter(SearchFilter.ALL) },
+                            icon = R.drawable.ic_search,
+                            modifier = statePadding,
+                        )
+                    }
+                    is UiState.Error -> ErrorState(type = state.type, onRetry = onRetry, modifier = statePadding)
+                    is UiState.Success -> {
+                        // Uma nova primeira cidade (local atual, filtro ou busca) volta ao topo.
+                        LaunchedEffect(state.data.results.firstOrNull()?.city?.id) { listState.scrollToItem(0) }
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(
+                                start = spacing.pageMargin,
+                                end = spacing.pageMargin,
+                                top = 15.dp,
+                                bottom = contentPadding.calculateBottomPadding() + spacing.gutterXl,
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+                        ) {
+                            items(state.data.results, key = { it.city.id }) { item ->
+                                CitySearchCard(
+                                    item = item,
+                                    onClick = { onSelectCity(item) },
+                                    onToggleFavorite = { onToggleFavorite(item) },
+                                    modifier = Modifier.animateItem(),
+                                )
+                            }
                         }
                     }
                 }

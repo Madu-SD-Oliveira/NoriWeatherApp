@@ -2,6 +2,12 @@ package com.thebugbusters.noriweatherapp.feature.chat
 
 import android.content.res.Configuration
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -48,6 +56,9 @@ import com.thebugbusters.noriweatherapp.ai.ChatMessage
 import com.thebugbusters.noriweatherapp.ai.ChatRole
 import com.thebugbusters.noriweatherapp.core.common.ErrorType
 import com.thebugbusters.noriweatherapp.core.common.UiState
+import com.thebugbusters.noriweatherapp.core.designsystem.component.AnimatedUiState
+import com.thebugbusters.noriweatherapp.core.designsystem.component.EmptyState
+import com.thebugbusters.noriweatherapp.core.designsystem.component.ErrorState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.messageRes
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
@@ -77,10 +88,10 @@ fun ChatScreen(
     val overview by viewModel.overview.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     var showPreferences by rememberSaveable { mutableStateOf(false) }
-    val messages = (uiState as? UiState.Success)?.data.orEmpty()
 
     ChatContent(
-        messages = messages,
+        uiState = uiState,
+        onRetryHistory = viewModel::retryHistory,
         overview = overview,
         interests = settings?.interests,
         showQuickPrompts = settings?.showQuickPrompts ?: true,
@@ -105,7 +116,7 @@ fun ChatScreen(
             settings = current,
             savedApiKey = apiKey,
             apiKeyStatus = apiKeyStatus,
-            hasHistory = messages.isNotEmpty(),
+            hasHistory = uiState is UiState.Success,
             onDismiss = ::close,
             onSave = { newSettings, key ->
                 viewModel.updateSettings(newSettings)
@@ -126,7 +137,8 @@ fun ChatScreen(
 /** Conteúdo sem estado: cabeçalho, resumo, conversa, aviso de erro e composer. */
 @Composable
 private fun ChatContent(
-    messages: List<ChatMessage>,
+    uiState: UiState<List<ChatMessage>>,
+    onRetryHistory: () -> Unit,
     overview: ChatOverview?,
     interests: Set<AiInterest>?,
     showQuickPrompts: Boolean,
@@ -139,7 +151,6 @@ private fun ChatContent(
     modifier: Modifier = Modifier,
 ) {
     val spacing = NoriTheme.spacing
-    val listState = rememberLazyListState()
     val density = LocalDensity.current
     // Tamanho da letra do chat: multiplica a escala de fonte do aparelho (acessibilidade continua valendo).
     val chatDensity = remember(density, textScale) { Density(density.density, density.fontScale * textScale) }
@@ -165,13 +176,6 @@ private fun ChatContent(
         if (overview?.summary != null) R.string.chat_summary_title else R.string.chat_welcome_title,
     )
 
-    // Rola até o fim quando chega mensagem, o texto em streaming cresce ou o status muda.
-    val lastMessage = messages.lastOrNull()
-    LaunchedEffect(lastMessage?.id, lastMessage?.text?.length, isResponding) {
-        val totalItems = 1 + messages.size + if (isResponding) 1 else 0
-        listState.scrollToItem(totalItems - 1)
-    }
-
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -191,38 +195,77 @@ private fun ChatContent(
                 onOpenPreferences = onOpenPreferences,
             )
             CompositionLocalProvider(LocalDensity provides chatDensity) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(
-                        horizontal = spacing.pageMargin,
-                        vertical = spacing.gutterMd,
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
-                ) {
-                    item(key = "summary") {
-                        ChatSummaryCard(
-                            title = summaryTitle,
-                            highlight = highlight,
-                            summary = overview?.summary,
-                        )
-                    }
-                    items(messages, key = { it.id }) { message -> ChatMessageBubble(message) }
-                    if (isResponding) {
-                        item(key = "responding") { ChatStatus(stringResource(R.string.chat_responding)) }
+                AnimatedUiState(uiState, modifier = Modifier.weight(1f)) { state ->
+                    when (state) {
+                        UiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
+                        is UiState.Error -> ErrorState(type = state.type, onRetry = onRetryHistory)
+                        UiState.Empty, is UiState.Success -> {
+                            val messages = (state as? UiState.Success)?.data.orEmpty()
+                            val listState = rememberLazyListState()
+                            val showSummary = overview?.summary != null || state is UiState.Success
+                            val lastMessage = messages.lastOrNull()
+                            // Rola até o fim sem animar cada trecho da resposta em streaming.
+                            LaunchedEffect(lastMessage?.id, lastMessage?.text?.length, isResponding) {
+                                if (lastMessage != null) {
+                                    listState.scrollToItem(messages.size + if (isResponding) 1 else 0)
+                                }
+                            }
+                            LazyColumn(
+                                state = listState,
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(horizontal = spacing.pageMargin, vertical = spacing.gutterMd),
+                                verticalArrangement = Arrangement.spacedBy(spacing.gutterMd),
+                            ) {
+                                if (showSummary) {
+                                    item(key = "summary") {
+                                        ChatSummaryCard(summaryTitle, highlight, overview?.summary)
+                                    }
+                                }
+                                if (state == UiState.Empty) {
+                                    item(key = "empty") {
+                                        EmptyState(message = stringResource(R.string.chat_empty), icon = R.drawable.ic_forum)
+                                    }
+                                }
+                                items(messages, key = { it.id }) { message ->
+                                    // A resposta troca de ID ao ser salva: evita animar a mesma bolha duas vezes.
+                                    val bubbleModifier = if (message.role == ChatRole.USER) {
+                                        Modifier.animateItem(fadeInSpec = tween(220), placementSpec = null, fadeOutSpec = null)
+                                    } else {
+                                        Modifier
+                                    }
+                                    ChatMessageBubble(message, modifier = bubbleModifier)
+                                }
+                                if (isResponding) {
+                                    item(key = "responding") { ChatStatus(stringResource(R.string.chat_responding)) }
+                                }
+                            }
+                        }
                     }
                 }
             }
-            if (lastError != null) {
-                ChatErrorBanner(
-                    text = stringResource(lastError.messageRes()),
-                    modifier = Modifier.padding(horizontal = spacing.pageMargin),
-                )
+            AnimatedContent(
+                targetState = lastError,
+                transitionSpec = {
+                    (fadeIn(tween(220)) togetherWith fadeOut(tween(220))).using(
+                        SizeTransform { _, _ -> tween(220) },
+                    )
+                },
+                label = "Chat error banner",
+            ) { error ->
+                if (error != null) {
+                    ChatErrorBanner(
+                        text = stringResource(error.messageRes()),
+                        modifier = Modifier.padding(horizontal = spacing.pageMargin),
+                    )
+                }
             }
             ChatComposer(
                 isResponding = isResponding,
                 showQuickPrompts = showQuickPrompts,
                 onSendMessage = onSendMessage,
+                enabled = uiState == UiState.Empty || uiState is UiState.Success,
                 modifier = Modifier.padding(top = spacing.gutterXs),
             )
         }
@@ -302,13 +345,16 @@ private fun ChatErrorBanner(text: String, modifier: Modifier = Modifier) {
 private fun ChatContentPreview() {
     NoriWeatherAppTheme {
         ChatContent(
-            messages = listOf(
-                ChatMessage(1L, ChatRole.USER, "Posso fazer caminhada hoje às 16h30?", 0L),
-                ChatMessage(
-                    2L,
-                    ChatRole.ASSISTANT,
-                    "Melhor antecipar para antes das 15h30. A probabilidade de chuva sobe para 80% às 17h, com vento de 20 km/h.",
-                    0L,
+            onRetryHistory = {},
+            uiState = UiState.Success(
+                listOf(
+                    ChatMessage(1L, ChatRole.USER, "Posso fazer caminhada hoje às 16h30?", 0L),
+                    ChatMessage(
+                        2L,
+                        ChatRole.ASSISTANT,
+                        "Melhor antecipar para antes das 15h30. A probabilidade de chuva sobe para 80% às 17h, com vento de 20 km/h.",
+                        0L,
+                    ),
                 ),
             ),
             overview = ChatOverview(

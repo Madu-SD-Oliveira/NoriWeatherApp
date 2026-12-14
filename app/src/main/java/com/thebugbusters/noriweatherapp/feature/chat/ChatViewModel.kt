@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -73,15 +74,27 @@ class ChatViewModel(
     private val failure = MutableStateFlow<ErrorType?>(null)
     val lastError: StateFlow<ErrorType?> = failure.asStateFlow()
 
+    private val historyRetries = MutableStateFlow(0)
+
     /** Histórico salvo (tabela `chat_message`) mais a resposta em andamento. */
-    val uiState: StateFlow<UiState<List<ChatMessage>>> = chatHistory.observeMessages()
-        .combine(streamingReply) { saved, streaming ->
-            // A resposta já salva pode chegar do Room antes de a bolha temporária sair: sem duplicar.
-            val alreadySaved = saved.lastOrNull()?.let { it.role == ChatRole.ASSISTANT && it.text == streaming?.text } == true
-            if (streaming == null || alreadySaved) saved else saved + streaming
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val uiState: StateFlow<UiState<List<ChatMessage>>> = historyRetries
+        .flatMapLatest {
+            chatHistory.observeMessages()
+                .combine<List<ChatMessage>, ChatMessage?, UiState<List<ChatMessage>>>(streamingReply) { saved, streaming ->
+                    // A resposta já salva pode chegar do Room antes de a bolha temporária sair: sem duplicar.
+                    val alreadySaved = saved.lastOrNull()?.let { it.role == ChatRole.ASSISTANT && it.text == streaming?.text } == true
+                    val messages = if (streaming == null || alreadySaved) saved else saved + streaming
+                    if (messages.isEmpty()) UiState.Empty else UiState.Success(messages)
+                }
+                .onStart { emit(UiState.Loading) }
+                .catch { emit(UiState.Error(ErrorType.Unknown)) }
         }
-        .map { if (it.isEmpty()) UiState.Empty else UiState.Success(it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UiState.Empty)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UiState.Loading)
+
+    fun retryHistory() {
+        historyRetries.value++
+    }
 
     /** `null` até o DataStore responder. */
     val settings: StateFlow<ChatSettings?> = settingsRepository.preferences

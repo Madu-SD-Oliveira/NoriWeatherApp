@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -28,12 +26,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.thebugbusters.noriweatherapp.core.common.ErrorType
+import com.thebugbusters.noriweatherapp.R
 import com.thebugbusters.noriweatherapp.core.common.UiState
+import com.thebugbusters.noriweatherapp.core.designsystem.component.AnimatedUiState
+import com.thebugbusters.noriweatherapp.core.designsystem.component.EmptyState
 import com.thebugbusters.noriweatherapp.core.designsystem.component.ErrorState
+import com.thebugbusters.noriweatherapp.core.designsystem.component.WeatherUpdateBanner
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriTheme
 import com.thebugbusters.noriweatherapp.core.designsystem.theme.NoriWeatherAppTheme
 import com.thebugbusters.noriweatherapp.domain.model.City
@@ -44,7 +47,6 @@ import com.thebugbusters.noriweatherapp.feature.home.components.DryWindowCard
 import com.thebugbusters.noriweatherapp.feature.home.components.HomeSkeleton
 import com.thebugbusters.noriweatherapp.feature.home.components.HomeTopBar
 import com.thebugbusters.noriweatherapp.feature.home.components.HourlyForecastSection
-import com.thebugbusters.noriweatherapp.feature.home.components.StaleDataBanner
 import com.thebugbusters.noriweatherapp.feature.home.components.WeeklyForecastSection
 import com.thebugbusters.noriweatherapp.feature.settings.SettingsDialog
 import org.koin.compose.viewmodel.koinViewModel
@@ -74,37 +76,36 @@ fun HomeScreen(
         onRefresh = viewModel::refresh,
         modifier = modifier.fillMaxSize(),
     ) {
-        when (val state = uiState) {
-            UiState.Loading -> HomeSkeleton(contentPadding = contentPadding)
-            is UiState.Error -> ErrorState(
-                type = state.type,
-                onRetry = viewModel::refresh,
-                modifier = Modifier
-                    .padding(contentPadding)
-                    .verticalScroll(rememberScrollState()),
-            )
-            UiState.Empty -> ErrorState(
-                type = ErrorType.Unknown,
-                onRetry = viewModel::refresh,
-                // Rolável para o PullToRefreshBox receber o gesto de puxar.
-                modifier = Modifier
-                    .padding(contentPadding)
-                    .verticalScroll(rememberScrollState()),
-            )
-            is UiState.Success -> HomeContent(
-                state = state.data,
-                isDarkTheme = isDarkTheme,
-                selectedPeriod = period ?: state.data.currentPeriod,
-                onSelectPeriod = viewModel::selectPeriod,
-                selectedAdvice = advice,
-                onSelectAdvice = viewModel::selectAdvice,
-                selectedHour = state.data.hourly.indexOfHour(hour),
-                onSelectHour = viewModel::selectHour,
-                onToggleTheme = onToggleTheme,
-                onOpenSettings = { showSettings = true },
-                onOpenWeatherDetails = { viewModel.detailsCity?.let(onOpenWeatherDetails) },
-                contentPadding = contentPadding,
-            )
+        AnimatedUiState(uiState) { state ->
+            when (state) {
+                UiState.Loading -> HomeSkeleton(contentPadding = contentPadding)
+                is UiState.Error -> ErrorState(
+                    type = state.type,
+                    onRetry = viewModel::refresh,
+                    modifier = Modifier.padding(contentPadding),
+                )
+                UiState.Empty -> EmptyState(
+                    message = stringResource(R.string.weather_empty),
+                    actionLabel = stringResource(R.string.action_refresh),
+                    onAction = viewModel::refresh,
+                    icon = R.drawable.ic_cloud,
+                    modifier = Modifier.padding(contentPadding),
+                )
+                is UiState.Success -> HomeContent(
+                    state = state.data,
+                    isDarkTheme = isDarkTheme,
+                    selectedPeriod = period ?: state.data.currentPeriod,
+                    onSelectPeriod = viewModel::selectPeriod,
+                    selectedAdvice = advice,
+                    onSelectAdvice = viewModel::selectAdvice,
+                    selectedHour = state.data.hourly.indexOfHour(hour),
+                    onSelectHour = viewModel::selectHour,
+                    onToggleTheme = onToggleTheme,
+                    onOpenSettings = { showSettings = true },
+                    onOpenWeatherDetails = { viewModel.detailsCity?.let(onOpenWeatherDetails) },
+                    contentPadding = contentPadding,
+                )
+            }
         }
     }
 
@@ -177,11 +178,10 @@ fun HomeContent(
                         onToggleTheme = onToggleTheme,
                         onOpenSettings = onOpenSettings,
                     )
-                    if ((state.isStale || state.refreshFailed) && state.minutesSinceUpdate != null) {
-                        StaleDataBanner(
-                            minutesAgo = state.minutesSinceUpdate,
-                            refreshFailed = state.refreshFailed,
-                        )
+                    val minutesAgo = state.minutesSinceUpdate
+                    if ((state.isStale || state.refreshFailed) && minutesAgo != null) {
+                        val messageId = if (state.refreshFailed) R.plurals.refresh_failed_minutes_ago else R.plurals.updated_minutes_ago
+                        WeatherUpdateBanner(message = pluralStringResource(messageId, minutesAgo, minutesAgo))
                     }
                     currentConditions?.let {
                         CurrentWeatherHero(
