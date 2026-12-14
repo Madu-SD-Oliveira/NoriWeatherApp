@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -79,7 +80,9 @@ fun HourlyForecastSection(
         Spacer(Modifier.height(NoriTheme.spacing.gutterMd))
         NoriCard {
             // Curva e horas rolam juntas: cada ponto fica sobre a coluna da sua hora.
-            val rowWidth = HourItemWidth * hours.size + HourItemGap * (hours.size - 1).coerceAtLeast(0)
+            // Com fonte grande, a coluna cresce junto para a hora e a temperatura não quebrarem.
+            val itemWidth = HourItemWidth * LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val rowWidth = itemWidth * hours.size + HourItemGap * (hours.size - 1).coerceAtLeast(0)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -89,7 +92,7 @@ fun HourlyForecastSection(
                 TemperatureCurve(
                     temperatures = hours.map { it.temperature },
                     highlightedIndex = selectedIndex,
-                    itemWidth = HourItemWidth,
+                    itemWidth = itemWidth,
                     itemGap = HourItemGap,
                     modifier = Modifier
                         .width(rowWidth)
@@ -106,7 +109,7 @@ fun HourlyForecastSection(
                             hour = hour,
                             selected = index == selectedIndex,
                             onClick = { onSelectHour(hour.time) },
-                            modifier = Modifier.width(HourItemWidth),
+                            modifier = Modifier.width(itemWidth),
                         )
                     }
                 }

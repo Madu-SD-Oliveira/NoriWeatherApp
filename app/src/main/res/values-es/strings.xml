@@ -275,7 +275,7 @@
     <string name="chat_language_subtitle">Interfaz y respuestas de la IA</string>
     <string name="chat_save_preferences">Guardar preferencias</string>
     <string name="chat_api_title">Clave de la API de Gemini</string>
-    <string name="chat_api_description">La clave se guarda solo en este dispositivo y se usa para generar las respuestas del chat.</string>
+    <string name="chat_api_description">La clave se guarda en este dispositivo y se usa solo para generar las respuestas del chat. Si la copia de seguridad automática de Android está activa, se incluye, cifrada, en tu cuenta de Google.</string>
     <string name="chat_api_label">Clave de la API</string>
     <string name="chat_api_show">Mostrar</string>
     <string name="chat_api_hide">Ocultar</string>
@@ -310,4 +310,24 @@
     <string name="settings_credit_font"><![CDATA[Fuente: <a href="https://fonts.google.com/specimen/Poppins">Poppins</a>, licencia SIL Open Font License 1.1.]]></string>
     <string name="settings_about_hackathon"><![CDATA[Proyecto desarrollado para el Hackathon 2026 de <a href="https://github.com/Escola-Nova-Era">Escola Nova Era Tech</a>.]]></string>
     <string name="settings_about_version">Versión %1$s</string>
+
+    <!-- Política de privacidade (Configurações). Versão completa em docs/POLITICA_DE_PRIVACIDADE.md. -->
+    <string name="privacy_title">Política de privacidad</string>
+    <string name="privacy_expand">Mostrar la política de privacidad</string>
+    <string name="privacy_collapse">Ocultar la política de privacidad</string>
+    <string name="privacy_effective">Vigente desde el 14/12/2026.</string>
+    <string name="privacy_summary_title">Resumen</string>
+    <string name="privacy_summary">La app no tiene cuenta ni inicio de sesión, no muestra anuncios y no usa herramientas de análisis ni de rastreo. El equipo no tiene servidor: ningún dato tuyo llega a nosotros. Lo que guardas se queda en tu dispositivo.</string>
+    <string name="privacy_location_title">Ubicación</string>
+    <string name="privacy_location">La app pide la ubicación aproximada solo cuando tocas “Ubicación actual” en Buscar. Sirve para saber tu ciudad, cuyo nombre viene del servicio de geocodificación de Android. Las coordenadas van a Open-Meteo y al Aviation Weather Center para buscar el pronóstico, y nunca a la inteligencia artificial. Puedes retirar el permiso en los ajustes de Android.</string>
+    <string name="privacy_services_title">Servicios externos</string>
+    <string name="privacy_services"><![CDATA[<a href="https://open-meteo.com/en/terms">Open-Meteo</a>: recibe las coordenadas de la ciudad o el texto de Buscar, para el pronóstico, la calidad del aire y la búsqueda de ciudades, y registra la IP y la dirección de cada solicitud.<br><br><a href="https://aviationweather.gov/">Aviation Weather Center</a> (NOAA, EE. UU.): recibe un área de unos 25 km alrededor de la ciudad, para la temperatura medida por las estaciones.<br><br><a href="https://ai.google.dev/gemini-api/terms">Google Gemini</a>: recibe el nombre de la ciudad, la hora local, los números del pronóstico, tus intereses, el idioma y, en el chat, los últimos 10 mensajes. Nunca las coordenadas.]]></string>
+    <string name="privacy_gemini_title">Sobre el chat con IA</string>
+    <string name="privacy_gemini">La app usa el plan gratuito de Gemini. En este plan, Google puede usar el contenido enviado para mejorar sus productos, y revisores humanos pueden leerlo. No escribas en el chat datos personales o sensibles. Sin internet o sin clave, el chat y los consejos se calculan en el dispositivo, sin enviar nada.</string>
+    <string name="privacy_device_title">Lo que se queda en el dispositivo</string>
+    <string name="privacy_device">Favoritas y la ciudad elegida, el último pronóstico de cada ciudad, el historial del chat, tus preferencias y la clave de Gemini, si guardas una. Si la copia de seguridad automática de Android está activa, puede copiar estos datos, cifrados, a tu cuenta de Google.</string>
+    <string name="privacy_controls_title">Tus controles</string>
+    <string name="privacy_controls">Conversación: Chat IA → Preferencias del chat → Borrar conversación. Clave: Chat IA → Preferencias del chat → Eliminar clave. Favoritas: desliza la tarjeta hacia un lado. Para borrar todo, borra los datos de la app en los ajustes de Android o desinstala la app.</string>
+    <string name="privacy_contact_title">Cambios y contacto</string>
+    <string name="privacy_contact"><![CDATA[Los cambios en esta política llegan con una actualización de la app, con la nueva fecha. Las solicitudes sobre datos tratados por los servicios externos van directamente a ellos. Dudas: abre un issue en el <a href="https://github.com/Madu-SD-Oliveira/NoriWeatherApp/issues">repositorio del proyecto</a>.]]></string>
 </resources>

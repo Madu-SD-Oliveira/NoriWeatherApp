@@ -4,4 +4,14 @@
     <style name="Theme.NoriWeatherApp" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/nori_background</item>
     </style>
+
+    <!--
+        Tela de abertura (core-splashscreen, igual do Android 8 ao 16): o logo sobre o fundo
+        do app, claro ou escuro. Some quando as preferências carregam (MainActivity).
+    -->
+    <style name="Theme.NoriWeatherApp.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/nori_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.NoriWeatherApp</item>
+    </style>
 </resources>

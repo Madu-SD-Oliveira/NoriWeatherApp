@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -102,10 +102,11 @@ private fun DayRow(
             ),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
-            modifier = Modifier.width(84.dp),
+            // widthIn: com fonte grande a coluna cresce em vez de cortar o texto (a barra encolhe).
+            modifier = Modifier.widthIn(min = 84.dp),
         )
         Row(
-            modifier = Modifier.width(60.dp),
+            modifier = Modifier.widthIn(min = 60.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -119,6 +120,8 @@ private fun DayRow(
                 Text(
                     text = stringResource(R.string.rain_chance, day.rainChance),
                     style = MaterialTheme.typography.labelMedium.tabular(),
+                    maxLines = 1,
+                    softWrap = false,
                     color = if (day.rainChance >= HIGH_RAIN_CHANCE) {
                         MaterialTheme.colorScheme.primary
                     } else {
@@ -132,7 +135,9 @@ private fun DayRow(
             style = MaterialTheme.typography.bodyLarge.tabular(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(36.dp),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.widthIn(min = 36.dp),
         )
         TemperatureRangeBar(
             min = day.min,
@@ -150,7 +155,9 @@ private fun DayRow(
             style = MaterialTheme.typography.titleMedium.tabular(),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(36.dp),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.widthIn(min = 36.dp),
         )
     }
 }

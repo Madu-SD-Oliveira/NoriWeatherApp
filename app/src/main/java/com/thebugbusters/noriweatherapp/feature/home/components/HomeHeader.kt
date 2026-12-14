@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -29,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.thebugbusters.noriweatherapp.R
@@ -59,7 +62,9 @@ fun HomeTopBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LocationPill(city = city, localTime = localTime)
+        // Com fonte grande, a cidade encolhe (reticências) e os botões continuam na tela.
+        LocationPill(city = city, localTime = localTime, modifier = Modifier.weight(1f, fill = false))
+        Spacer(Modifier.width(NoriTheme.spacing.gutterSm))
         Row(horizontalArrangement = Arrangement.spacedBy(NoriTheme.spacing.gutterSm)) {
             GlassIconButton(
                 iconRes = if (isDarkTheme) R.drawable.ic_light_mode else R.drawable.ic_dark_mode,
@@ -78,11 +83,11 @@ fun HomeTopBar(
 }
 
 @Composable
-private fun LocationPill(city: String, localTime: String) {
+private fun LocationPill(city: String, localTime: String, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.home_location_description, city, localTime)
     Row(
-        modifier = Modifier
-            .height(40.dp)
+        modifier = modifier
+            .heightIn(min = 40.dp)
             .glassSurface(CircleShape)
             .padding(horizontal = 14.dp)
             .clearAndSetSemantics { contentDescription = description },
@@ -98,11 +103,16 @@ private fun LocationPill(city: String, localTime: String) {
             text = city,
             style = MaterialTheme.typography.titleMedium,
             color = NoriTheme.gradientContent.onGradient,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
         Text(
             text = localTime,
             style = MaterialTheme.typography.labelMedium.tabular(),
             color = NoriTheme.gradientContent.onGradientMuted,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }

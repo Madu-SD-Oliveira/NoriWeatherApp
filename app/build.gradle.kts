@@ -21,6 +21,13 @@ fun secret(name: String, default: String = ""): String =
         ?: System.getenv(name)?.trim()?.takeIf { it.isNotEmpty() }
         ?: default
 
+/**
+ * Keystore da release, fora do Git: caminho absoluto e senha no `local.properties`
+ * (NORI_KEYSTORE_FILE, NORI_KEYSTORE_PASSWORD e, opcionais, NORI_KEY_ALIAS e NORI_KEY_PASSWORD)
+ * ou em variáveis de ambiente. Sem ele, o APK de release sai sem assinatura.
+ */
+val releaseKeystore = secret("NORI_KEYSTORE_FILE").takeIf { it.isNotEmpty() }?.let(::file)
+
 android {
     namespace = "com.thebugbusters.noriweatherapp"
     compileSdk {
@@ -42,8 +49,20 @@ android {
         buildConfigField("String", "GEMINI_MODEL", "\"${secret("GEMINI_MODEL", "gemini-3.5-flash-lite")}\"")
     }
 
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = secret("NORI_KEYSTORE_PASSWORD")
+                keyAlias = secret("NORI_KEY_ALIAS", "nori")
+                keyPassword = secret("NORI_KEY_PASSWORD", secret("NORI_KEYSTORE_PASSWORD"))
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -77,6 +96,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.text)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.navigation.compose)
 
     // Estado e ciclo de vida

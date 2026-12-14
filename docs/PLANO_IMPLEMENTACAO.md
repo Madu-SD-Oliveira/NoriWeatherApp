@@ -47,7 +47,7 @@ concluídas.
 ### Fase 1 — Esqueleto (dia 1 · Tech Lead)
 
 - [x] `libs.versions.toml` com versões fixas: lifecycle-viewmodel-compose, lifecycle-runtime-compose, Retrofit, OkHttp + logging-interceptor, converter kotlinx-serialization, Room + KSP, DataStore Preferences, Koin (BOM, android, compose), play-services-location, core-splashscreen, lottie-compose
-  - location, splashscreen e lottie estão no catálogo, mas só entram em `dependencies` nas fases em que forem usadas. Hoje só o lottie entrou; a localização usa o `LocationManager` do sistema, sem Play Services
+  - location, splashscreen e lottie estão no catálogo, mas só entram em `dependencies` nas fases em que forem usadas. Hoje entraram o lottie e o splashscreen (fase 6); a localização usa o `LocationManager` do sistema, sem Play Services
 - [x] Bibliotecas de teste: JUnit, MockK, coroutines-test, MockWebServer, Compose UI Test (+ Turbine, se aprovado)
   - Turbine ainda não entrou: os testes de ViewModel coletam o `StateFlow` em `backgroundScope` (ver `SearchViewModelTest`)
 - [x] `core/common`: `UiState`, `ErrorType`, `AppDispatchers`, mapeamento de exceção para `ErrorType`
@@ -136,16 +136,18 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 
 ### Fase 6 — Qualidade e entrega (dias 9–10)
 
-- [ ] Testes unitários: regras, mappers, ViewModels
+- [x] Testes unitários: regras, mappers, ViewModels
+  - Completados em 14/12/2026 com `SettingsViewModel`, `AppViewModel`, `RoomChatHistoryRepository`, `RoomApiKeyRepository`, mapper WMO, `Forecast.kt` e `WeatherContextBuilder`; 213 testes
 - [x] MockWebServer: sucesso, 500, timeout, JSON inesperado
   - `data/remote`: `WeatherNetworkTest`, `GeocodingNetworkTest` e `MetarNetworkTest`, com o `FakeApiServer` respondendo por caminho
 - [ ] Um teste de Compose UI por tela principal
-- [ ] Acessibilidade (contraste AA, `contentDescription`, fonte grande, reduzir animações)
+- [x] Acessibilidade (contraste AA, `contentDescription`, fonte grande, reduzir animações)
 - [x] R8 e medição do APK de release (meta abaixo de 15 MB)
   - 2,7 MB (download estimado de 2,3 MB) em 14/12/2026; release testado no emulador em todas as telas, sem regra nova do R8. Medição e comando no README ("Como rodar o projeto")
 - [x] Ícone do app: logo da Nori Weather como ícone adaptável (`mipmap-anydpi`)
 - [x] README com prints da Home com dados reais
-- [ ] Splash, política de privacidade e créditos
+- [x] Splash, política de privacidade e créditos
+  - Splash com `core-splashscreen` até as preferências carregarem; política no app (Configurações, 3 idiomas) e em `docs/POLITICA_DE_PRIVACIDADE.md`; créditos no "Sobre o app" desde a fase 4
 
 ---
 

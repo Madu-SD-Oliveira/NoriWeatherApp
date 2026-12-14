@@ -100,6 +100,7 @@ private fun SettingsDialogContent(
     var language by rememberSaveable { mutableStateOf(initial.language) }
     var unit by rememberSaveable { mutableStateOf(initial.unit) }
     var aboutExpanded by rememberSaveable { mutableStateOf(false) }
+    var privacyExpanded by rememberSaveable { mutableStateOf(false) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -125,7 +126,25 @@ private fun SettingsDialogContent(
 
                 UnitSection(selected = unit, onSelect = { unit = it })
 
-                AboutSection(expanded = aboutExpanded, onToggle = { aboutExpanded = it })
+                ExpandableCard(
+                    title = R.string.settings_about,
+                    expandDescription = R.string.settings_about_expand,
+                    collapseDescription = R.string.settings_about_collapse,
+                    expanded = aboutExpanded,
+                    onToggle = { aboutExpanded = it },
+                ) {
+                    AboutContent()
+                }
+
+                ExpandableCard(
+                    title = R.string.privacy_title,
+                    expandDescription = R.string.privacy_expand,
+                    collapseDescription = R.string.privacy_collapse,
+                    expanded = privacyExpanded,
+                    onToggle = { privacyExpanded = it },
+                ) {
+                    PrivacyContent()
+                }
 
                 Button(
                     onClick = { onSave(GeneralSettings(language, unit)) },
@@ -232,10 +251,17 @@ private fun UnitSection(selected: TemperatureUnit, onSelect: (TemperatureUnit) -
     }
 }
 
-/** "Sobre o app" retrátil, dentro de um cartão: descrição, equipe, créditos e versão. */
+/** Cartão retrátil com título: "Sobre o app" e "Política de privacidade". */
 @Composable
-private fun AboutSection(expanded: Boolean, onToggle: (Boolean) -> Unit) {
-    val rotation by animateFloatAsState(if (expanded) 270f else 90f, label = "aboutChevron")
+private fun ExpandableCard(
+    @StringRes title: Int,
+    @StringRes expandDescription: Int,
+    @StringRes collapseDescription: Int,
+    expanded: Boolean,
+    onToggle: (Boolean) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val rotation by animateFloatAsState(if (expanded) 270f else 90f, label = "expandableChevron")
     SettingsCard {
         Row(
             modifier = Modifier
@@ -245,7 +271,7 @@ private fun AboutSection(expanded: Boolean, onToggle: (Boolean) -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(R.string.settings_about),
+                text = stringResource(title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
@@ -255,13 +281,13 @@ private fun AboutSection(expanded: Boolean, onToggle: (Boolean) -> Unit) {
             Icon(
                 painter = painterResource(R.drawable.ic_chevron_right),
                 contentDescription = stringResource(
-                    if (expanded) R.string.settings_about_collapse else R.string.settings_about_expand,
+                    if (expanded) collapseDescription else expandDescription,
                 ),
                 modifier = Modifier.rotate(rotation),
             )
         }
         AnimatedVisibility(visible = expanded) {
-            AboutContent()
+            content()
         }
     }
 }
@@ -317,6 +343,30 @@ private fun AboutContent() {
                 fontWeight = FontWeight.SemiBold,
             )
             Text(text = htmlText(R.string.settings_about_hackathon, linkStyles), style = bodyStyle, color = muted)
+        }
+    }
+}
+
+/**
+ * Versão curta da política de privacidade, nos três idiomas do app.
+ * A versão completa fica em `docs/POLITICA_DE_PRIVACIDADE.md`; as duas mudam juntas.
+ */
+@Composable
+private fun PrivacyContent() {
+    val bodyStyle = MaterialTheme.typography.bodyMedium
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val linkStyles = linkStyles()
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(
+            text = stringResource(R.string.privacy_effective),
+            style = MaterialTheme.typography.labelMedium,
+            color = muted,
+        )
+        PrivacySections.forEach { (title, body) ->
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                AboutSubtitle(title)
+                Text(text = htmlText(body, linkStyles), style = bodyStyle, color = muted)
+            }
         }
     }
 }
@@ -418,6 +468,16 @@ private val CreditLines = listOf(
     R.string.settings_credit_icons,
     R.string.settings_credit_animated_icons,
     R.string.settings_credit_font,
+)
+
+private val PrivacySections = listOf(
+    R.string.privacy_summary_title to R.string.privacy_summary,
+    R.string.privacy_location_title to R.string.privacy_location,
+    R.string.privacy_services_title to R.string.privacy_services,
+    R.string.privacy_gemini_title to R.string.privacy_gemini,
+    R.string.privacy_device_title to R.string.privacy_device,
+    R.string.privacy_controls_title to R.string.privacy_controls,
+    R.string.privacy_contact_title to R.string.privacy_contact,
 )
 
 @StringRes

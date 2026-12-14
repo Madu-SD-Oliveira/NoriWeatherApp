@@ -5,16 +5,36 @@
 Projeto da equipe **The Bug Busters** 👻 para o **Hackathon 2026** da [Escola Nova Era Tech](https://github.com/Escola-Nova-Era).
 
 <p align="center">
-  <img src="docs/screenshots/home-light.png" alt="Tela Clima no tema claro" width="280">
-  &nbsp;&nbsp;&nbsp;
-  <img src="docs/screenshots/home-dark.png" alt="Tela Clima no tema escuro" width="280">
+  <a href="https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/latest/download/nori-weather.apk"><b>⬇️ Baixar o APK (Android 8 ou mais novo)</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/latest">Todas as versões</a>
+  <br>
+  <sub>Versão atual: <a href="https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/tag/v1.0.0">1.0.0</a>, de 14/12/2026 · 2,8 MB</sub>
 </p>
-<p align="center"><sub>Tela Clima (Home) nos temas claro e escuro, com dados reais da Open-Meteo.</sub></p>
+
+<p align="center">
+  <img src="docs/screenshots/demo.gif" alt="Demonstração do Nori Weather: splash, seletor Manhã/Tarde/Noite, previsão da semana, Detalhes, Busca, Favoritas, uma pergunta no Chat IA e a troca para o tema escuro" width="270">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/home-light.png" alt="Tela Clima no tema claro" width="270">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/home-dark.png" alt="Tela Clima no tema escuro" width="270">
+</p>
+<p align="center"><sub>O app funcionando (o vídeo está acelerado em 1,5x) e a tela Clima nos temas claro e escuro, com dados reais da Open-Meteo.</sub></p>
+
+### Instalar no celular
+
+1. No celular Android, abra o link **[Baixar o APK](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/latest/download/nori-weather.apk)**. A página de cada versão fica em [Releases](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases).
+2. Abra o arquivo baixado. Na primeira vez, o Android pede para permitir a instalação de apps desta fonte (o navegador ou o gerenciador de arquivos): permita e volte.
+3. Toque em **Instalar**. O Google Play Protect pode avisar que não conhece o app, porque ele não veio da Play Store: toque em **Mais detalhes → Instalar mesmo assim**.
+
+O APK não traz chave do Gemini: o chat e as dicas respondem por regras. Para ligar a IA, crie uma chave gratuita no [Google AI Studio](https://aistudio.google.com/apikey) e cole em **Chat IA → Preferências do chat → Chave da API do Gemini**. Veja a [política de privacidade](docs/POLITICA_DE_PRIVACIDADE.md).
 
 ---
 
 ## Sumário
 
+- [Instalar no celular](#instalar-no-celular)
+- [Telas](#telas)
 - [O problema](#o-problema)
 - [A solução](#a-solução)
 - [Funcionalidades](#funcionalidades)
@@ -27,6 +47,33 @@ Projeto da equipe **The Bug Busters** 👻 para o **Hackathon 2026** da [Escola 
 - [Roadmap](#roadmap)
 - [Equipe](#equipe)
 - [Créditos](#créditos)
+
+---
+
+## Telas
+
+Todas as telas nos temas claro (em cima) e escuro (embaixo). O tema segue o do sistema até a pessoa escolher no botão da tela Clima.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home-light.png" alt="Clima, tema claro" width="120"><br><sub>Clima</sub></td>
+    <td align="center"><img src="docs/screenshots/home-forecast-light.png" alt="Próximas horas e semana, tema claro" width="120"><br><sub>Próximas horas e semana</sub></td>
+    <td align="center"><img src="docs/screenshots/details-light.png" alt="Detalhes, tema claro" width="120"><br><sub>Detalhes</sub></td>
+    <td align="center"><img src="docs/screenshots/search-light.png" alt="Busca, tema claro" width="120"><br><sub>Busca</sub></td>
+    <td align="center"><img src="docs/screenshots/favorites-light.png" alt="Favoritas, tema claro" width="120"><br><sub>Favoritas</sub></td>
+    <td align="center"><img src="docs/screenshots/chat-light.png" alt="Chat IA, tema claro" width="120"><br><sub>Chat IA</sub></td>
+    <td align="center"><img src="docs/screenshots/settings-light.png" alt="Configurações, tema claro" width="120"><br><sub>Configurações</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home-dark.png" alt="Clima, tema escuro" width="120"><br><sub>Clima</sub></td>
+    <td align="center"><img src="docs/screenshots/home-forecast-dark.png" alt="Próximas horas e semana, tema escuro" width="120"><br><sub>Próximas horas e semana</sub></td>
+    <td align="center"><img src="docs/screenshots/details-dark.png" alt="Detalhes, tema escuro" width="120"><br><sub>Detalhes</sub></td>
+    <td align="center"><img src="docs/screenshots/search-dark.png" alt="Busca, tema escuro" width="120"><br><sub>Busca</sub></td>
+    <td align="center"><img src="docs/screenshots/favorites-dark.png" alt="Favoritas, tema escuro" width="120"><br><sub>Favoritas</sub></td>
+    <td align="center"><img src="docs/screenshots/chat-dark.png" alt="Chat IA, tema escuro" width="120"><br><sub>Chat IA</sub></td>
+    <td align="center"><img src="docs/screenshots/settings-dark.png" alt="Configurações, tema escuro" width="120"><br><sub>Configurações</sub></td>
+  </tr>
+</table>
 
 ---
 
@@ -83,6 +130,8 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 | Configurações (botão da tela Clima): idioma do app (português, inglês e espanhol), unidade de temperatura (°C/°F) em todas as telas e "Sobre o app" com equipe, créditos e versão | ✅ |
 | Dicas do dia da tela Clima com o Gemini, no idioma e na unidade do app; offline ou sem chave, as dicas por regras (`TipRules`) | ✅ |
 | Ícone do app com o logo da Nori Weather | ✅ |
+| Splash com o logo, no tema claro ou escuro escolhido, até as preferências carregarem | ✅ |
+| Política de privacidade em português, inglês e espanhol, nas Configurações ([versão completa](docs/POLITICA_DE_PRIVACIDADE.md)) | ✅ |
 | Ícone de clima animado no topo da tela Clima (Lottie, versões de dia e de noite) | ✅ |
 
 **Futuro (fora do hackathon, já previsto na arquitetura):** login com Google, sincronização de favoritas e preferências, notificações de chuva, widget e alertas severos.
@@ -92,6 +141,12 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 ## Status do projeto
 
 *Atualizado em 14/12/2026.* Esta seção é atualizada a cada PR que muda o que o app faz. Os detalhes de cada tarefa estão em [`docs/PLANO_IMPLEMENTACAO.md`](docs/PLANO_IMPLEMENTACAO.md).
+
+### Versões
+
+| Versão | Data | Destaques | Download |
+|---|---|---|---|
+| [1.0.0](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/tag/v1.0.0) | 14/12/2026 | Primeira versão pública: Clima, Detalhes, Busca, Favoritas, Chat IA (regras ou Gemini com chave própria), Configurações em 3 idiomas, splash e política de privacidade | [`nori-weather.apk`](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/download/v1.0.0/nori-weather.apk) (2,8 MB, Android 8+) |
 
 ### Já feito
 
@@ -109,13 +164,16 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Configurações (fase 4):** o botão da tela Clima abre um diálogo, no mesmo estilo das preferências do chat, com o idioma do app (português, inglês e espanhol, com todos os textos em `res/values`, `res/values-en` e `res/values-es`), a unidade de temperatura (°C ou °F, aplicada em todas as telas e nas respostas do assistente) e o "Sobre o app" retrátil, com a descrição do app, a equipe, os créditos com links e a versão. Trocar o idioma recria a tela com os textos novos; a escolha fica salva no DataStore.
 - **IA na tela Clima e no chat (fase 5):** as dicas do dia (Roupa, Saída, Vento & UV) vêm do Gemini, no idioma e na unidade do app, com o selo "IA" só quando a dica é dele; offline, sem chave ou com a cota esgotada, voltam as regras (`TipRules`). O chat salva o histórico no Room (`chat_message`) e o mostra ao reabrir; nas preferências do chat dá para ocultar os chips de perguntas rápidas, escolher o tamanho da letra (pequena, média ou grande, como multiplicador da escala de fonte) e apagar a conversa. As respostas por regras também saem em português, inglês ou espanhol.
 - **Testes de rede (fase 6):** todas as APIs (previsão, qualidade do ar, busca de cidades e estações METAR) testadas com MockWebServer passando pelo Retrofit e pelo OkHttp do app: sucesso, erro 500, timeout e JSON inesperado viram o `ErrorType` certo, com uma nova tentativa, sem salvar dado errado no cache e, nas estações, sem derrubar a previsão.
+- **Testes unitários (fase 6):** regras, mappers, ViewModels e repositórios cobertos, incluindo as Configurações, o histórico do chat, a chave do Gemini e o resumo da previsão enviado à IA (213 testes).
+- **Splash e política de privacidade (fase 6):** a splash (`core-splashscreen`, igual do Android 8 ao 16) mostra o logo sobre o fundo do app e fica até o DataStore responder, para a primeira tela já abrir com o tema escolhido. A política de privacidade está num cartão retrátil das Configurações, nos três idiomas, e por completo em [`docs/POLITICA_DE_PRIVACIDADE.md`](docs/POLITICA_DE_PRIVACIDADE.md): o que vai para a Open-Meteo, o Aviation Weather Center e o Gemini (plano gratuito, que o Google pode usar para melhorar os produtos), o que fica no aparelho e como apagar cada dado.
+- **Release 1.0.0 publicada (14/12/2026):** [v1.0.0](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/tag/v1.0.0) no GitHub, com o APK assinado com o keystore de release da equipe (fora do Git), sem chave do Gemini, e o vídeo do app. O APK foi gerado da `master`, conferido (assinatura, nenhuma chave do Google dentro) e instalado do zero no emulador. O link "Baixar o APK" do topo sempre aponta para a versão mais recente. README com todas as telas nos temas claro e escuro e um vídeo do app funcionando.
 - **APK de release (fase 6):** 2,7 MB com R8 e shrink de recursos (meta: abaixo de 15 MB). O release foi testado no emulador em todas as telas (Clima, Detalhes, Configurações, Busca, Favoritas e Chat IA), sem nenhuma regra nova no `proguard-rules.pro`.
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
 ### Falta fazer
 
 - **Fase 5 — Polimento:** microanimações e estados vazio e erro em todas as telas.
-- **Fase 6 — Qualidade e entrega:** testes das Configurações, testes de UI, acessibilidade, splash e política de privacidade.
+- **Fase 6 — Qualidade e entrega:** testes de UI e acessibilidade.
 
 ---
 
@@ -190,6 +248,7 @@ com.thebugbusters.noriweatherapp
 - Nenhuma chave no Git. A chave do Gemini fica em `local.properties` e vai no header da requisição, nunca na URL. Ela pode ser restrita no Google Cloud ao pacote e ao certificado do app (o app manda `X-Android-Package` e `X-Android-Cert`).
 - Logs de rede apenas em debug.
 - Os dados ficam no aparelho. Para a IA vai só o necessário (cidade, números da previsão e preferências), nunca as coordenadas exatas.
+- Política de privacidade: [`docs/POLITICA_DE_PRIVACIDADE.md`](docs/POLITICA_DE_PRIVACIDADE.md), com a versão curta no app (Configurações → Política de privacidade). Ao mudar o que o app envia ou guarda, atualize as duas.
 
 ---
 
@@ -242,7 +301,26 @@ Cada pessoa da equipe usa a própria chave: os limites do plano gratuito são po
 ./gradlew :app:assembleRelease      # gera o APK de release (R8 + shrink de recursos)
 ```
 
-O APK fica em `app/build/outputs/apk/`. O de release sai sem assinatura; para instalar, assine com a sua chave de debug ou de release.
+O APK fica em `app/build/outputs/apk/`. Sem o keystore de release (abaixo), o de release sai sem assinatura (`app-release-unsigned.apk`).
+
+### Gerar uma release para o GitHub
+
+O APK publicado em [Releases](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases) é assinado com o keystore de release da equipe, que **não fica no Git**. Quem gera a release coloca no `local.properties`:
+
+```properties
+NORI_KEYSTORE_FILE=/caminho/absoluto/nori-release.jks
+NORI_KEYSTORE_PASSWORD=senha_do_keystore
+NORI_KEY_ALIAS=nori
+```
+
+Com isso, `./gradlew :app:assembleRelease` gera `app/build/outputs/apk/release/app-release.apk` já assinado. Todas as versões precisam da **mesma** chave, senão o Android não instala a atualização por cima: guarde um backup do `.jks` e da senha e compartilhe só por um canal seguro.
+
+Antes de publicar:
+
+1. Suba `versionCode` e `versionName` em `app/build.gradle.kts`.
+2. Confira que o `local.properties` **não** tem `GEMINI_API_KEY`: a chave ficaria dentro do APK público, e qualquer pessoa poderia extraí-la.
+3. Gere o APK, instale num aparelho limpo e passe pelas telas.
+4. Crie a release com a tag `vX.Y.Z` e anexe o APK com o nome `nori-weather.apk`, que é o nome do link "Baixar o APK" deste README.
 
 **Tamanho do APK de release** (medido em 14/12/2026, meta abaixo de 15 MB):
 
@@ -256,8 +334,8 @@ Dentro do APK de release, o código (`classes.dex`) ocupa 1,8 MB comprimido, as 
 
 ```bash
 ./gradlew :app:assembleRelease
-$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer apk file-size app/build/outputs/apk/release/app-release-unsigned.apk
-$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer apk download-size app/build/outputs/apk/release/app-release-unsigned.apk
+$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer apk file-size app/build/outputs/apk/release/app-release.apk
+$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer apk download-size app/build/outputs/apk/release/app-release.apk
 ```
 
 ---
@@ -277,7 +355,10 @@ Os testes unitários ficam em `app/src/test` e cobrem hoje:
 - repositório da previsão (cache, falha na rede, campos ausentes e `null` nas séries da API, condição de várias cidades numa requisição) e `HomeViewModel` (indicador de refresh e cidade que a tela Clima passa aos Detalhes);
 - favoritas: repositório do Room (dono da sessão e ordem), dica rápida de cada cidade (`QuickTip`) e `FavoritesViewModel` (estado vazio, falha no refresh, valores mantidos ao remover uma cidade e montagem do cartão);
 - ordem da cidade da tela Clima (`ActiveCityResolver`), cidade escolhida salva no DataStore e troca de cidade no `HomeViewModel`;
-- `SearchViewModel` (debounce, capitais sugeridas, homônimos, favoritas, filtros de clima, erro na previsão, filtro salvo, "Local atual" e resumo de cada cidade), com tempo virtual do `runTest`.
+- `SearchViewModel` (debounce, capitais sugeridas, homônimos, favoritas, filtros de clima, erro na previsão, filtro salvo, "Local atual" e resumo de cada cidade), com tempo virtual do `runTest`;
+- configurações: `SettingsViewModel` (valores salvos, salvar unidade e idioma, falha ao salvar sem derrubar o app) e `AppViewModel` (tema, unidade e idioma antes e depois do DataStore, alternar o tema);
+- histórico do chat e chave do Gemini no Room (`RoomChatHistoryRepository` e `RoomApiKeyRepository`: dono da sessão, papéis das mensagens, chave sem espaços e chave em branco);
+- tabela de códigos WMO da Open-Meteo, fuso da cidade e próximas horas (`Forecast.kt`) e resumo da previsão enviado à IA (`WeatherContextBuilder`: próximas 12 horas, UV à frente, estação que mediu e nenhuma coordenada).
 
 ```bash
 ./gradlew :app:testDebugUnitTest
@@ -339,7 +420,7 @@ A Home é o exemplo de referência para as outras telas.
 | 3 | Favoritas no Room, com a temperatura de todas numa requisição só | ✅ |
 | 4 | Detalhes, localização e Configurações | ✅ |
 | 5 | IA (Gemini com fallback) e polimento visual | 🚧 |
-| 6 | Testes, acessibilidade, tamanho do APK e entrega | ⏳ |
+| 6 | Testes, acessibilidade, tamanho do APK e entrega (release 1.0.0 publicada; faltam testes de UI e acessibilidade) | 🚧 |
 
 ---
 
