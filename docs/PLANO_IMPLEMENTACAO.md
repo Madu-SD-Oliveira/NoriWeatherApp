@@ -136,7 +136,8 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 
 ### Fase 6 — Qualidade e entrega (dias 9–10)
 
-- [ ] Testes unitários: regras, mappers, ViewModels
+- [x] Testes unitários: regras, mappers, ViewModels
+  - Completados em 14/12/2026 com `SettingsViewModel`, `AppViewModel`, `RoomChatHistoryRepository`, `RoomApiKeyRepository`, mapper WMO, `Forecast.kt` e `WeatherContextBuilder`; 213 testes
 - [x] MockWebServer: sucesso, 500, timeout, JSON inesperado
   - `data/remote`: `WeatherNetworkTest`, `GeocodingNetworkTest` e `MetarNetworkTest`, com o `FakeApiServer` respondendo por caminho
 - [ ] Um teste de Compose UI por tela principal
