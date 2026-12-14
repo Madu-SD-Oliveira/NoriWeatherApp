@@ -137,7 +137,8 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 ### Fase 6 — Qualidade e entrega (dias 9–10)
 
 - [ ] Testes unitários: regras, mappers, ViewModels
-- [ ] MockWebServer: sucesso, 500, timeout, JSON inesperado
+- [x] MockWebServer: sucesso, 500, timeout, JSON inesperado
+  - `data/remote`: `WeatherNetworkTest`, `GeocodingNetworkTest` e `MetarNetworkTest`, com o `FakeApiServer` respondendo por caminho
 - [ ] Um teste de Compose UI por tela principal
 - [ ] Acessibilidade (contraste AA, `contentDescription`, fonte grande, reduzir animações)
 - [ ] R8 e medição do APK de release (meta abaixo de 15 MB)
