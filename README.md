@@ -91,7 +91,7 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 
 ## Status do projeto
 
-*Atualizado em 12/12/2026.* Esta seção é atualizada a cada PR que muda o que o app faz. Os detalhes de cada tarefa estão em [`docs/PLANO_IMPLEMENTACAO.md`](docs/PLANO_IMPLEMENTACAO.md).
+*Atualizado em 14/12/2026.* Esta seção é atualizada a cada PR que muda o que o app faz. Os detalhes de cada tarefa estão em [`docs/PLANO_IMPLEMENTACAO.md`](docs/PLANO_IMPLEMENTACAO.md).
 
 ### Já feito
 
@@ -108,12 +108,13 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Detalhes ("Ver detalhes" na tela Clima):** cards de umidade com ponto de orvalho, vento com direção e rajadas, pressão ao nível do mar com tendência, visibilidade, qualidade do ar (US AQI, com classificação e conselho) e nascer e pôr do sol. A tela abre para a cidade que a tela Clima está mostrando e usa os mesmos dados, sem nova requisição; a hora do cabeçalho atualiza a cada minuto. Não tem barra inferior: volta pelo botão do cabeçalho, que aparece também no carregamento e no erro. Escolher uma cidade na Busca ou nas Favoritas abre sempre a tela Clima, do topo.
 - **Configurações (fase 4):** o botão da tela Clima abre um diálogo, no mesmo estilo das preferências do chat, com o idioma do app (português, inglês e espanhol, com todos os textos em `res/values`, `res/values-en` e `res/values-es`), a unidade de temperatura (°C ou °F, aplicada em todas as telas e nas respostas do assistente) e o "Sobre o app" retrátil, com a descrição do app, a equipe, os créditos com links e a versão. Trocar o idioma recria a tela com os textos novos; a escolha fica salva no DataStore.
 - **IA na tela Clima e no chat (fase 5):** as dicas do dia (Roupa, Saída, Vento & UV) vêm do Gemini, no idioma e na unidade do app, com o selo "IA" só quando a dica é dele; offline, sem chave ou com a cota esgotada, voltam as regras (`TipRules`). O chat salva o histórico no Room (`chat_message`) e o mostra ao reabrir; nas preferências do chat dá para ocultar os chips de perguntas rápidas, escolher o tamanho da letra (pequena, média ou grande, como multiplicador da escala de fonte) e apagar a conversa. As respostas por regras também saem em português, inglês ou espanhol.
+- **Testes de rede (fase 6):** todas as APIs (previsão, qualidade do ar, busca de cidades e estações METAR) testadas com MockWebServer passando pelo Retrofit e pelo OkHttp do app: sucesso, erro 500, timeout e JSON inesperado viram o `ErrorType` certo, com uma nova tentativa, sem salvar dado errado no cache e, nas estações, sem derrubar a previsão.
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
 ### Falta fazer
 
 - **Fase 5 — Polimento:** microanimações e estados vazio e erro em todas as telas.
-- **Fase 6 — Qualidade e entrega:** testes de ViewModels e de UI, acessibilidade, tamanho do APK, splash e política de privacidade.
+- **Fase 6 — Qualidade e entrega:** testes das Configurações, testes de UI, acessibilidade, tamanho do APK, splash e política de privacidade.
 
 ---
 
@@ -250,6 +251,7 @@ Os testes unitários ficam em `app/src/test` e cobrem hoje:
 
 - mapeamento de exceções para `ErrorType` (sem internet, timeout, 404, 5xx, JSON inesperado);
 - nova tentativa automática do OkHttp, com MockWebServer;
+- rede de ponta a ponta com MockWebServer (Retrofit, OkHttp com nova tentativa e o JSON do app) na previsão, na qualidade do ar, na condição de várias cidades, na busca de cidades e nas estações METAR: sucesso, erro 500 (com e sem cache), 404, timeout e JSON inesperado (não JSON, tipo trocado, campo obrigatório ausente, resposta cortada);
 - fallback do assistente de IA para as regras, respostas por regras do chat e `GeminiAssistant` com MockWebServer (streaming, chave no header, sem coordenadas no prompt, limite de histórico, cota esgotada, resposta vazia e cache das dicas);
 - mapper dos dados de clima para a tela Clima, incluindo a previsão de cada período, os textos das dicas e da Janela seca e a hora escolhida nas próximas horas;
 - regras de Janela seca, dicas do dia e conversão de unidades;
