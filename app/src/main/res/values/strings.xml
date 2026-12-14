@@ -281,7 +281,7 @@
 
     <!-- Chave da API -->
     <string name="chat_api_title">Chave da API do Gemini</string>
-    <string name="chat_api_description">A chave fica salva só neste aparelho e é usada para gerar as respostas do chat.</string>
+    <string name="chat_api_description">A chave fica salva neste aparelho e é usada só para gerar as respostas do chat. Se o backup automático do Android estiver ativo, ela vai junto, criptografada, para a sua conta do Google.</string>
     <string name="chat_api_label">Chave da API</string>
     <string name="chat_api_show">Mostrar</string>
     <string name="chat_api_hide">Ocultar</string>

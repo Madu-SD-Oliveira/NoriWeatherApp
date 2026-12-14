@@ -270,7 +270,7 @@
     <string name="chat_language_subtitle">Interfaz y respuestas de la IA</string>
     <string name="chat_save_preferences">Guardar preferencias</string>
     <string name="chat_api_title">Clave de la API de Gemini</string>
-    <string name="chat_api_description">La clave se guarda solo en este dispositivo y se usa para generar las respuestas del chat.</string>
+    <string name="chat_api_description">La clave se guarda en este dispositivo y se usa solo para generar las respuestas del chat. Si la copia de seguridad automática de Android está activa, se incluye, cifrada, en tu cuenta de Google.</string>
     <string name="chat_api_label">Clave de la API</string>
     <string name="chat_api_show">Mostrar</string>
     <string name="chat_api_hide">Ocultar</string>

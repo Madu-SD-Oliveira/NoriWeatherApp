@@ -267,7 +267,7 @@
     <string name="chat_language_subtitle">Interface and AI answers</string>
     <string name="chat_save_preferences">Save preferences</string>
     <string name="chat_api_title">Gemini API key</string>
-    <string name="chat_api_description">The key is stored only on this device and is used to generate the chat answers.</string>
+    <string name="chat_api_description">The key is stored on this device and used only to generate the chat answers. If Android automatic backup is on, it is included, encrypted, in your Google account backup.</string>
     <string name="chat_api_label">API key</string>
     <string name="chat_api_show">Show</string>
     <string name="chat_api_hide">Hide</string>
