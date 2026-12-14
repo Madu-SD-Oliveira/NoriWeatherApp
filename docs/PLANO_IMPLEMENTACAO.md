@@ -21,7 +21,7 @@ concluídas.
 | 5 | Gradientes da seção 10.1 (`#FFB347 → #FF7E5F`…) | O código segue o design system (`#F2BA85 → #EE7B46`…), que bate com o Figma | ✅ Decidido: **cada clima tem uma paleta e cada período do dia uma tonalidade**. O design system é a fonte das cores. `WeatherGradients.brushFor(condition, period)` modela isso e o `AtmosphereBackground` da Home usa essa paleta desde a fase 2 (PR #9) |
 | 6 | Home com métricas (vento, UV), chips de dica, «Ver dicas do dia» e ilustração animada | O Figma tem abas Roupa/Saída/Vento & UV, Janela seca e seletor Manhã/Tarde/Noite | Seguir o Figma: cartão de dicas = RF-10, Janela seca = RF-09. O seletor Manhã/Tarde/Noite troca a tonalidade do período (ver item 5) e mostra a previsão do período (decisão 3) |
 | 7 | RF-03: previsão das próximas 24 h | ✅ 24 horas em rolagem horizontal | Feito na fase 2, com a curva acompanhando |
-| 8 | R8 e shrink de recursos em release | ✅ Fase 0: `isMinifyEnabled` e `isShrinkResources` ativos; release testado no emulador (APK de 1,5 MB) | Revalidar a cada nova biblioteca |
+| 8 | R8 e shrink de recursos em release | ✅ Fase 0: `isMinifyEnabled` e `isShrinkResources` ativos; release testado no emulador (APK de 1,5 MB na fase 0; 2,7 MB em 14/12/2026) | Revalidar a cada nova biblioteca |
 | 9 | Somente HTTPS | ✅ Fase 0: `usesCleartextTraffic="false"` + `network_security_config.xml` | — |
 | 10 | `targetSdk` = `compileSdk` = estável mais recente | target 36, compile 37 | Confirmar se a API 37 é estável e alinhar os dois |
 | 11 | Room com KSP | ✅ Room 2.8.5 com KSP 2.3.15, Kotlin 2.5.0 e AGP 9.5.3 | — |
@@ -141,7 +141,8 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
   - `data/remote`: `WeatherNetworkTest`, `GeocodingNetworkTest` e `MetarNetworkTest`, com o `FakeApiServer` respondendo por caminho
 - [ ] Um teste de Compose UI por tela principal
 - [ ] Acessibilidade (contraste AA, `contentDescription`, fonte grande, reduzir animações)
-- [ ] R8 e medição do APK de release (meta abaixo de 15 MB)
+- [x] R8 e medição do APK de release (meta abaixo de 15 MB)
+  - 2,7 MB (download estimado de 2,3 MB) em 14/12/2026; release testado no emulador em todas as telas, sem regra nova do R8. Medição e comando no README ("Como rodar o projeto")
 - [x] Ícone do app: logo da Nori Weather como ícone adaptável (`mipmap-anydpi`)
 - [x] README com prints da Home com dados reais
 - [ ] Splash, política de privacidade e créditos
