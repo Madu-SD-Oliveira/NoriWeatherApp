@@ -92,16 +92,20 @@ val LocalGradientContentColors = staticCompositionLocalOf<GradientContentColors>
     error("LocalGradientContentColors não foi fornecido no tema")
 }
 
+/**
+ * Texto sobre o gradiente do topo da Home. As duas cores passam no contraste AA (4,5:1) nos
+ * pontos mais claros do tema escuro (sol ao amanhecer) e mais escuros do claro (noite).
+ */
 fun createGradientContentColors(isDark: Boolean): GradientContentColors =
     if (isDark) {
         GradientContentColors(
             onGradient = Color(0xFFFFFFFF),
-            onGradientMuted = Color(0xFFF3F3F1),
+            onGradientMuted = Color(0xFFFFFFFF),
         )
     } else {
         GradientContentColors(
             onGradient = Color(0xFF161719),
-            onGradientMuted = Color(0xFF4A4E57),
+            onGradientMuted = Color(0xFF3A3D44),
         )
     }
 
@@ -271,7 +275,8 @@ val LightNoriColors = NoriColors(
     onAccentContainer = DeepBlue,
     selectedItemContainer = Color(0xFFDCE6F7),
     badgeContainer = Color(0xFFFDE6D8),
-    onBadgeContainer = Color(0xFFB85322),
+    // 5,2:1 sobre o badge (AA); o B85322 do protótipo ficava em 4,1:1.
+    onBadgeContainer = Color(0xFF9E461C),
     rangeTrack = Color(0xFFECECE9),
     rangeMarker = Color(0xFFFFFFFF),
     rangeMarkerBorder = Color(0xFF141517),
