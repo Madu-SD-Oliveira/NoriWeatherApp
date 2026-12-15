@@ -9,7 +9,7 @@ Projeto da equipe **The Bug Busters** 👻 para o **Hackathon 2026** da [Escola 
   &nbsp;·&nbsp;
   <a href="https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/latest">Todas as versões</a>
   <br>
-  <sub>Versão atual: <a href="https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/tag/v1.0.0">1.0.0</a>, de 14/12/2026 · 2,8 MB</sub>
+  <sub>Versão atual: <a href="https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/tag/v1.1.0">1.1.0</a>, de 15/12/2026 · 2,8 MB</sub>
 </p>
 
 <p align="center">
@@ -118,7 +118,9 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 | Dicas do dia (roupa, saída, vento e UV) e Janela seca calculadas por regras | ✅ |
 | Seletor Manhã/Tarde/Noite: o período atual mostra agora, os outros a previsão das 9h, 15h e 21h | ✅ |
 | Tema claro e escuro, salvo no aparelho | ✅ |
-| Skeleton com shimmer durante o carregamento e tela de erro com "Tentar de novo" | ✅ |
+| Skeleton com shimmer durante o carregamento, estados vazio e erro em todas as telas (com "Tentar de novo", "Atualizar" ou "Limpar filtro") e transição suave entre eles | ✅ |
+| Acessibilidade: contraste AA (4,5:1), fonte grande sem quebrar o layout, descrição nos botões só com ícone e animações que respeitam "Remover animações" | ✅ |
+| "Céu limpo" e ícone de lua à noite, em vez de "Ensolarado", na tela Clima, na Busca e nas Favoritas | ✅ |
 | Busca de cidades por nome, com a geocodificação da Open-Meteo, capitais sugeridas com o campo vazio e filtros por clima | ✅ |
 | Cidades favoritas salvas no aparelho, com temperatura, condição, período local, mínima e máxima e uma dica de cada uma, numa requisição só | ✅ |
 | Fundo em gradiente pela condição do tempo e pelo período do dia, com as paletas do design system | ✅ |
@@ -140,12 +142,13 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 
 ## Status do projeto
 
-*Atualizado em 14/12/2026.* Esta seção é atualizada a cada PR que muda o que o app faz. Os detalhes de cada tarefa estão em [`docs/PLANO_IMPLEMENTACAO.md`](docs/PLANO_IMPLEMENTACAO.md).
+*Atualizado em 15/12/2026.* Esta seção é atualizada a cada PR que muda o que o app faz. Os detalhes de cada tarefa estão em [`docs/PLANO_IMPLEMENTACAO.md`](docs/PLANO_IMPLEMENTACAO.md).
 
 ### Versões
 
 | Versão | Data | Destaques | Download |
 |---|---|---|---|
+| [1.1.0](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/tag/v1.1.0) | 15/12/2026 | Acessibilidade (contraste AA e fonte grande), estados vazio e erro com transições em todas as telas, "Céu limpo" com lua à noite e testes de UI | [`nori-weather.apk`](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/download/v1.1.0/nori-weather.apk) (2,8 MB, Android 8+) |
 | [1.0.0](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/tag/v1.0.0) | 14/12/2026 | Primeira versão pública: Clima, Detalhes, Busca, Favoritas, Chat IA (regras ou Gemini com chave própria), Configurações em 3 idiomas, splash e política de privacidade | [`nori-weather.apk`](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/download/v1.0.0/nori-weather.apk) (2,8 MB, Android 8+) |
 
 ### Já feito
@@ -164,16 +167,20 @@ Legenda: ✅ pronto · 🚧 parcial · 🧪 funcionando com dados de exemplo · 
 - **Configurações (fase 4):** o botão da tela Clima abre um diálogo, no mesmo estilo das preferências do chat, com o idioma do app (português, inglês e espanhol, com todos os textos em `res/values`, `res/values-en` e `res/values-es`), a unidade de temperatura (°C ou °F, aplicada em todas as telas e nas respostas do assistente) e o "Sobre o app" retrátil, com a descrição do app, a equipe, os créditos com links e a versão. Trocar o idioma recria a tela com os textos novos; a escolha fica salva no DataStore.
 - **IA na tela Clima e no chat (fase 5):** as dicas do dia (Roupa, Saída, Vento & UV) vêm do Gemini, no idioma e na unidade do app, com o selo "IA" só quando a dica é dele; offline, sem chave ou com a cota esgotada, voltam as regras (`TipRules`). O chat salva o histórico no Room (`chat_message`) e o mostra ao reabrir; nas preferências do chat dá para ocultar os chips de perguntas rápidas, escolher o tamanho da letra (pequena, média ou grande, como multiplicador da escala de fonte) e apagar a conversa. As respostas por regras também saem em português, inglês ou espanhol.
 - **Testes de rede (fase 6):** todas as APIs (previsão, qualidade do ar, busca de cidades e estações METAR) testadas com MockWebServer passando pelo Retrofit e pelo OkHttp do app: sucesso, erro 500, timeout e JSON inesperado viram o `ErrorType` certo, com uma nova tentativa, sem salvar dado errado no cache e, nas estações, sem derrubar a previsão.
-- **Testes unitários (fase 6):** regras, mappers, ViewModels e repositórios cobertos, incluindo as Configurações, o histórico do chat, a chave do Gemini e o resumo da previsão enviado à IA (213 testes).
+- **Testes unitários (fase 6):** regras, mappers, ViewModels e repositórios cobertos, incluindo as Configurações, o histórico do chat, a chave do Gemini e o resumo da previsão enviado à IA (217 testes).
 - **Splash e política de privacidade (fase 6):** a splash (`core-splashscreen`, igual do Android 8 ao 16) mostra o logo sobre o fundo do app e fica até o DataStore responder, para a primeira tela já abrir com o tema escolhido. A política de privacidade está num cartão retrátil das Configurações, nos três idiomas, e por completo em [`docs/POLITICA_DE_PRIVACIDADE.md`](docs/POLITICA_DE_PRIVACIDADE.md): o que vai para a Open-Meteo, o Aviation Weather Center e o Gemini (plano gratuito, que o Google pode usar para melhorar os produtos), o que fica no aparelho e como apagar cada dado.
 - **Release 1.0.0 publicada (14/12/2026):** [v1.0.0](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/tag/v1.0.0) no GitHub, com o APK assinado com o keystore de release da equipe (fora do Git), sem chave do Gemini, e o vídeo do app. O APK foi gerado da `master`, conferido (assinatura, nenhuma chave do Google dentro) e instalado do zero no emulador. O link "Baixar o APK" do topo sempre aponta para a versão mais recente. README com todas as telas nos temas claro e escuro e um vídeo do app funcionando.
+- **Release 1.1.0 (15/12/2026):** [v1.1.0](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/releases/tag/v1.1.0) com os PRs #33 a #36, assinada com a mesma chave da 1.0.0 (`versionCode` 2). Conferida no emulador: instala por cima da 1.0.0 sem perder os dados e não tem chave do Google dentro.
 - **APK de release (fase 6):** 2,7 MB com R8 e shrink de recursos (meta: abaixo de 15 MB). O release foi testado no emulador em todas as telas (Clima, Detalhes, Configurações, Busca, Favoritas e Chat IA), sem nenhuma regra nova no `proguard-rules.pro`.
+- **Acessibilidade (fase 6, [PR #33](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/33)):** contraste AA (4,5:1) no texto secundário sobre o gradiente da tela Clima, no laranja dos avisos do tema claro e no placeholder da busca. Com a fonte no máximo, as colunas das próximas horas crescem com a escala (a curva continua alinhada), a semana não quebra linha e um nome de cidade longo no topo é encurtado com "…" sem empurrar os botões. Os botões só com ícone já tinham descrição, e o Compose, o Lottie e o shimmer já respeitam "Remover animações" do sistema.
+- **Estados vazio e erro com transições (fase 5, [PR #34](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/34)):** todas as telas trocam entre carregando, conteúdo, vazio e erro com um fade de 220 a 250 ms (`AnimatedContent`), e os itens novos das listas aparecem com fade (`animateItem`). Clima e Detalhes ganharam um estado vazio próprio com "Atualizar", a Busca explica o que fazer quando não acha a cidade ou quando o filtro não deixa nenhuma, com "Limpar filtro", e o Chat mostra erro com "Tentar de novo" quando o histórico não carrega. O aviso de dado antigo virou `WeatherUpdateBanner`.
+- **Testes de UI (fase 6, [PR #35](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/35)):** 31 testes de Compose UI nas telas principais: Clima (3), Busca (6), Detalhes (5), Favoritas (5) e Chat (12, com preferências, idioma, tamanho da letra e histórico). Todos passam no emulador com Android 16 (conferido de novo em 15/12/2026, junto com o teste de exemplo: 32 de 32).
+- **Céu limpo à noite ([PR #36](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/36)):** depois do pôr do sol, céu sem nuvens aparece como "Céu limpo", com o ícone de lua, em vez de "Ensolarado". Vale para a condição de agora, as próximas horas (pelo nascer e pôr do sol de cada dia), a Busca e as Favoritas.
 - **Revisão do PR #6:** correções do [PR #7](https://github.com/Madu-SD-Oliveira/NoriWeatherApp/pull/7) (previsão a partir da hora atual, cancelamento de coroutines, aviso quando a atualização falha, curva alinhada às horas e outras).
 
 ### Falta fazer
 
-- **Fase 5 — Polimento:** microanimações e estados vazio e erro em todas as telas.
-- **Fase 6 — Qualidade e entrega:** testes de UI e acessibilidade.
+Todas as tarefas das fases 0 a 6 do hackathon estão concluídas e publicadas na 1.1.0. Os próximos passos estão em **Futuro**, na seção [Funcionalidades](#funcionalidades).
 
 ---
 
@@ -353,7 +360,7 @@ Os testes unitários ficam em `app/src/test` e cobrem hoje:
 - métricas dos Detalhes (ponto de orvalho, direção do vento, tendência da pressão, faixas de visibilidade e de qualidade do ar), mapper da tela de Detalhes (incluindo a visibilidade perto de 10 km) e `WeatherDetailsViewModel` (cidade da rota, sem nova requisição depois do cache, tentar de novo);
 - escolha da estação para a temperatura medida (distância, idade do boletim, altitude), condição pelo boletim METAR e ajuste da sensação, da hora atual e da máxima e mínima; fonte das estações (cache, ordem das cidades, falha e tempo limite parcial); no repositório, medição recente aplicada (também na Busca e nas Favoritas), boletim velho ignorado, falha e resposta 204 das estações sem derrubar a previsão, e medição salva no cache;
 - repositório da previsão (cache, falha na rede, campos ausentes e `null` nas séries da API, condição de várias cidades numa requisição) e `HomeViewModel` (indicador de refresh e cidade que a tela Clima passa aos Detalhes);
-- favoritas: repositório do Room (dono da sessão e ordem), dica rápida de cada cidade (`QuickTip`) e `FavoritesViewModel` (estado vazio, falha no refresh, valores mantidos ao remover uma cidade e montagem do cartão);
+- favoritas: repositório do Room (dono da sessão e ordem), dica rápida de cada cidade (`QuickTip`) e `FavoritesViewModel` (estado vazio, remover a última e desfazer, falha no refresh, valores mantidos ao remover uma cidade e montagem do cartão);
 - ordem da cidade da tela Clima (`ActiveCityResolver`), cidade escolhida salva no DataStore e troca de cidade no `HomeViewModel`;
 - `SearchViewModel` (debounce, capitais sugeridas, homônimos, favoritas, filtros de clima, erro na previsão, filtro salvo, "Local atual" e resumo de cada cidade), com tempo virtual do `runTest`;
 - configurações: `SettingsViewModel` (valores salvos, salvar unidade e idioma, falha ao salvar sem derrubar o app) e `AppViewModel` (tema, unidade e idioma antes e depois do DataStore, alternar o tema);
@@ -365,6 +372,14 @@ Os testes unitários ficam em `app/src/test` e cobrem hoje:
 ```
 
 O relatório fica em `app/build/reports/tests/testDebugUnitTest/index.html`.
+
+Os testes de interface (Compose UI) ficam em `app/src/androidTest` e precisam de um emulador ou celular conectado. São 31, nas telas Clima, Busca, Detalhes, Favoritas e Chat:
+
+```bash
+./gradlew :app:connectedDebugAndroidTest
+```
+
+No fim, o Gradle desinstala o app do aparelho, e os dados salvos nele se perdem. Prefira rodar num emulador. Com mais de um aparelho conectado, escolha o emulador com `ANDROID_SERIAL=emulator-5554`. O relatório fica em `app/build/reports/androidTests/connected/`.
 
 ---
 
@@ -419,8 +434,8 @@ A Home é o exemplo de referência para as outras telas.
 | 2 | Home e Busca com dados reais da Open-Meteo e cache offline | ✅ |
 | 3 | Favoritas no Room, com a temperatura de todas numa requisição só | ✅ |
 | 4 | Detalhes, localização e Configurações | ✅ |
-| 5 | IA (Gemini com fallback) e polimento visual | 🚧 |
-| 6 | Testes, acessibilidade, tamanho do APK e entrega (release 1.0.0 publicada; faltam testes de UI e acessibilidade) | 🚧 |
+| 5 | IA (Gemini com fallback) e polimento visual | ✅ |
+| 6 | Testes, acessibilidade, tamanho do APK e entrega (release 1.0.0 publicada) | ✅ |
 
 ---
 
