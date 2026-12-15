@@ -132,7 +132,8 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
 **Dia 8 — polimento**
 - [x] Gradiente por condição e período: feito na fase 2 (PR #9), com `WeatherGradients.brushFor`
 - [x] Ícones Lottie, com autor e licença registrados: Meteocons (Bas Milius, MIT) no topo da tela Clima, com versões de dia e de noite; licença em `assets/licenses/meteocons.txt` e créditos no README
-- [ ] Microanimações e estados vazio e erro em todas as telas
+- [x] Microanimações e estados vazio e erro em todas as telas
+  - PR #34 (14/12/2026): `AnimatedContent` com fade entre carregando, conteúdo, vazio e erro em todas as telas, `animateItem` nas listas, vazio próprio no Clima e nos Detalhes, "Limpar filtro" na Busca e erro com "Tentar de novo" no histórico do Chat
 
 ### Fase 6 — Qualidade e entrega (dias 9–10)
 
@@ -140,8 +141,10 @@ Adiantado da fase 2 (com fakes): `HomeViewModel` com `SavedStateHandle`, `HomeSk
   - Completados em 14/12/2026 com `SettingsViewModel`, `AppViewModel`, `RoomChatHistoryRepository`, `RoomApiKeyRepository`, mapper WMO, `Forecast.kt` e `WeatherContextBuilder`; 213 testes
 - [x] MockWebServer: sucesso, 500, timeout, JSON inesperado
   - `data/remote`: `WeatherNetworkTest`, `GeocodingNetworkTest` e `MetarNetworkTest`, com o `FakeApiServer` respondendo por caminho
-- [ ] Um teste de Compose UI por tela principal
+- [x] Um teste de Compose UI por tela principal
+  - PR #35: 31 testes em `app/src/androidTest` (Clima 3, Busca 6, Detalhes 5, Favoritas 5, Chat 12); rodar com `./gradlew :app:connectedDebugAndroidTest`
 - [x] Acessibilidade (contraste AA, `contentDescription`, fonte grande, reduzir animações)
+  - PR #33: contraste AA no texto secundário, nos avisos e no placeholder da busca; próximas horas, semana e topo prontos para fonte grande; `contentDescription` e "Remover animações" já estavam cobertos
 - [x] R8 e medição do APK de release (meta abaixo de 15 MB)
   - 2,7 MB (download estimado de 2,3 MB) em 14/12/2026; release testado no emulador em todas as telas, sem regra nova do R8. Medição e comando no README ("Como rodar o projeto")
 - [x] Ícone do app: logo da Nori Weather como ícone adaptável (`mipmap-anydpi`)
